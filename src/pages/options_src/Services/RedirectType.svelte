@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { effectiveRedirectType } from "../../../assets/javascripts/targets.ts"
+  import { effectiveRedirectType, selectedFrontend } from "../../../assets/javascripts/targets.ts"
   import type { ServiceDefinition, ServiceSettings } from "../../../assets/javascripts/types.ts"
   import SvelteSelect from "svelte-select"
   import { selectMessages } from "./select-messages"
@@ -62,7 +62,9 @@
       class="svelte_select"
       placeholder={browser.i18n.getMessage("embedFrontend")}
       inputAttributes={{ "aria-label": browser.i18n.getMessage("embedFrontend") || "Embed Frontend" }}
-      value={embeddableFrontends.find(frontend => frontend.value === serviceOptions.embedFrontend) ?? null}
+      value={embeddableFrontends.find(
+        frontend => frontend.value === selectedFrontend(serviceOptions, "sub_frame", serviceConf)
+      ) ?? null}
       onselect={item => {
         if (typeof item.value !== "string") return
         void options.save(selectedService, item.value, "embedFrontend")

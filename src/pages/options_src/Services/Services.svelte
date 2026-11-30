@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { effectiveRedirectType } from "../../../assets/javascripts/targets.ts"
+  import { ruleRevision, selectedFrontend } from "../../../assets/javascripts/targets.ts"
   import { ruleStatusKey, serviceSettings } from "../../../assets/javascripts/types.ts"
-  import type { Settings, NavigationMessage, RuleStatuses } from "../../../assets/javascripts/types.ts"
+  import type { Settings, NavigationMessage, RuleStatusSnapshot } from "../../../assets/javascripts/types.ts"
   const browser = globalThis.chrome
 
   import Row from "../../components/Row.svelte"
@@ -11,6 +11,7 @@
   import { bundledConfig } from "../../../assets/javascripts/utils.ts"
   import RedirectType from "./RedirectType.svelte"
   import { onMount } from "svelte"
+  import { MediaQuery } from "svelte/reactivity"
   import Instances from "./Instances.svelte"
   import SvelteSelect from "svelte-select"
   import { flip, offset, shift, size } from "@floating-ui/dom"
@@ -21,6 +22,7 @@
   import FrontendIcon from "./FrontendIcon.svelte"
   import Checkbox from "../../components/Checkbox.svelte"
   import SettingsSection from "../SettingsSection.svelte"
+  import MobileServicePicker from "./MobileServicePicker.svelte"
 
   let { settings, hash, dark }: { settings: Settings; hash: string; dark: boolean } = $props()
   let requestedService = $derived(hash.startsWith("#services:") ? hash.slice("#services:".length) : "youtube")
@@ -31,18 +33,23 @@
   let frontendFilter = $state("")
   let hideServiceSelection = $derived(serviceListOpen && !serviceFilter)
   let hideFrontendSelection = $derived(frontendListOpen && !frontendFilter)
+  const compact = new MediaQuery("(max-width: 30rem) and (pointer: coarse)")
   let serviceConf = $derived(bundledConfig.services[selectedService])
   let serviceOptions = $derived(serviceSettings(settings, selectedService) ?? serviceConf.options)
   let frontend = $derived(serviceConf.frontends[serviceOptions.frontend])
-  let instanceFrontend = $derived(
-    frontend.desktopApp && effectiveRedirectType(serviceConf, serviceOptions) !== "main_frame"
-      ? (serviceOptions.embedFrontend ?? serviceOptions.frontend)
-      : serviceOptions.frontend
-  )
+  let instanceFrontend = $derived(selectedFrontend(serviceOptions, "sub_frame", serviceConf))
   const serviceChoices = Object.entries(bundledConfig.services).map(([value, service]) => ({
     value,
     label: serviceName(service),
   }))
+  let selectedChoice = $derived({ value: selectedService, label: serviceName(serviceConf) })
+  function chooseService(value: string) {
+    window.location.hash = `services:${value}`
+  }
+  function matchesService(label: unknown, filter: string, item: Record<string, unknown>) {
+    const query = filter.toLowerCase()
+    return String(label).toLowerCase().includes(query) || (item.value === "twitter" && "x.com twitter".includes(query))
+  }
   let frontendChoices = $derived(
     Object.entries(serviceConf.frontends).map(([value, frontend]) => ({ value, label: frontend.name }))
   )
@@ -61,22 +68,27 @@
       }),
     ],
   }
-  let ruleStatus = $state.raw<RuleStatuses | "unavailable">({})
-  let currentRuleStatus = $derived(ruleStatus === "unavailable" ? undefined : ruleStatus[selectedService])
+  let ruleStatus = $state.raw<RuleStatusSnapshot | "unavailable">()
+  let desiredRevision = $derived(ruleRevision(bundledConfig, settings))
+  let applyingRules = $derived(typeof ruleStatus === "object" && ruleStatus.revision !== desiredRevision)
+  let currentRuleStatus = $derived(
+    typeof ruleStatus === "object" && !applyingRules ? ruleStatus.status[selectedService] : undefined
+  )
   onMount(() => {
     let disposed = false
     let receivedUpdate = false
     function changed(changes: Record<string, chrome.storage.StorageChange>, area: string) {
       if (area !== "local" || !Object.hasOwn(changes, ruleStatusKey)) return
       receivedUpdate = true
-      ruleStatus = (changes[ruleStatusKey].newValue as RuleStatuses | undefined) ?? "unavailable"
+      const status = changes[ruleStatusKey].newValue as RuleStatusSnapshot | undefined
+      ruleStatus = status?.revision ? status : "unavailable"
     }
     browser.storage.onChanged.addListener(changed)
     const message: NavigationMessage = { message: "getRuleStatus" }
     void (async () => {
       try {
-        const reply: { status?: RuleStatuses } | undefined = await browser.runtime.sendMessage(message)
-        if (!disposed && !receivedUpdate) ruleStatus = reply?.status ?? "unavailable"
+        const reply: RuleStatusSnapshot | undefined = await browser.runtime.sendMessage(message)
+        if (!disposed && !receivedUpdate) ruleStatus = reply?.revision ? reply : "unavailable"
       } catch {
         if (!disposed && !receivedUpdate) ruleStatus = "unavailable"
       }
@@ -105,55 +117,59 @@
         </a>
       </Label>
       <div class="selector" dir="ltr">
-        <SvelteSelect
-          {...selectMessages}
-          clearable={false}
-          class="svelte_select"
-          placeholder={browser.i18n.getMessage("searchService")}
-          inputAttributes={{ "aria-label": browser.i18n.getMessage("service") || "Service" }}
-          value={{ value: selectedService, label: serviceName(serviceConf) }}
-          showChevron
-          floatingConfig={selectorPosition}
-          bind:listOpen={serviceListOpen}
-          bind:filterText={serviceFilter}
-          onselect={item => {
-            if (typeof item.value !== "string") return
-            window.location.hash = `services:${item.value}`
-          }}
-          items={serviceChoices}
-          itemFilter={(label, filterText, item) => {
-            const query = filterText.toLowerCase()
-            return (
-              String(label).toLowerCase().includes(query) ||
-              (item.value === "twitter" && "x.com twitter".includes(query))
-            )
-          }}
-        >
-          {#snippet empty()}
-            <div class="empty">{browser.i18n.getMessage("noSelectOptions")}</div>
-          {/snippet}
-          {#snippet item({ item })}
-            <div class={["slot", { disabled: !serviceSettings(settings, String(item.value)).enabled }]}>
-              <ServiceIcon details={item} {dark} />
-              {item.label}
-            </div>
-          {/snippet}
-          {#snippet selection({ selection })}
-            <div
-              class={[
-                "slot",
-                { disabled: !serviceSettings(settings, String(selection.value))?.enabled && !hideServiceSelection },
-              ]}
-            >
-              {#if !hideServiceSelection}
-                <ServiceIcon details={selection} {dark} />
-                {selection.label}
-              {:else}
-                {browser.i18n.getMessage("searchService") || "Search Service"}
-              {/if}
-            </div>
-          {/snippet}
-        </SvelteSelect>
+        {#if compact.current}
+          <MobileServicePicker
+            choices={serviceChoices}
+            selected={selectedChoice}
+            {dark}
+            matches={matchesService}
+            choose={chooseService}
+          />
+        {:else}
+          <SvelteSelect
+            {...selectMessages}
+            clearable={false}
+            class="svelte_select"
+            placeholder={browser.i18n.getMessage("searchService")}
+            inputAttributes={{ "aria-label": browser.i18n.getMessage("service") || "Service" }}
+            value={selectedChoice}
+            showChevron
+            floatingConfig={selectorPosition}
+            bind:listOpen={serviceListOpen}
+            bind:filterText={serviceFilter}
+            onselect={item => {
+              if (typeof item.value !== "string") return
+              chooseService(item.value)
+            }}
+            items={serviceChoices}
+            itemFilter={matchesService}
+          >
+            {#snippet empty()}
+              <div class="empty">{browser.i18n.getMessage("noSelectOptions")}</div>
+            {/snippet}
+            {#snippet item({ item })}
+              <div class={["slot", { disabled: !serviceSettings(settings, String(item.value)).enabled }]}>
+                <ServiceIcon details={item} {dark} />
+                {item.label}
+              </div>
+            {/snippet}
+            {#snippet selection({ selection })}
+              <div
+                class={[
+                  "slot",
+                  { disabled: !serviceSettings(settings, String(selection.value))?.enabled && !hideServiceSelection },
+                ]}
+              >
+                {#if !hideServiceSelection}
+                  <ServiceIcon details={selection} {dark} />
+                  {selection.label}
+                {:else}
+                  {browser.i18n.getMessage("searchService") || "Search Service"}
+                {/if}
+              </div>
+            {/snippet}
+          </SvelteSelect>
+        {/if}
       </div>
     </Row>
 
@@ -184,13 +200,15 @@
       ]}
     >
       {browser.i18n.getMessage(
-        !serviceOptions.enabled
-          ? "mv3RulesDisabled"
-          : ruleStatus === "unavailable"
-            ? "mv3RulesStatusUnavailable"
-            : currentRuleStatus
-              ? ruleStatusLabels[currentRuleStatus]
-              : "mv3RulesChecking"
+        applyingRules
+          ? "mv3RulesApplying"
+          : !serviceOptions.enabled
+            ? "mv3RulesDisabled"
+            : ruleStatus === "unavailable"
+              ? "mv3RulesStatusUnavailable"
+              : currentRuleStatus
+                ? ruleStatusLabels[currentRuleStatus]
+                : "mv3RulesChecking"
       )}
     </p>
 

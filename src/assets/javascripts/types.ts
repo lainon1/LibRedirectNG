@@ -19,10 +19,12 @@ export interface FrontendDefinition {
   name: string
   url: string
   instanceList?: boolean
+  fixedInstance?: string
   embeddable?: boolean
   desktopApp?: boolean
   localhost?: boolean
   excludeTargets?: number[]
+  targets?: (string | RouteTarget)[]
   imageType?: string
 }
 
@@ -86,6 +88,7 @@ export interface NavigationResponse {
 
 export type RuleStatus = "active" | "partial" | "unavailable" | "incognito" | "error"
 export type RuleStatuses = Partial<Record<string, RuleStatus>>
+export type RuleStatusSnapshot = { revision: string; status: RuleStatuses }
 export const ruleStatusKey = "dynamicRuleStatuses"
 
 export interface InstanceSwitchRequest {
@@ -97,6 +100,7 @@ export interface InstanceSwitchRequest {
 export type NavigationMessage =
   | { message: "resolveNavigation" }
   | { message: "getRuleStatus" }
+  | { message: "retryNavigation"; url: string; enable?: boolean }
   | { message: "validateRuleBudget"; settings: Settings }
   | { message: "reverse" | "redirect"; tabId: number; expectedUrl: string }
   | ({ message: "switchInstance"; tabId: number; expectedUrl: string } & InstanceSwitchRequest)

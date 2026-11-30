@@ -243,6 +243,9 @@
     "mv3RulesChecking": {
         "message": "Checking automatic redirect rules…"
     },
+    "mv3RulesApplying": {
+        "message": "Applying automatic redirect rules…"
+    },
     "searchHint": {
         "message": "Set LibRedirectNG as Default Search Engine. For how to do in chromium browsers, click <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>here</a>."
     },

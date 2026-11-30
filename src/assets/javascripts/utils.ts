@@ -42,15 +42,7 @@ export function findInstance(url: URL, instances: readonly string[]) {
 }
 
 function protocolHost(url: URL) {
-  const pathname = url.pathname.replace(/\/+$/, "")
-
-  // workaround
-  if (pathname == "/TekstoLibre" && url.host.endsWith("github.io"))
-    return `${url.protocol}//${url.host}${pathname.slice(0, -1)}`
-
-  if (url.username && url.password) return `${url.protocol}//${url.username}:${url.password}@${url.host}${pathname}`
-
-  return `${url.protocol}//${url.host}${pathname}`
+  return url.href.replace(/\/+$/, "")
 }
 
 export const bundledConfig = rawConfig as Config
@@ -102,7 +94,12 @@ async function getList(options: Pick<Settings, "fetchInstances">, signal?: Abort
     const instances: Record<string, string[]> = Object.create(null)
     for (const [name, urls] of Object.entries(network)) {
       if (!Array.isArray(urls)) continue
-      instances[name] = [...new Set(urls.filter(url => typeof url === "string" && instanceUrl(url)))]
+      const canonical = new Set<string>()
+      for (const value of urls) {
+        const url = typeof value === "string" ? instanceUrl(value) : undefined
+        if (url) canonical.add(protocolHost(url))
+      }
+      instances[name] = [...canonical]
     }
     list[frontend] = instances
   }
@@ -136,45 +133,6 @@ async function ping(href: string): Promise<number> {
   return Math.trunc(average / 2)
 }
 
-async function addressToLatLng(address?: string | null): Promise<{ coordinate?: string; boundingbox?: string }> {
-  if (!address) return {}
-  const literal = /^\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+))\s*,\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+))\s*$/.exec(address)
-  if (literal) {
-    const lat = Number(literal[1])
-    const lon = Number(literal[2])
-    if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
-      const bounds = [
-        Math.max(-180, lon - 0.01),
-        Math.max(-90, lat - 0.01),
-        Math.min(180, lon + 0.01),
-        Math.min(90, lat + 0.01),
-      ]
-      return { coordinate: `${lat},${lon}`, boundingbox: bounds.join(",") }
-    }
-    return {}
-  }
-  const query = new URLSearchParams({ q: address, format: "json", limit: "1" })
-  try {
-    const response = await fetch(`https://nominatim.openstreetmap.org/search?${query}`, {
-      signal: AbortSignal.timeout(5000),
-    })
-    if (response.ok) {
-      const [result] = (await response.json()) as {
-        lat: string
-        lon: string
-        boundingbox: [string, string, string, string]
-      }[]
-      if (result) {
-        const [south, north, west, east] = result.boundingbox
-        return { coordinate: `${result.lat},${result.lon}`, boundingbox: `${west},${north},${east},${south}` }
-      }
-    }
-  } catch {
-    return {}
-  }
-  return {}
-}
-
 function getQuery(url: URL) {
   let query: string | null = ""
   if (url.searchParams.has("q")) query = url.searchParams.get("q")
@@ -183,32 +141,6 @@ function getQuery(url: URL) {
 }
 function prefsEncoded(prefs: Record<string, string>) {
   return new URLSearchParams(prefs).toString()
-}
-
-function convertMapCentreGoogle(url: URL) {
-  let [lon, lat, zoom]: (string | null)[] = [null, null, null]
-  const reg = url.pathname.match(/@(-?\d[0-9.]*),(-?\d[0-9.]*),(\d{1,2})[.z]/)
-  if (reg) {
-    ;[, lon, lat, zoom] = reg
-  } else if (url.searchParams.has("center")) {
-    // Set map centre if present
-    ;[lat, lon] = url.searchParams.get("center")?.split(",") ?? []
-    zoom = url.searchParams.get("zoom") ?? "17"
-  }
-  return { zoom, lon, lat }
-}
-
-function convertMapCentre(url: URL) {
-  let [lat, lon, zoom]: (string | null)[] = [null, null, null]
-  const reg = url.pathname.match(/@(-?\d[0-9.]*),(-?\d[0-9.]*),(\d{1,2})[.z]/)
-  if (reg) {
-    ;[, lat, lon, zoom] = reg
-  } else if (url.searchParams.has("center")) {
-    // Set map centre if present
-    ;[lat, lon] = url.searchParams.get("center")?.split(",") ?? []
-    zoom = url.searchParams.get("zoom") ?? "17"
-  }
-  return { zoom, lon, lat }
 }
 
 function sampleInstances(instances: readonly string[], count: number, excludedIndex: number) {
@@ -293,11 +225,8 @@ export default {
   getOptions: readSettings,
   getPingCache,
   ping,
-  addressToLatLng,
   getQuery,
   prefsEncoded,
-  convertMapCentre,
-  convertMapCentreGoogle,
   style,
   autoPickInstance,
 }

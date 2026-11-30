@@ -1,0 +1,309 @@
+import { effectiveRedirectType, matchesTarget, redditImageHost, selectedFrontend, serviceTargets } from "./targets.ts"
+import { configuredInstances, serviceSettings } from "./types.ts"
+import type { Config, InstanceSwitchRequest, RequestType, Settings } from "./types.ts"
+import { findInstance, instancePath } from "./utils.ts"
+
+export function regexArray(service: string, url: URL, config: Config, options?: Settings, frontend?: string) {
+  const definition = config.services[service]
+  const settings = options ? serviceSettings(options, service) : undefined
+  return serviceTargets(service, definition, settings, frontend).some(({ target }) => matchesTarget(url, target))
+}
+
+export function planRedirect(
+  url: URL,
+  type: RequestType,
+  documentUrl: URL | null,
+  incognito: boolean | undefined,
+  force: boolean,
+  options: Settings,
+  config: Config
+) {
+  if (!force && options.redirectOnlyInIncognito && !incognito) return
+  for (const [service, definition] of Object.entries(config.services)) {
+    const settings = serviceSettings(options, service)
+    if (!settings || (!force && (!settings.enabled || (settings.redirectOnlyInIncognito && !incognito)))) continue
+    const frontend = selectedFrontend(settings, type, definition)
+    if (!regexArray(service, url, config, options, frontend)) continue
+    const redirectType = effectiveRedirectType(definition, settings)
+    if (
+      type !== "main_frame" &&
+      documentUrl &&
+      redirectType === "sub_frame" &&
+      regexArray(service, documentUrl, config, options, frontend)
+    )
+      return
+    if (definition.embeddable && type !== redirectType && redirectType !== "both") {
+      return settings.unsupportedUrls === "block" ? "CANCEL" : undefined
+    }
+    return { frontend, info: definition.frontends[frontend], localhost: settings.instance === "localhost" }
+  }
+}
+
+export function canRedirect(url: URL, options: Settings, config: Config) {
+  const plan = planRedirect(url, "main_frame", null, false, true, options, config)
+  return !!plan && plan !== "CANCEL"
+}
+
+export function findServiceFrontend(url: URL, options: Settings | undefined, config: Config, onlyService?: string) {
+  for (const service of onlyService ? [onlyService] : Object.keys(config.services)) {
+    if (!Object.hasOwn(config.services, service)) continue
+    if (regexArray(service, url, config, options)) {
+      return { service, frontend: null }
+    } else {
+      const selected = options && serviceSettings(options, service)?.frontend
+      const frontends = Object.keys(config.services[service].frontends)
+      if (selected && frontends.includes(selected)) {
+        frontends.splice(frontends.indexOf(selected), 1)
+        frontends.unshift(selected)
+      }
+      for (const frontend of frontends) {
+        const fixedInstance = config.services[service].frontends[frontend].fixedInstance
+        const instances = options ? (configuredInstances(options, frontend) ?? []) : []
+        if ((fixedInstance && instancePath(url, fixedInstance) !== undefined) || findInstance(url, instances)) {
+          return { service, frontend }
+        }
+      }
+    }
+  }
+}
+
+export function instanceSwitchPlan(
+  url: URL,
+  options: Settings,
+  config: Config,
+  { service: requestedService, frontend: requestedFrontend, previousInstance }: InstanceSwitchRequest = {},
+  selection = findServiceFrontend(url, options, config, requestedService)
+) {
+  const service = requestedService ?? selection?.service
+  if (!service || !Object.hasOwn(config.services, service)) return
+  const frontend = requestedFrontend ?? selection?.frontend ?? serviceSettings(options, service)?.frontend
+  if (!frontend || !Object.hasOwn(config.services[service].frontends, frontend)) return
+  const instances = configuredInstances(options, frontend)
+  if (!instances?.length) return
+  const match = findInstance(url, instances)
+  const previousPath = previousInstance && instancePath(url, previousInstance)
+  const current = previousPath ? previousInstance : match && instances[match.index]
+  const path = previousPath || match?.path
+  if (!requestedService && path === undefined) return
+  const candidates = [...new Set(instances)].filter(instance => instance !== current)
+  if (candidates.length)
+    return { frontend, current, candidates, suffix: `${path ?? url.pathname}${url.search}${url.hash}` }
+}
+
+export function originalUrl(
+  url: URL,
+  options: Settings,
+  config: Config,
+  selection = findServiceFrontend(url, options, config)
+) {
+  for (const service in config.services) {
+    const frontend =
+      (selection?.service === service ? selection.frontend : undefined) ?? serviceSettings(options, service)?.frontend
+    if (!frontend) continue
+    const definition = config.services[service]
+    const fixedInstance = definition.frontends[frontend]?.fixedInstance
+    if (fixedInstance) {
+      const path = instancePath(url, fixedInstance)
+      if (path === undefined) continue
+      const original = new URL(definition.url)
+      original.pathname = path
+      original.search = url.search
+      original.hash = url.hash
+      if (regexArray(service, original, config, options, frontend)) return original.href
+      continue
+    }
+    const instances = configuredInstances(options, frontend)
+    if (!instances) continue
+    const path = findInstance(url, instances)?.path ?? instancePath(url, `http://${frontend}.localhost:8080`)
+    if (path === undefined) continue
+    url = new URL(url)
+    url.pathname = path
+    switch (service) {
+      case "twitch":
+        if (url.pathname.startsWith("/clip/")) {
+          return `https://clips.twitch.tv${url.pathname.slice("/clip".length)}${url.search}${url.hash}`
+        }
+        return `${config.services[service].url}${url.pathname}${url.search}${url.hash}`
+      case "youtube":
+        if (frontend === "vivid") {
+          const route = url.hash.startsWith("#/") ? url.hash.slice(1) : url.pathname + url.search
+          return `${config.services.youtube.url}${route}`
+        }
+        if (frontend === "typetype" && url.pathname === "/search") {
+          return `${config.services.youtube.url}/results?${new URLSearchParams({ search_query: url.searchParams.get("q") ?? "" })}`
+        }
+        return `${config.services.youtube.url}${url.pathname}${url.search}`
+      case "youtubeMusic":
+        if (frontend === "typetypeMusic") return `${config.services.youtubeMusic.url}${url.pathname}${url.search}`
+        return
+      case "reddit":
+        if (frontend === "kddit" && url.pathname.startsWith("/proxy/")) {
+          const original = URL.parse(url.pathname.slice("/proxy/".length) + url.search)
+          if (original && redditImageHost.test(original.hostname) && ["http:", "https:"].includes(original.protocol)) {
+            return original.href
+          }
+          return
+        }
+        return `${config.services.reddit.url}${url.pathname}${url.search}`
+      case "spanishDict": {
+        const examples = url.hash === "#examples" && url.pathname.startsWith("/translate/")
+        const path = examples ? "/examples/" + url.pathname.slice("/translate/".length) : url.pathname
+        return `${config.services.spanishDict.url}${path}${url.search}${examples ? "" : url.hash}`
+      }
+      case "imdb":
+      case "imgur":
+      case "tiktok":
+      case "imdb":
+      case "snopes":
+      case "urbanDictionary":
+      case "quora":
+      case "twitter":
+      case "medium":
+      case "pinterest":
+      case "instagram":
+        return `${config.services[service].url}${url.pathname}${url.search}`
+      case "tumblr": {
+        const media = /^\/tblr\/media\/([^/]+)(\/.*)/.exec(url.pathname)
+        if (media) return `https://${media[1]}.media.tumblr.com${media[2]}${url.search}`
+        const asset = /^\/tblr\/(a|assets|static)(\/.*)/.exec(url.pathname)
+        if (asset) return `https://${asset[1]}.tumblr.com${asset[2]}${url.search}`
+        return `https://www.tumblr.com${url.pathname}${url.search}`
+      }
+      case "fandom": {
+        let regex = url.pathname.match(/^\/([a-zA-Z0-9-]+)\/wiki\/(.*)/)
+        if (regex) return `https://${regex[1]}.fandom.com/wiki/${regex[2]}`
+        return
+      }
+      case "wikipedia": {
+        const lang = url.searchParams.get("lang")
+        if (lang != null) {
+          return `https://${lang}.wikipedia.org${url.pathname}${url.search}${url.hash}`
+        }
+        return `https://wikipedia.org${url.pathname}${url.search}${url.hash}`
+      }
+      case "stackOverflow": {
+        if (url.pathname.startsWith("/questions/")) {
+          return `https://stackoverflow.com${url.pathname}${url.search}`
+        }
+        if (url.pathname.startsWith("/exchange/")) {
+          const regex = /\/exchange\/(.*?)(\/.*)/.exec(url.pathname)
+          if (regex) {
+            if (regex[1].includes(".")) {
+              return `https://${regex[1]}${regex[2]}`
+            } else {
+              return `https://${regex[1]}.stackexchange.com${regex[2]}`
+            }
+          }
+        }
+        return
+      }
+      case "gelbooru": {
+        if (frontend != "gelbooru-go") return
+        const base = `${config.services[service].url}/index.php`
+        const post = /^\/post\/(\d+)/.exec(url.pathname)
+        if (post) return `${base}?page=post&s=view&id=${post[1]}`
+        const wikiId = parseInt(url.searchParams.get("id") ?? "", 10)
+        if (url.pathname == "/wiki" && wikiId > 0) return `${base}?page=wiki&s=view&id=${wikiId}`
+        const wiki = /^\/wiki\/(.+)/.exec(url.pathname)
+        if (wiki) {
+          try {
+            return `${base}?page=wiki&s=list&search=${encodeURIComponent(decodeURIComponent(wiki[1]))}`
+          } catch {
+            return config.services[service].url
+          }
+        }
+        if (url.pathname.startsWith("/proxy")) {
+          try {
+            const media = new URL(url.searchParams.get("url") ?? "")
+            if (/(^|\.)gelbooru\.com$/.test(media.hostname)) return media.href
+          } catch {}
+          return config.services[service].url
+        }
+        if (url.pathname == "/") {
+          const tags = url.searchParams.get("tags")?.trim()
+          const terms = []
+          if (tags && tags !== "all") terms.push(tags)
+          const ratings = [...new Set(url.searchParams.getAll("rating"))]
+          if (ratings.length === 1) terms.push(`rating:${ratings[0]}`)
+          else if (ratings.length > 1) {
+            // Gelbooru combines tags with AND; exclude the unselected ratings.
+            for (const rating of ["general", "sensitive", "questionable", "explicit"]) {
+              if (!ratings.includes(rating)) terms.push(`-rating:${rating}`)
+            }
+          }
+          const sort = url.searchParams.get("sort")
+          if (sort) terms.push(`sort:${sort}`)
+          const pid = parseInt(url.searchParams.get("pid") ?? "", 10)
+          // Converting page would require the instance's configured page size.
+          const offset = pid > 0 ? `&pid=${pid}` : ""
+          return `${base}?page=post&s=list&tags=${encodeURIComponent(terms.join(" ") || "all")}${offset}`
+        }
+        return config.services[service].url
+      }
+      case "tekstowo":
+        return `${config.services[service].url}/${url.search.slice(1)}`
+      case "goodreads":
+        return `https://goodreads.com${url.pathname}${url.search}`
+      case "soundcloud":
+        if (frontend == "soundcloak") {
+          if (url.pathname.includes("/_/")) {
+            // soundcloak-specific pages
+            return `${config.services[service].url}${url.pathname.split("/_/")[0]}`
+          }
+
+          if (url.pathname == "/search") {
+            let type = url.searchParams.get("type")
+            switch (type) {
+              case "playlists":
+                type = "sets"
+                break
+              case "tracks":
+                type = "sounds"
+                break
+              case "users":
+                type = "people"
+                break
+              default:
+                type = ""
+            }
+
+            url.searchParams.delete("type")
+            if (!type) {
+              return `${config.services[service].url}/search?${url.searchParams.toString()}`
+            } else {
+              return `${config.services[service].url}/search/${type}?${url.searchParams.toString()}`
+            }
+          }
+
+          return `${config.services[service].url}${url.pathname}`
+        }
+      case "coub": {
+        let path = url.pathname
+        if (path.startsWith("/account/")) {
+          path = "/" + path.slice(9)
+        } else if (path.startsWith("/tag/") || path === "/tag") {
+          path = "/tags" + path.slice(4)
+        } else if (path === "/search") {
+          const query = url.searchParams.get("query")
+          if (query !== null) {
+            url.searchParams.delete("query")
+            url.searchParams.set("q", query)
+          }
+        }
+        return `${config.services[service].url}${path}${url.search}`
+      }
+      default:
+        return
+    }
+  }
+  return
+}
+
+export function tabActions(url: URL, options: Settings, config: Config) {
+  const selection = findServiceFrontend(url, options, config)
+  return {
+    canSwitch: !!instanceSwitchPlan(url, options, config, {}, selection),
+    original: originalUrl(url, options, config, selection),
+    selection,
+  }
+}

@@ -2,7 +2,7 @@
   import { MediaQuery } from "svelte/reactivity"
   import { configuredInstances } from "../../assets/javascripts/types.ts"
   import utils, { style } from "../../assets/javascripts/utils.ts"
-  import servicesHelper from "../../assets/javascripts/services.ts"
+  import type { NavigationMessage, NavigationResponse } from "../../assets/javascripts/types.ts"
   import { options } from "./stores"
   import Button from "../components/Button.svelte"
   import AutoPickIcon from "../icons/AutoPickIcon.svelte"
@@ -38,10 +38,19 @@
     }
   }
 
-  async function redirectUrl() {
+  async function redirectUrl(enable = false) {
     if (!oldUrl) return
-    const newUrl = await servicesHelper.redirectAsync(oldUrl, "main_frame", null, null, false, true)
-    if (newUrl && /^(https?:|freetube:|opentubex:|yattee:|geo:)/.test(newUrl)) window.open(newUrl, "_self")
+    const request: NavigationMessage = { message: "retryNavigation", url: oldUrl.href, enable }
+    try {
+      const result = (await browser.runtime.sendMessage(request)) as NavigationResponse | undefined
+      if (result?.url) {
+        window.open(result.url, "_self")
+        return
+      }
+    } catch (problem) {
+      console.error(problem)
+    }
+    error = browser.i18n.getMessage("redirectFailed")
   }
 </script>
 
@@ -50,15 +59,10 @@
     {#if params.get("message") == "disabled"}
       <div>
         <h1>{browser.i18n.getMessage("mv3RulesDisabled")}</h1>
-        <Button
-          onclick={async () => {
-            if (!oldUrl || !$options) return
-            const selection = await servicesHelper.computeServiceFrontend(oldUrl)
-            if (!selection) return
-            await options.save(selection.service, true, "enabled")
-            await redirectUrl()
-          }}
-        >
+        {#if error}
+          <p role="status">{error}</p>
+        {/if}
+        <Button onclick={() => redirectUrl(true)}>
           {browser.i18n.getMessage("enable") || "Enable"}
         </Button>
       </div>

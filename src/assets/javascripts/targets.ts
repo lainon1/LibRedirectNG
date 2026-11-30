@@ -1,7 +1,19 @@
-import type { RedirectType, RequestType, RouteTarget, ServiceDefinition, ServiceSettings } from "./types.ts"
+import { configuredInstances, serviceSettings } from "./types.ts"
+import type {
+  Config,
+  RedirectType,
+  RequestType,
+  RouteTarget,
+  ServiceDefinition,
+  ServiceSettings,
+  Settings,
+} from "./types.ts"
 
 const patterns = new Map<string, RegExp>()
-const normalizedTargets = new WeakMap<ServiceDefinition, { index: number; target: RouteTarget }[]>()
+const normalizedTargets = new WeakMap<ServiceDefinition["targets"], { index: number; target: RouteTarget }[]>()
+export const twitterTrackingParams = ["ref_src", "ref_url", "s", "t"] as const
+export const redditImageHost = /^(?:(?:external-)?preview|i)\.redd\.it$/
+export const noInstanceOrigin = "https://no-instance.libredirect.invalid"
 
 export function exceptionUrl(value: URL | string) {
   const url = typeof value === "string" ? URL.parse(value) : value
@@ -16,7 +28,7 @@ function matches(pattern: string, href: string) {
   return compiled.test(href)
 }
 
-function domainMatches(hostname: string, domain: string) {
+export function domainMatches(hostname: string, domain: string) {
   return hostname === domain || hostname.endsWith(`.${domain}`)
 }
 
@@ -36,17 +48,18 @@ export function serviceTargets(
   settings?: ServiceSettings,
   frontend?: string
 ) {
-  let targets = normalizedTargets.get(definition)
+  const metadata = frontend ? definition.frontends[frontend] : undefined
+  const entries = metadata?.targets ?? definition.targets
+  let targets = normalizedTargets.get(entries)
   if (!targets) {
-    targets = definition.targets.map((entry, index) => ({
+    targets = entries.map((entry, index) => ({
       index,
       target: typeof entry === "string" ? { pattern: entry } : entry,
     }))
-    normalizedTargets.set(definition, targets)
+    normalizedTargets.set(entries, targets)
   }
   if (!frontend) return targets
-  const excluded =
-    service === "search" && settings?.redirectGoogle ? undefined : definition.frontends[frontend]?.excludeTargets
+  const excluded = service === "search" && settings?.redirectGoogle ? undefined : metadata?.excludeTargets
   const disableTwimg = service === "twitter" && settings?.disableTwimg
   if (!excluded?.length && !disableTwimg) return targets
   return targets.filter(
@@ -72,7 +85,13 @@ export function selectedFrontend(settings: ServiceSettings, type: RequestType, d
     definition.frontends[settings.frontend]?.desktopApp &&
     effectiveRedirectType(definition, settings) !== "main_frame"
   ) {
-    return settings.embedFrontend ?? settings.frontend
+    const configured = settings.embedFrontend
+    if (configured && definition.frontends[configured]?.embeddable) return configured
+    return (
+      definition.options.embedFrontend ??
+      Object.keys(definition.frontends).find(frontend => definition.frontends[frontend].embeddable) ??
+      settings.frontend
+    )
   }
   return settings.frontend
 }
@@ -84,4 +103,39 @@ const fixedDestinations: Readonly<Record<string, string>> = {
 
 export function staticDestination(frontend: string): string | undefined {
   return Object.hasOwn(fixedDestinations, frontend) ? fixedDestinations[frontend] : undefined
+}
+
+const ruleRevisions = new WeakMap<Settings, { config: Config; revision: string }>()
+
+// Keep the revision independent of presentation settings. Include disabled
+// services because a per-tab override can still make their rules active.
+export function ruleRevision(config: Config, options: Settings) {
+  const cached = ruleRevisions.get(options)
+  if (cached?.config === config) return cached.revision
+  const inputs = Object.entries(config.services).map(([name, definition]) => {
+    const settings = serviceSettings(options, name)
+    if (!settings) return null
+    const imageFrontend = selectedFrontend(settings, "image", definition)
+    return [
+      settings.enabled,
+      settings.frontend,
+      settings.embedFrontend,
+      settings.redirectType,
+      settings.unsupportedUrls,
+      settings.redirectOnlyInIncognito,
+      settings.redirectGoogle,
+      settings.disableTwimg,
+      settings.instance,
+      configuredInstances(options, settings.frontend),
+      imageFrontend !== settings.frontend && configuredInstances(options, imageFrontend),
+    ]
+  })
+  const revision = JSON.stringify([
+    !!options.redirectOnlyInIncognito,
+    options.exceptions?.url ?? [],
+    options.exceptions?.regex ?? [],
+    inputs,
+  ])
+  ruleRevisions.set(options, { config, revision })
+  return revision
 }

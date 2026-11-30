@@ -11,19 +11,20 @@
   import SettingsIcon from "../icons/SettingsIcon.svelte"
   import { options } from "./stores"
   import { onMount } from "svelte"
-  import servicesHelper from "../../assets/javascripts/services"
+  import { canRedirect, tabActions } from "../../assets/javascripts/service-selection.ts"
   import Switch from "./components/Switch.svelte"
   import AutoPickIcon from "../icons/AutoPickIcon.svelte"
   import utils, { bundledConfig, findInstance } from "../../assets/javascripts/utils.ts"
 
   let { settings, dark }: { settings: Settings; dark: boolean } = $props()
   let url = $state.raw<URL>()
-  let canSwitch = $state(false)
-  let redirectToOriginal = $state<string>()
+  let actions = $derived(url ? tabActions(url, settings, bundledConfig) : undefined)
+  let canSwitch = $derived(actions?.canSwitch ?? false)
+  let redirectToOriginal = $derived(actions?.original)
   let tabId: number | undefined
-  let frontend = $state<string | null>()
-  let service = $state<string>()
-  let redirect = $derived(!!(url && servicesHelper.canRedirect(url, settings, bundledConfig)))
+  let frontend = $derived(actions?.selection?.frontend)
+  let service = $derived(actions?.selection?.service)
+  let redirect = $derived(!!(url && canRedirect(url, settings, bundledConfig)))
   let instances = $derived(frontend ? (configuredInstances(settings, frontend) ?? []) : [])
   let pinned = $derived([...new Set(settings.popupServices)].filter(key => key !== service))
   let openActions = $state<string>()
@@ -43,10 +44,6 @@
     if (!pageUrl) return
     tabId = tab.id
     url = pageUrl
-    const { canSwitch: available, original, selection } = servicesHelper.tabActions(pageUrl, settings, bundledConfig)
-    canSwitch = available
-    redirectToOriginal = original
-    if (selection) ({ service, frontend } = selection)
   }
 
   let autoPicking = $state(false)
@@ -227,7 +224,11 @@
         type="button"
         class="interactive"
         onclick={() => {
-          if (url) void servicesHelper.copyRaw(url)
+          if (redirectToOriginal) {
+            void navigator.clipboard.writeText(redirectToOriginal).catch(() => {
+              actionError = true
+            })
+          }
         }}
       >
         <Label class="margin">{browser.i18n.getMessage("copyOriginal") || "Copy Original"}</Label>

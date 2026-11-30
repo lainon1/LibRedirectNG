@@ -7,7 +7,7 @@
   import ImportIcon from "../../icons/ImportIcon.svelte"
   import ResetIcon from "../../icons/ResetIcon.svelte"
   import { validateRuleBudget } from "../stores"
-  import servicesHelper from "../../../assets/javascripts/services.ts"
+  import { initDefaults, processUpdate } from "../../../assets/javascripts/preferences.ts"
   import { readSyncBackup, SyncBackupError, writeSyncBackup } from "../../../assets/javascripts/settings-sync.ts"
   import { onMount } from "svelte"
   let { settings }: { settings: Settings } = $props()
@@ -39,7 +39,7 @@
     if (!("version" in data) || data.version !== browser.runtime.getManifest().version) {
       warn(browser.i18n.getMessage("settingsOldVersion"))
     }
-    await servicesHelper.processUpdate(data, validateRuleBudget)
+    await processUpdate(data, validateRuleBudget)
   }
 
   function importFailed(key: string, error: unknown) {
@@ -115,7 +115,7 @@
     resetting = true
     resetFailed = false
     try {
-      await servicesHelper.initDefaults()
+      await initDefaults()
       resetDialog?.close()
     } catch {
       resetFailed = true

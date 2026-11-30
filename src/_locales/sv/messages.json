@@ -1,0 +1,449 @@
+{
+    "extensionName": {
+        "message": "LibRedirectNG",
+        "description": "name of the extension"
+    },
+    "extensionDescription": {
+        "message": "Ett webbläsartillägg som omdirigerar populära webbplatser till alternativa gränssnitt och tjänster som värnar om din integritet.",
+        "description": "description of the extension"
+    },
+    "switchInstance": {
+        "message": "Byt instans",
+        "description": "used in manifest.json as shortcut description"
+    },
+    "settings": {
+        "message": "Inställningar",
+        "description": "used in the popup"
+    },
+    "general": {
+        "message": "Allmänt",
+        "description": "used in the settings page"
+    },
+    "settingsAppearance": {
+        "message": "Utseende"
+    },
+    "settingsRedirectBehavior": {
+        "message": "Omdirigering"
+    },
+    "settingsBackup": {
+        "message": "Säkerhetskopiera och återställ"
+    },
+    "settingsResetConfirmation": {
+        "message": "Dina tjänsteinställningar, valda instanser och undantag ersätts med standardinställningarna."
+    },
+    "settingsResetFailed": {
+        "message": "LibRedirectNG kunde inte återställa inställningarna. Försök igen."
+    },
+    "cancel": {
+        "message": "Avbryt"
+    },
+    "serviceInstances": {
+        "message": "Instanser"
+    },
+    "frontendWebsite": {
+        "message": "Projektets webbplats"
+    },
+    "mv3RulesDisabled": {
+        "message": "Automatisk omdirigering är avstängd för den här tjänsten."
+    },
+    "selectedInstances": {
+        "message": "Valda instanser"
+    },
+    "publicInstances": {
+        "message": "Offentliga instanser"
+    },
+    "clearSelectedInstances": {
+        "message": "Rensa valda instanser"
+    },
+    "newInstanceUrl": {
+        "message": "Webbadress för ny instans"
+    },
+    "addInstance": {
+        "message": "Lägg till instans"
+    },
+    "removeInstance": {
+        "message": "Ta bort instans"
+    },
+    "addAllInstances": {
+        "message": "Lägg till alla instanser"
+    },
+    "noSelectedInstances": {
+        "message": "Inga instanser har valts."
+    },
+    "publicInstancesDisabled": {
+        "message": "Hämtning av offentliga instanser är avstängd i de allmänna inställningarna."
+    },
+    "noPublicInstances": {
+        "message": "Det finns inga offentliga instanser för det här gränssnittet."
+    },
+    "instanceSelected": {
+        "message": "Vald"
+    },
+    "instanceCustom": {
+        "message": "Egen"
+    },
+    "popupActionFailed": {
+        "message": "Åtgärden kunde inte slutföras. Öppna LibRedirectNG igen och försök på nytt."
+    },
+    "popupCurrentService": {
+        "message": "Aktuell tjänst"
+    },
+    "moreServiceActions": {
+        "message": "Fler åtgärder för $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "theme": {
+        "message": "Tema",
+        "description": "used in the settings page"
+    },
+    "light": {
+        "message": "Ljust",
+        "description": "used in the settings page"
+    },
+    "dark": {
+        "message": "Mörkt",
+        "description": "used in the settings page"
+    },
+    "auto": {
+        "message": "Automatiskt",
+        "description": "used in the settings page"
+    },
+    "excludeFromRedirecting": {
+        "message": "Undantag från omdirigering",
+        "description": "used in the settings page"
+    },
+    "importSettings": {
+        "message": "Importera inställningar",
+        "description": "used in the settings page"
+    },
+    "exportSettings": {
+        "message": "Exportera inställningar",
+        "description": "used in the settings page"
+    },
+    "resetSettings": {
+        "message": "Återställ inställningar",
+        "description": "used in the settings page"
+    },
+    "enable": {
+        "message": "Aktivera",
+        "description": "used in the settings page"
+    },
+    "showInPopup": {
+        "message": "Visa i popupmenyn",
+        "description": "used in the settings page"
+    },
+    "frontend": {
+        "message": "Gränssnitt",
+        "description": "used in the settings page"
+    },
+    "redirectType": {
+        "message": "Typ av omdirigering",
+        "description": "used in the settings page"
+    },
+    "both": {
+        "message": "båda",
+        "description": "used in the settings page"
+    },
+    "onlyEmbedded": {
+        "message": "endast inbäddat innehåll",
+        "description": "used in the settings page"
+    },
+    "onlyNotEmbedded": {
+        "message": "endast vanliga sidor",
+        "description": "used in the settings page"
+    },
+    "addYourFavoriteInstances": {
+        "message": "Lägg till dina favoritinstanser",
+        "description": "used in the settings page"
+    },
+    "copyOriginal": {
+        "message": "Kopiera ursprunglig webbadress"
+    },
+    "copied": {
+        "message": "Kopierad"
+    },
+    "redirectToOriginal": {
+        "message": "Öppna originalsidan",
+        "description": "Used in context menus when right clicking on a page/tab"
+    },
+    "redirectLink": {
+        "message": "Försök omdirigera länken",
+        "description": "Used in context menus when right clicking on a hyperlink"
+    },
+    "about": {
+        "message": "Om"
+    },
+    "unsupportedIframesHandling": {
+        "message": "Inbäddat innehåll som inte stöds"
+    },
+    "fetchPublicInstances": {
+        "message": "Hämta offentliga instanser"
+    },
+    "disable": {
+        "message": "Inaktivera"
+    },
+    "pingInstances": {
+        "message": "Testa instansernas svarstid"
+    },
+    "exportSettingsToSync": {
+        "message": "Exportera inställningar till synkroniseringen"
+    },
+    "importSettingsFromSync": {
+        "message": "Importera inställningar från synkroniseringen"
+    },
+    "services": {
+        "message": "Tjänster"
+    },
+    "service": {
+        "message": "Tjänst"
+    },
+    "bookmarksMenu": {
+        "message": "Bokmärkesmeny"
+    },
+    "redirectOnlyInIncognito": {
+        "message": "Omdirigera bara i privat läge"
+    },
+    "bypass": {
+        "message": "Hoppa över"
+    },
+    "block": {
+        "message": "Blockera"
+    },
+    "mv3SearchHint": {
+        "message": "Skriv $keyword$ i adressfältet och tryck på tabb för att söka med LibRedirectNG.",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "Regler för automatisk omdirigering har installerats."
+    },
+    "mv3RulesPartial": {
+        "message": "Vissa regler för automatisk omdirigering kunde inte installeras."
+    },
+    "mv3RulesUnavailable": {
+        "message": "Inga regler för automatisk omdirigering har installerats för den här tjänsten."
+    },
+    "mv3RulesIncognito": {
+        "message": "Automatisk omdirigering är inställd för privata flikar."
+    },
+    "mv3RulesError": {
+        "message": "Webbläsaren kunde inte uppdatera reglerna för automatisk omdirigering."
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "Det gick inte att kontrollera reglerna för automatisk omdirigering."
+    },
+    "mv3RulesChecking": {
+        "message": "Kontrollerar reglerna för automatisk omdirigering…"
+    },
+    "mv3RulesApplying": {
+        "message": "Tillämpar reglerna för automatisk omdirigering…"
+    },
+    "searchHint": {
+        "message": "Ange LibRedirectNG som standardsökmotor. Se <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>instruktionerna för Chromium-baserade webbläsare</a>."
+    },
+    "redirect": {
+        "message": "Omdirigera"
+    },
+    "autoPickInstance": {
+        "message": "Välj instans automatiskt"
+    },
+    "autoPickFailed": {
+        "message": "Ingen tillgänglig instans svarade."
+    },
+    "invalidExceptionUrl": {
+        "message": "Ange en giltig HTTP- eller HTTPS-adress."
+    },
+    "invalidExceptionRegex": {
+        "message": "Ange ett giltigt reguljärt uttryck."
+    },
+    "redirectGoogle": {
+        "message": "Omdirigera Google och Bing"
+    },
+    "search_frontend": {
+        "message": "Sökgränssnitt"
+    },
+    "searchService": {
+        "message": "Sök efter en tjänst"
+    },
+    "embedFrontend": {
+        "message": "Gränssnitt för inbäddat innehåll"
+    },
+    "remove": {
+        "message": "Ta bort"
+    },
+    "disableTwimg": {
+        "message": "Omdirigera inte twimg.com"
+    },
+    "settingsSaveFailed": {
+        "message": "Det gick inte att spara inställningarna."
+    },
+    "settingsLoadFailed": {
+        "message": "Det gick inte att läsa in inställningarna."
+    },
+    "loading": {
+        "message": "Läser in…"
+    },
+    "tryAgain": {
+        "message": "Försök igen"
+    },
+    "loadingPublicInstances": {
+        "message": "Hämtar offentliga instanser…"
+    },
+    "publicInstancesUnavailable": {
+        "message": "Offentliga instanser är inte tillgängliga. Du kan fortfarande lägga till en instans manuellt."
+    },
+    "redirecting": {
+        "message": "Omdirigerar…"
+    },
+    "openDestination": {
+        "message": "Öppna målsidan"
+    },
+    "redirectBlocked": {
+        "message": "Blockerades av LibRedirectNG."
+    },
+    "redirectFailed": {
+        "message": "LibRedirectNG kunde inte slutföra omdirigeringen."
+    },
+    "addException": {
+        "message": "Lägg till undantag"
+    },
+    "exceptionType": {
+        "message": "Typ av undantag"
+    },
+    "exceptionValue": {
+        "message": "Webbadress eller mönster för undantaget"
+    },
+    "regex": {
+        "message": "Reguljärt uttryck"
+    },
+    "removeItem": {
+        "message": "Ta bort $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "Lägg till $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "Aktivera $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "Inställningarna exporterades från en annan version. Kontrollera dem efter importen."
+    },
+    "settingsImportFailed": {
+        "message": "Det gick inte att importera inställningarna."
+    },
+    "settingsSyncExported": {
+        "message": "Inställningarna har exporterats till synkroniseringen."
+    },
+    "settingsSyncExportFailed": {
+        "message": "Det gick inte att exportera inställningarna till synkroniseringen."
+    },
+    "settingsSyncImported": {
+        "message": "Inställningarna har importerats från synkroniseringen."
+    },
+    "settingsSyncImportFailed": {
+        "message": "Det gick inte att importera inställningarna från synkroniseringen."
+    },
+    "noSyncedSettings": {
+        "message": "Det finns inga synkroniserade inställningar."
+    },
+    "redirectInNewTab": {
+        "message": "Omdirigera i ny flik"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "Öppna originalsidan i ny flik"
+    },
+    "bypassInNewTab": {
+        "message": "Öppna i ny flik utan omdirigering"
+    },
+    "noSelectOptions": {
+        "message": "Inga alternativ"
+    },
+    "selectOptionSelected": {
+        "message": "Valt alternativ: $option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "I fokus: $option$. Antal resultat: $count$.",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "Skriv för att filtrera alternativen eller tryck på nedåtpilen för att öppna listan."
+    },
+    "serviceNameSearch": {
+        "message": "Sökning"
+    },
+    "serviceNameTranslate": {
+        "message": "Översättning"
+    },
+    "serviceNameMeet": {
+        "message": "Videomöten"
+    },
+    "serviceNameSendFiles": {
+        "message": "Skicka filer"
+    },
+    "serviceNamePasteText": {
+        "message": "Dela text"
+    },
+    "serviceNameOffice": {
+        "message": "Kontorsprogram"
+    },
+    "invalidInstanceUrl": {
+        "message": "Ange en HTTP- eller HTTPS-adress eller ett värdnamn för instansen."
+    },
+    "settingsSyncTooLarge": {
+        "message": "Säkerhetskopian är för stor för webbläsarens synkronisering. Exportera den till en fil i stället."
+    },
+    "settingsSyncIncomplete": {
+        "message": "Den synkroniserade säkerhetskopian är ofullständig. Försök igen om en stund."
+    },
+    "settingsSyncLastExport": {
+        "message": "Senast exporterat till synkroniseringen: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "Senast importerat från synkroniseringen: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    }
+}

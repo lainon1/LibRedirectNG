@@ -192,11 +192,14 @@
       "name": "YT Music",
       "options": {
         "enabled": false,
+        "redirectType": "main_frame",
         "frontend": "hyperpipe",
+        "embedFrontend": "invidiousMusic",
         "unsupportedUrls": "bypass",
         "redirectOnlyInIncognito": false
       },
       "imageType": "svg",
+      "embeddable": true,
       "url": "https://music.youtube.com"
     },
     "twitter": {
@@ -214,6 +217,21 @@
           "instanceList": true,
           "url": "https://codeberg.org/shitter/shitter",
           "localhost": true
+        },
+        "twitterViewer": {
+          "name": "TwitterViewer.net",
+          "fixedInstance": "https://twitterviewer.net",
+          "url": "https://twitterviewer.net/",
+          "targets": [
+            {
+              "pattern": "^https?://(?:www\\.|mobile\\.)?(?:x|twitter)\\.com/[a-zA-Z0-9_]+(?:/status/[0-9]+(?:/(?:photo|video)/[0-9]+)?)?/?(?:[?#]|$)",
+              "excludeUrls": [
+                "^https?://(?:www\\.|mobile\\.)?(?:x|twitter)\\.com/(?:about|account|bookmarks|compose|download|explore|help)/?(?:[?#]|$)",
+                "^https?://(?:www\\.|mobile\\.)?(?:x|twitter)\\.com/(?:home|i|intent|jobs|login|logout|messages)/?(?:[?#]|$)",
+                "^https?://(?:www\\.|mobile\\.)?(?:x|twitter)\\.com/(?:notifications|privacy|search|settings|share|signup|tos)/?(?:[?#]|$)"
+              ]
+            }
+          ]
         }
       },
       "targets": [

@@ -30,6 +30,8 @@ jobs:
           persist-credentials: false
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
       - name: Install RE2
         run: |
           sudo apt-get update
@@ -42,6 +44,7 @@ jobs:
       - run: bun test
       - run: bun run test:rules
       - run: bun run build
+      - run: bun run build:firefox
 
   analyze:
     name: Analyze

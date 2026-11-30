@@ -6,6 +6,7 @@ import {
   selectedFrontend,
   serviceTargets,
   staticDestination,
+  twitterTrackingParams,
 } from "../../assets/javascripts/targets.ts"
 
 type Rule = chrome.declarativeNetRequest.Rule
@@ -35,6 +36,7 @@ const GET = "get" as chrome.declarativeNetRequest.RequestMethod
 export const routerPath = "pages/background/redirect.html"
 const navigationBatches = new WeakMap<RuleDraft, NavigationCandidate[]>()
 const ruleServices = new WeakMap<RuleDraft, Set<string>>()
+const requiredExclusions = new WeakMap<RuleDraft, readonly string[]>()
 export const frameTypes = [ResourceType.MAIN_FRAME, ResourceType.SUB_FRAME] as const
 export const priority = {
   guardedNavigation: 5,
@@ -93,8 +95,9 @@ function domains(target: RouteTarget): Partial<RuleCondition> {
   }
 }
 
-function serviceRule(rule: RuleDraft, services: Iterable<string>) {
+function serviceRule(rule: RuleDraft, services: Iterable<string>, exclusions?: readonly string[]) {
   ruleServices.set(rule, new Set(services))
+  if (exclusions?.length) requiredExclusions.set(rule, exclusions)
   return rule
 }
 
@@ -148,7 +151,7 @@ export function navigationRules(config: Config, options: Settings, scope: RuleSc
       const frontend = selectedFrontend(settings, type, definition)
       // Fixed destinations without instances or exceptions need no worker
       // handoff. Frames and other redirects retain contextual handling.
-      const direct =
+      const canUseDirect =
         !scope.privateOnly &&
         type === ResourceType.MAIN_FRAME &&
         (!definition.embeddable || redirectType !== "sub_frame") &&
@@ -156,8 +159,12 @@ export function navigationRules(config: Config, options: Settings, scope: RuleSc
         !configuredInstances(options, frontend) &&
         !options.exceptions?.url?.length &&
         !options.exceptions?.regex?.length
-          ? staticDestination(frontend)
+      const direct = canUseDirect ? staticDestination(frontend) : undefined
+      const viewerInstance =
+        canUseDirect && !scope.force && frontend === "twitterViewer"
+          ? definition.frontends[frontend]?.fixedInstance
           : undefined
+      const viewerHost = viewerInstance ? new URL(viewerInstance).hostname : undefined
       for (const { target } of serviceTargets(service, definition, settings, frontend)) {
         if (direct && !target.excludeUrls?.length) {
           rules.push(
@@ -173,7 +180,37 @@ export function navigationRules(config: Config, options: Settings, scope: RuleSc
               [service]
             )
           )
-        } else add(target, type, service)
+        } else {
+          add(target, type, service)
+          // Requests initiated by the viewer still go through the router so
+          // links back to the original can bypass redirects in that tab.
+          if (viewerHost) {
+            rules.push(
+              serviceRule(
+                {
+                  priority: basePriority + 1,
+                  action: {
+                    type: RuleActionType.REDIRECT,
+                    redirect: {
+                      transform: {
+                        scheme: "https",
+                        host: viewerHost,
+                        queryTransform: { removeParams: [...twitterTrackingParams] },
+                      },
+                    },
+                  },
+                  condition: regexCondition(target.pattern, [type], {
+                    ...domains(target),
+                    requestMethods: [GET],
+                    excludedInitiatorDomains: [viewerHost],
+                  }),
+                },
+                [service],
+                target.excludeUrls
+              )
+            )
+          }
+        }
       }
     }
   }
@@ -348,7 +385,8 @@ export function imageRules(config: Config, options: Settings, scope: RuleScope =
             action,
             condition: regexCondition(filter, resourceTypes, { ...domains(target), ...exclusions }),
           },
-          [name]
+          [name],
+          target.excludeUrls
         )
       )
 
@@ -402,6 +440,16 @@ export function imageRules(config: Config, options: Settings, scope: RuleScope =
 
 export async function supportedRules(rules: RuleDraft[], onResult?: RuleResult): Promise<RuleDraft[]> {
   const checks = new Map<string, Promise<chrome.declarativeNetRequest.IsRegexSupportedResult>>()
+  function checkRegex(regex: string, requireCapturing = false) {
+    const key = `${requireCapturing}:${regex}`
+    let check = checks.get(key)
+    if (!check) {
+      check = dnr.isRegexSupported({ regex, isCaseSensitive: true, requireCapturing })
+      checks.set(key, check)
+    }
+    return check
+  }
+
   async function validate(rule: RuleDraft, batch = navigationBatches.get(rule)): Promise<RuleDraft[]> {
     function report(accepted: boolean) {
       if (!onResult) return
@@ -413,14 +461,16 @@ export async function supportedRules(rules: RuleDraft[], onResult?: RuleResult):
       report(true)
       return [rule]
     }
-    const requireCapturing = rule.action.redirect?.regexSubstitution !== undefined
-    const key = `${requireCapturing}:${regex}`
-    let check = checks.get(key)
-    if (!check) {
-      check = dnr.isRegexSupported({ regex, isCaseSensitive: true, requireCapturing })
-      checks.set(key, check)
+    // A direct action cannot honor exclusions the browser cannot install.
+    // The navigation router can still check them in JavaScript.
+    for (const exclusion of requiredExclusions.get(rule) ?? []) {
+      if (!(await checkRegex(exclusion)).isSupported) {
+        report(false)
+        return []
+      }
     }
-    const result = await check
+    const requireCapturing = rule.action.redirect?.regexSubstitution !== undefined
+    const result = await checkRegex(regex, requireCapturing)
     if (result.isSupported) {
       report(true)
       return [rule]

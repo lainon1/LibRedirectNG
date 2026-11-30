@@ -1,24 +1,26 @@
-import { replaceSettings } from "./settings.ts"
+import { getDefaults, initDefaults, processUpdate } from "./preferences.ts"
+import { addressToLatLng, mapCentre, parseCoordinates } from "./maps.ts"
 import {
-  effectiveRedirectType,
+  canRedirect,
+  findServiceFrontend,
+  instanceSwitchPlan,
+  originalUrl,
+  planRedirect,
+  regexArray,
+  tabActions,
+} from "./service-selection.ts"
+import {
+  domainMatches,
   exceptionUrl,
-  matchesTarget,
-  selectedFrontend,
-  serviceTargets,
+  noInstanceOrigin,
+  redditImageHost,
   staticDestination,
+  twitterTrackingParams,
 } from "./targets.ts"
-import { findInstance, instancePath, instanceUrl } from "./utils.ts"
+import { instancePath } from "./utils.ts"
 import utils from "./utils.ts"
-import { configuredInstances, isRecord, serviceSettings } from "./types.ts"
+import { configuredInstances } from "./types.ts"
 import type { Config, InstanceSwitchRequest, RequestType, Settings } from "./types.ts"
-
-const redditImageHost = /^(?:(?:external-)?preview|i)\.redd\.it$/
-
-function regexArray(service: string, url: URL, config: Config, options?: Settings, frontend?: string) {
-  const definition = config.services[service]
-  const settings = options ? serviceSettings(options, service) : undefined
-  return serviceTargets(service, definition, settings, frontend).some(({ target }) => matchesTarget(url, target))
-}
 
 function searchQuery(url: URL): string {
   const params = url.searchParams
@@ -32,12 +34,28 @@ function searchQuery(url: URL): string {
   return url.search
 }
 
+function twitterQuery(url: URL) {
+  const params = new URLSearchParams(url.search)
+  for (const key of twitterTrackingParams) params.delete(key)
+  const query = params.toString()
+  return query ? `?${query}` : ""
+}
+
+function isShortOrLiveVideo(url: URL) {
+  return (
+    url.hostname === "youtu.be" ||
+    url.hostname === "www.youtu.be" ||
+    (domainMatches(url.hostname, "youtube.com") && url.pathname.startsWith("/live/"))
+  )
+}
+
 async function rewrite(
   url: URL,
   originUrl: URL | null,
   frontend: string,
   randomInstance: string | undefined,
-  type: RequestType
+  type: RequestType,
+  config: Config
 ): Promise<string | null | undefined> {
   switch (frontend) {
     case "hyperpipe":
@@ -56,8 +74,7 @@ async function rewrite(
       return randomInstance
     }
     case "librey":
-      for (const key in url.searchParams.keys()) if (key != "q") url.searchParams.delete(key)
-      return `${randomInstance}/search.php${url.search}`
+      return `${randomInstance}/search.php${searchQuery(url)}`
     case "yattee":
       url.searchParams.delete("si")
       return url.href.replace(/^https?:\/{2}/, "yattee://")
@@ -180,23 +197,25 @@ async function rewrite(
           : `${randomInstance}/media/${url.hostname}${url.pathname}`
       }
       return `${randomInstance}${url.pathname}${url.search}`
-    case "libreTranslate":
-      return `${randomInstance}/${url.search.replace("sl", "source").replace("tl", "target").replace("text", "q")}`
+    case "libreTranslate": {
+      const query = new URLSearchParams()
+      for (const [key, value] of url.searchParams) {
+        const name = key === "sl" ? "source" : key === "tl" ? "target" : key === "text" ? "q" : key
+        query.append(name, value)
+      }
+      return `${randomInstance}/${query.size ? "?" + query : ""}`
+    }
     case "osm": {
       if (originUrl && originUrl.host === "earth.google.com") return randomInstance
 
       const prefs: Record<string, string> = { layers: "mapnik" }
 
-      let mapCentre = "#"
-      const mapCentreData = utils.convertMapCentreGoogle(url)
-      if (mapCentreData.zoom && mapCentreData.lon && mapCentreData.lat) {
-        mapCentre = `#map=${mapCentreData.zoom}/${mapCentreData.lon}/${mapCentreData.lat}`
-      }
+      const centre = mapCentre(url)
+      const fragment = centre ? `#map=${centre.zoom}/${centre.lat}/${centre.lon}` : ""
 
       if (url.pathname.includes("/embed")) {
-        // https://www.google.com/maps/embed/v1/place?key=AIzaSyD4iE2xVSpkLLOXoyqT-RuPwURN3ddScAI&q=Eiffel+Tower,Paris+France
         const query = utils.getQuery(url)
-        let { coordinate, boundingbox } = await utils.addressToLatLng(query)
+        let { coordinate, boundingbox } = await addressToLatLng(query)
         if (coordinate && boundingbox) {
           prefs.bbox = boundingbox
           prefs.marker = coordinate
@@ -218,27 +237,27 @@ async function rewrite(
         const regex2 = /\/dir\/([^@/]+)\//.exec(url.pathname)
         if (regex1) {
           // https://www.google.com/maps/dir/92+Rue+Moncey,+69003+Lyon,+France/M%C3%A9dip%C3%B4le+Lyon-Villeurbanne/@45.760254,4.8486298,13z?travelmode=bicycling
-          const origin = (await utils.addressToLatLng(decodeURIComponent(regex1[1]))).coordinate ?? ""
-          const destination = (await utils.addressToLatLng(decodeURIComponent(regex1[2]))).coordinate ?? ""
+          const origin = (await addressToLatLng(decodeURIComponent(regex1[1]))).coordinate ?? ""
+          const destination = (await addressToLatLng(decodeURIComponent(regex1[2]))).coordinate ?? ""
           prefs.route = `${origin};${destination}`
         } else if (regex2) {
           // https://www.google.com/maps/dir/92+Rue+Moncey,+69003+Lyon,+France/@45.760254,4.8486298,13z?travelmode=bicycling
-          const origin = (await utils.addressToLatLng(decodeURIComponent(regex2[1]))).coordinate ?? ""
+          const origin = (await addressToLatLng(decodeURIComponent(regex2[1]))).coordinate ?? ""
           prefs.route = `${origin};`
         } else {
           // https://www.google.com/maps/dir/?api=1&origin=Space+Needle+Seattle+WA&destination=Pike+Place+Market+Seattle+WA&travelmode=bicycling
-          const origin = (await utils.addressToLatLng(url.searchParams.get("origin"))).coordinate ?? ""
-          const destination = (await utils.addressToLatLng(url.searchParams.get("destination"))).coordinate ?? ""
+          const origin = (await addressToLatLng(url.searchParams.get("origin"))).coordinate ?? ""
+          const destination = (await addressToLatLng(url.searchParams.get("destination"))).coordinate ?? ""
           prefs.route = `${origin};${destination}`
         }
-        return `${randomInstance}/directions?${utils.prefsEncoded(prefs)}${mapCentre}`
+        return `${randomInstance}/directions?${utils.prefsEncoded(prefs)}${fragment}`
       }
 
       const place = /\/place\/(.*?)\//.exec(url.pathname)
       if (place) {
         // https://www.google.com/maps/place/H%C3%B4tel+de+Londres+Eiffel/@40.9845265,28.7081268,14z
         const query = place[1]
-        return `${randomInstance}/search?query=${query}${mapCentre}`
+        return `${randomInstance}/search?query=${query}${fragment}`
       }
 
       if (url.searchParams.has("ll")) {
@@ -254,85 +273,74 @@ async function rewrite(
       }
 
       const query = utils.getQuery(url)
-      if (query)
-        return `${randomInstance}/search?query=${encodeURIComponent(query)}${mapCentre}&${utils.prefsEncoded(prefs)}`
-      return `${randomInstance}/${mapCentre}&${utils.prefsEncoded(prefs)}`
+      if (query) return `${randomInstance}/search?${new URLSearchParams({ query, ...prefs })}${fragment}`
+      return `${randomInstance}/?${utils.prefsEncoded(prefs)}${fragment}`
     }
     case "geo": {
       if (originUrl && originUrl.host === "earth.google.com") return null
 
-      // Manejo especial para URLs de consent.google.com
-      if (url.host.includes("consent.google.com") && url.searchParams.has("continue")) {
-        const continueUrl = decodeURIComponent(url.searchParams.get("continue")!)
-        try {
-          const innerUrl = new URL(continueUrl)
-          if (innerUrl.searchParams.has("q")) {
-            const qParam = innerUrl.searchParams.get("q")
-            const coordMatch = qParam?.match(/^(-?\d+\.?\d*),(-?\d+\.?\d*)/)
-            if (coordMatch) {
-              const [, lat, lon] = coordMatch
-              return `geo:${lat},${lon}?z=15`
-            }
-          }
-          if (innerUrl.searchParams.has("ll")) {
-            const [lat, lon] = innerUrl.searchParams.get("ll")!.split(",")
-            return `geo:${lat},${lon}?z=15`
-          }
-        } catch (e) {
-          // Si no se puede parsear, continuar con la lógica normal
-        }
+      if (url.hostname === "consent.google.com") {
+        const innerUrl = URL.parse(url.searchParams.get("continue") ?? "")
+        if (
+          !innerUrl ||
+          innerUrl.hostname === "consent.google.com" ||
+          innerUrl.hostname === "maps.libredirect.invalid" ||
+          !regexArray("maps", innerUrl, config)
+        )
+          return null
+        const point =
+          parseCoordinates(innerUrl.searchParams.get("q")?.split("(", 1)[0]) ??
+          parseCoordinates(innerUrl.searchParams.get("ll"))
+        return point ? `geo:${point.lat},${point.lon}?z=15` : null
       }
 
-      let mapCentre = ""
-      const mapCentreData = utils.convertMapCentre(url)
-      if (mapCentreData.zoom && mapCentreData.lon && mapCentreData.lat) {
-        mapCentre = `geo:${mapCentreData.lat},${mapCentreData.lon}?z=${mapCentreData.zoom}`
-      }
+      const centre = mapCentre(url)
+      const fallback = centre ? `geo:${centre.lat},${centre.lon}?z=${centre.zoom}` : null
 
       if (url.pathname.includes("/embed")) {
         const query = utils.getQuery(url)
-        let { coordinate } = await utils.addressToLatLng(query)
+        let { coordinate } = await addressToLatLng(query)
         if (coordinate) {
           const [lat, lon] = coordinate.split(",")
           return `geo:${lat},${lon}?z=15`
         }
-        return mapCentre || null
+        return fallback
       }
 
       if (url.pathname.includes("/dir")) {
         const regex1 = /\/dir\/([^@/]+)\/([^@/]+)\/@-?\d[0-9.]*,-?\d[0-9.]*,\d{1,2}[.z]/.exec(url.pathname)
         const regex2 = /\/dir\/([^@/]+)\//.exec(url.pathname)
         if (regex1) {
-          const origin = (await utils.addressToLatLng(decodeURIComponent(regex1[1]))).coordinate ?? ""
+          const origin = (await addressToLatLng(decodeURIComponent(regex1[1]))).coordinate ?? ""
           if (origin) {
             const [lat, lon] = origin.split(",")
             return `geo:${lat},${lon}?z=15`
           }
         } else if (regex2) {
-          const origin = (await utils.addressToLatLng(decodeURIComponent(regex2[1]))).coordinate ?? ""
+          const origin = (await addressToLatLng(decodeURIComponent(regex2[1]))).coordinate ?? ""
           if (origin) {
             const [lat, lon] = origin.split(",")
             return `geo:${lat},${lon}?z=15`
           }
         } else {
-          const origin = (await utils.addressToLatLng(url.searchParams.get("origin"))).coordinate ?? ""
+          const origin = (await addressToLatLng(url.searchParams.get("origin"))).coordinate ?? ""
           if (origin) {
             const [lat, lon] = origin.split(",")
             return `geo:${lat},${lon}?z=15`
           }
         }
-        return mapCentre || null
+        return fallback
       }
 
       const place = /\/place\/(.*?)\//.exec(url.pathname)
       if (place) {
         const query = place[1]
-        const { coordinate } = await utils.addressToLatLng(decodeURIComponent(query))
+        const { coordinate } = await addressToLatLng(decodeURIComponent(query))
         if (coordinate) {
           const [lat, lon] = coordinate.split(",")
           return `geo:${lat},${lon}?z=15`
         }
-        return mapCentre || null
+        return fallback
       }
 
       if (url.searchParams.has("ll")) {
@@ -354,7 +362,7 @@ async function rewrite(
         }
       }
 
-      return mapCentre || null
+      return fallback
     }
     case "phantom":
     case "breezeWiki": {
@@ -614,21 +622,21 @@ async function rewrite(
 
       if (type == "sub_frame") url.searchParams.append("autoplay", "0")
 
-      if (url.hostname == "youtu.be" || (url.hostname.endsWith("youtube.com") && url.pathname.startsWith("/live"))) {
+      if (isShortOrLiveVideo(url)) {
         const watch = url.pathname.substring(url.pathname.lastIndexOf("/") + 1)
         return `${randomInstance}/watch?v=${watch}&${url.search.substring(1)}`
       }
       return `${randomInstance}${url.pathname}${url.search}`
     }
     case "freetubeMusic": {
-      if (url.hostname == "youtu.be" || (url.hostname.endsWith("youtube.com") && url.pathname.startsWith("/live"))) {
+      if (isShortOrLiveVideo(url)) {
         const watch = url.pathname.substring(url.pathname.lastIndexOf("/") + 1)
         return `freetube://youtube.com/watch?v=${watch}`
       }
       return "freetube://" + url.href
     }
     case "invidiousMusic": {
-      if (url.hostname == "youtu.be" || (url.hostname.endsWith("youtube.com") && url.pathname.startsWith("/live"))) {
+      if (isShortOrLiveVideo(url)) {
         const watch = url.pathname.substring(url.pathname.lastIndexOf("/") + 1)
         return `${randomInstance}/watch?v=${watch}`
       }
@@ -636,16 +644,16 @@ async function rewrite(
     }
     case "materialious": {
       url.searchParams.delete("si")
-      if (url.hostname == "youtu.be" || (url.hostname.endsWith("youtube.com") && url.pathname.startsWith("/live"))) {
+      if (isShortOrLiveVideo(url)) {
         const watch = url.pathname.substring(url.pathname.lastIndexOf("/") + 1)
         return `${randomInstance}/watch/${watch}${url.search}`
       }
-      if (url.hostname.endsWith("youtube.com")) {
+      if (domainMatches(url.hostname, "youtube.com")) {
         if (url.pathname.startsWith("/watch")) {
           if (url.searchParams.has("v")) {
             const watch = url.searchParams.get("v")
             url.searchParams.delete("v")
-            return `${randomInstance}/watch/${watch}${url.search}`
+            return `${randomInstance}/watch/${encodeURIComponent(watch ?? "")}${url.search}`
           }
           return `${randomInstance}/watch/${url.search}`
         }
@@ -653,7 +661,7 @@ async function rewrite(
           if (url.searchParams.has("search_query")) {
             const search = url.searchParams.get("search_query")
             url.searchParams.delete("search_query")
-            return `${randomInstance}/search/${search}${url.search}`
+            return `${randomInstance}/search/${encodeURIComponent(search ?? "")}${url.search}`
           }
           return `${randomInstance}/search/${url.search}`
         }
@@ -686,17 +694,11 @@ async function rewrite(
     case "skyview":
       if (url.pathname == "/") return randomInstance
       return `${randomInstance}?url=${encodeURIComponent(url.href)}`
+    case "twitterViewer":
+      return `${randomInstance}${url.pathname}${twitterQuery(url)}${url.hash}`
     case "shitter":
     case "nitter": {
-      const params = new URLSearchParams(url.search)
-
-      params.delete("ref_src")
-      params.delete("ref_url")
-      params.delete("s") // type of device that shared the link
-      params.delete("t") // some sort of tracking ID
-
-      const queryString = params.toString()
-      const search = queryString ? `?${queryString}` : ""
+      const search = twitterQuery(url)
 
       if (url.host.split(".")[0] === "pbs" || url.host.split(".")[0] === "video") {
         const match = search.match(/(.*)\?format=(.*)&(.*)/)
@@ -857,41 +859,6 @@ async function rewrite(
   }
 }
 
-function planRedirect(
-  url: URL,
-  type: RequestType,
-  documentUrl: URL | null,
-  incognito: boolean | undefined,
-  force: boolean,
-  options: Settings,
-  config: Config
-) {
-  if (!force && options.redirectOnlyInIncognito && !incognito) return
-  for (const [service, definition] of Object.entries(config.services)) {
-    const settings = serviceSettings(options, service)
-    if (!settings || (!force && (!settings.enabled || (settings.redirectOnlyInIncognito && !incognito)))) continue
-    const frontend = selectedFrontend(settings, type, definition)
-    if (!regexArray(service, url, config, options, frontend)) continue
-    const redirectType = effectiveRedirectType(definition, settings)
-    if (
-      type !== "main_frame" &&
-      documentUrl &&
-      redirectType === "sub_frame" &&
-      regexArray(service, documentUrl, config, options, frontend)
-    )
-      return
-    if (definition.embeddable && type !== redirectType && redirectType !== "both") {
-      return settings.unsupportedUrls === "block" ? "CANCEL" : undefined
-    }
-    return { frontend, info: definition.frontends[frontend], localhost: settings.instance === "localhost" }
-  }
-}
-
-function canRedirect(url: URL, options: Settings, config: Config) {
-  const plan = planRedirect(url, "main_frame", null, false, true, options, config)
-  return !!plan && plan !== "CANCEL"
-}
-
 async function redirect(
   url: URL,
   type: RequestType,
@@ -906,17 +873,22 @@ async function redirect(
   if (!plan || plan === "CANCEL") return plan
   const { frontend, info, localhost } = plan
   const instanceList = configuredInstances(options, frontend)
-  let randomInstance: string | undefined
-  if (instanceList) {
+  const fixedInstance = info?.fixedInstance
+  let randomInstance = fixedInstance
+  if (!randomInstance && instanceList) {
     if (info?.localhost && localhost) randomInstance = `http://${frontend}.localhost:8080`
     else if (!instanceList.length) {
-      return `https://no-instance.libredirect.invalid?frontend=${encodeURIComponent(frontend)}&url=${encodeURIComponent(url.href)}`
+      return `${noInstanceOrigin}/?${new URLSearchParams({ frontend, url: url.href })}`
     } else {
       randomInstance = utils.getRandomInstance(instanceList)
     }
-    if (originUrl && instanceList.includes(originUrl.origin)) return type === "main_frame" ? "BYPASSTAB" : null
   }
-  return rewrite(url, originUrl, frontend, randomInstance, type)
+  if (
+    originUrl &&
+    (fixedInstance ? instancePath(originUrl, fixedInstance) !== undefined : instanceList?.includes(originUrl.origin))
+  )
+    return type === "main_frame" ? "BYPASSTAB" : null
+  return rewrite(url, originUrl, frontend, randomInstance, type, config)
 }
 
 async function redirectAsync(
@@ -936,489 +908,14 @@ async function computeServiceFrontend(url: URL): Promise<{ service: string; fron
   return findServiceFrontend(url, options, config)
 }
 
-function findServiceFrontend(url: URL, options: Settings | undefined, config: Config, onlyService?: string) {
-  for (const service of onlyService ? [onlyService] : Object.keys(config.services)) {
-    if (!Object.hasOwn(config.services, service)) continue
-    if (regexArray(service, url, config, options)) {
-      return { service, frontend: null }
-    } else {
-      const selected = options && serviceSettings(options, service)?.frontend
-      const frontends = Object.keys(config.services[service].frontends)
-      if (selected && frontends.includes(selected)) {
-        frontends.splice(frontends.indexOf(selected), 1)
-        frontends.unshift(selected)
-      }
-      for (const frontend of frontends) {
-        const instances = options ? (configuredInstances(options, frontend) ?? []) : []
-        if (findInstance(url, instances)) {
-          return { service, frontend }
-        }
-      }
-    }
-  }
-}
-
 async function switchInstance(url: URL, request: InstanceSwitchRequest = {}) {
   const [options, config] = await Promise.all([utils.getOptions(), utils.getConfig()])
   if (options) return instanceSwitchPlan(url, options, config, request)
 }
 
-function instanceSwitchPlan(
-  url: URL,
-  options: Settings,
-  config: Config,
-  { service: requestedService, frontend: requestedFrontend, previousInstance }: InstanceSwitchRequest = {},
-  selection = findServiceFrontend(url, options, config, requestedService)
-) {
-  const service = requestedService ?? selection?.service
-  if (!service || !Object.hasOwn(config.services, service)) return
-  const frontend = requestedFrontend ?? selection?.frontend ?? serviceSettings(options, service)?.frontend
-  if (!frontend || !Object.hasOwn(config.services[service].frontends, frontend)) return
-  const instances = configuredInstances(options, frontend)
-  if (!instances?.length) return
-  const match = findInstance(url, instances)
-  const previousPath = previousInstance && instancePath(url, previousInstance)
-  const current = previousPath ? previousInstance : match && instances[match.index]
-  const path = previousPath || match?.path
-  if (!requestedService && path === undefined) return
-  const candidates = [...new Set(instances)].filter(instance => instance !== current)
-  if (candidates.length)
-    return { frontend, current, candidates, suffix: `${path ?? url.pathname}${url.search}${url.hash}` }
-}
-
 async function reverse(url: URL): Promise<string | undefined> {
   const [options, config] = await Promise.all([utils.getOptions(), utils.getConfig()])
   if (options) return originalUrl(url, options, config)
-}
-
-function originalUrl(
-  url: URL,
-  options: Settings,
-  config: Config,
-  selection = findServiceFrontend(url, options, config)
-) {
-  for (const service in config.services) {
-    const frontend =
-      (selection?.service === service ? selection.frontend : undefined) ?? serviceSettings(options, service)?.frontend
-    if (!frontend) continue
-    const instances = configuredInstances(options, frontend)
-    if (!instances) continue
-    const path = findInstance(url, instances)?.path ?? instancePath(url, `http://${frontend}.localhost:8080`)
-    if (path === undefined) continue
-    url = new URL(url)
-    url.pathname = path
-    switch (service) {
-      case "twitch":
-        if (url.pathname.startsWith("/clip/")) {
-          return `https://clips.twitch.tv${url.pathname.slice("/clip".length)}${url.search}${url.hash}`
-        }
-        return `${config.services[service].url}${url.pathname}${url.search}${url.hash}`
-      case "youtube":
-        if (frontend === "vivid") {
-          const route = url.hash.startsWith("#/") ? url.hash.slice(1) : url.pathname + url.search
-          return `${config.services.youtube.url}${route}`
-        }
-        if (frontend === "typetype" && url.pathname === "/search") {
-          return `${config.services.youtube.url}/results?${new URLSearchParams({ search_query: url.searchParams.get("q") ?? "" })}`
-        }
-        return `${config.services.youtube.url}${url.pathname}${url.search}`
-      case "youtubeMusic":
-        if (frontend === "typetypeMusic") return `${config.services.youtubeMusic.url}${url.pathname}${url.search}`
-        return
-      case "reddit":
-        if (frontend === "kddit" && url.pathname.startsWith("/proxy/")) {
-          const original = URL.parse(url.pathname.slice("/proxy/".length) + url.search)
-          if (original && redditImageHost.test(original.hostname) && ["http:", "https:"].includes(original.protocol)) {
-            return original.href
-          }
-          return
-        }
-        return `${config.services.reddit.url}${url.pathname}${url.search}`
-      case "spanishDict": {
-        const examples = url.hash === "#examples" && url.pathname.startsWith("/translate/")
-        const path = examples ? "/examples/" + url.pathname.slice("/translate/".length) : url.pathname
-        return `${config.services.spanishDict.url}${path}${url.search}${examples ? "" : url.hash}`
-      }
-      case "imdb":
-      case "imgur":
-      case "tiktok":
-      case "imdb":
-      case "snopes":
-      case "urbanDictionary":
-      case "quora":
-      case "twitter":
-      case "medium":
-      case "pinterest":
-      case "instagram":
-        return `${config.services[service].url}${url.pathname}${url.search}`
-      case "tumblr": {
-        const media = /^\/tblr\/media\/([^/]+)(\/.*)/.exec(url.pathname)
-        if (media) return `https://${media[1]}.media.tumblr.com${media[2]}${url.search}`
-        const asset = /^\/tblr\/(a|assets|static)(\/.*)/.exec(url.pathname)
-        if (asset) return `https://${asset[1]}.tumblr.com${asset[2]}${url.search}`
-        return `https://www.tumblr.com${url.pathname}${url.search}`
-      }
-      case "fandom": {
-        let regex = url.pathname.match(/^\/([a-zA-Z0-9-]+)\/wiki\/(.*)/)
-        if (regex) return `https://${regex[1]}.fandom.com/wiki/${regex[2]}`
-        return
-      }
-      case "wikipedia": {
-        const lang = url.searchParams.get("lang")
-        if (lang != null) {
-          return `https://${lang}.wikipedia.org${url.pathname}${url.search}${url.hash}`
-        }
-        return `https://wikipedia.org${url.pathname}${url.search}${url.hash}`
-      }
-      case "stackOverflow": {
-        if (url.pathname.startsWith("/questions/")) {
-          return `https://stackoverflow.com${url.pathname}${url.search}`
-        }
-        if (url.pathname.startsWith("/exchange/")) {
-          const regex = /\/exchange\/(.*?)(\/.*)/.exec(url.pathname)
-          if (regex) {
-            if (regex[1].includes(".")) {
-              return `https://${regex[1]}${regex[2]}`
-            } else {
-              return `https://${regex[1]}.stackexchange.com${regex[2]}`
-            }
-          }
-        }
-        return
-      }
-      case "gelbooru": {
-        if (frontend != "gelbooru-go") return
-        const base = `${config.services[service].url}/index.php`
-        const post = /^\/post\/(\d+)/.exec(url.pathname)
-        if (post) return `${base}?page=post&s=view&id=${post[1]}`
-        const wikiId = parseInt(url.searchParams.get("id") ?? "", 10)
-        if (url.pathname == "/wiki" && wikiId > 0) return `${base}?page=wiki&s=view&id=${wikiId}`
-        const wiki = /^\/wiki\/(.+)/.exec(url.pathname)
-        if (wiki) {
-          try {
-            return `${base}?page=wiki&s=list&search=${encodeURIComponent(decodeURIComponent(wiki[1]))}`
-          } catch {
-            return config.services[service].url
-          }
-        }
-        if (url.pathname.startsWith("/proxy")) {
-          try {
-            const media = new URL(url.searchParams.get("url") ?? "")
-            if (/(^|\.)gelbooru\.com$/.test(media.hostname)) return media.href
-          } catch {}
-          return config.services[service].url
-        }
-        if (url.pathname == "/") {
-          const tags = url.searchParams.get("tags")?.trim()
-          const terms = []
-          if (tags && tags !== "all") terms.push(tags)
-          const ratings = [...new Set(url.searchParams.getAll("rating"))]
-          if (ratings.length === 1) terms.push(`rating:${ratings[0]}`)
-          else if (ratings.length > 1) {
-            // Gelbooru combines tags with AND; exclude the unselected ratings.
-            for (const rating of ["general", "sensitive", "questionable", "explicit"]) {
-              if (!ratings.includes(rating)) terms.push(`-rating:${rating}`)
-            }
-          }
-          const sort = url.searchParams.get("sort")
-          if (sort) terms.push(`sort:${sort}`)
-          const pid = parseInt(url.searchParams.get("pid") ?? "", 10)
-          // Converting page would require the instance's configured page size.
-          const offset = pid > 0 ? `&pid=${pid}` : ""
-          return `${base}?page=post&s=list&tags=${encodeURIComponent(terms.join(" ") || "all")}${offset}`
-        }
-        return config.services[service].url
-      }
-      case "tekstowo":
-        return `${config.services[service].url}/${url.search.slice(1)}`
-      case "goodreads":
-        return `https://goodreads.com${url.pathname}${url.search}`
-      case "soundcloud":
-        if (frontend == "soundcloak") {
-          if (url.pathname.includes("/_/")) {
-            // soundcloak-specific pages
-            return `${config.services[service].url}${url.pathname.split("/_/")[0]}`
-          }
-
-          if (url.pathname == "/search") {
-            let type = url.searchParams.get("type")
-            switch (type) {
-              case "playlists":
-                type = "sets"
-                break
-              case "tracks":
-                type = "sounds"
-                break
-              case "users":
-                type = "people"
-                break
-              default:
-                type = ""
-            }
-
-            url.searchParams.delete("type")
-            if (!type) {
-              return `${config.services[service].url}/search?${url.searchParams.toString()}`
-            } else {
-              return `${config.services[service].url}/search/${type}?${url.searchParams.toString()}`
-            }
-          }
-
-          return `${config.services[service].url}${url.pathname}`
-        }
-      case "coub": {
-        let path = url.pathname
-        if (path.startsWith("/account/")) {
-          path = "/" + path.slice(9)
-        } else if (path.startsWith("/tag/") || path === "/tag") {
-          path = "/tags" + path.slice(4)
-        } else if (path === "/search") {
-          const query = url.searchParams.get("query")
-          if (query !== null) {
-            url.searchParams.delete("query")
-            url.searchParams.set("q", query)
-          }
-        }
-        return `${config.services[service].url}${path}${url.search}`
-      }
-      default:
-        return
-    }
-  }
-  return
-}
-
-function tabActions(url: URL, options: Settings, config: Config) {
-  const selection = findServiceFrontend(url, options, config)
-  return {
-    canSwitch: !!instanceSwitchPlan(url, options, config, {}, selection),
-    original: originalUrl(url, options, config, selection),
-    selection,
-  }
-}
-
-const defaultInstances = {
-  vivid: ["https://vivid.errexe.xyz"],
-  typetype: ["https://watch.typetype.video"],
-  typetypeMusic: ["https://watch.typetype.video"],
-  kddit: ["https://kddit.kalli.st"],
-  sdict: ["https://sdict.sloria.fun"],
-  materialious: ["https://app.materialio.us"],
-  viewtube: ["https://viewtube.io"],
-  piped: ["https://pipedapi-libre.kavin.rocks"],
-  pipedMaterial: ["https://piped-material.xn--17b.net"],
-  cloudtube: ["https://tube.cadence.moe"],
-  lightTube: ["https://tube.kuylar.dev"],
-  poketube: ["https://poketube.fun"],
-  proxiTok: ["https://proxitok.pabloferreiro.es"],
-  offtiktok: ["https://www.offtiktok.com"],
-  redlib: ["https://safereddit.com"],
-  eddrit: ["https://eddrit.com"],
-  troddit: ["https://www.troddit.com"],
-  scribe: ["https://scribe.rip"],
-  libMedium: ["https://md.vern.cc"],
-  small: ["https://small.bloat.cat"],
-  freedium: ["https://freedium.cfd"],
-  quetre: ["https://quetre.iket.me"],
-  libremdb: ["https://libremdb.iket.me"],
-  simplyTranslate: ["https://simplytranslate.org"],
-  translite: ["https://tl.bloat.cat"],
-  rens: ["https://ren.maid.zone"],
-  mozhi: ["https://mozhi.aryak.me"],
-  searxng: ["https://nyc1.sx.ggtyler.dev"],
-  "4get": ["https://4get.ca"],
-  websurfx: ["https://alamin655-spacex.hf.space"],
-  degoog: ["https://degoog.org"],
-  rimgo: ["https://rimgo.vern.cc"],
-  hyperpipe: ["https://hyperpipe.surge.sh"],
-  osm: ["https://www.openstreetmap.org"],
-  breezeWiki: ["https://breezewiki.com"],
-  neuters: ["https://neuters.de"],
-  dumb: ["https://dm.vern.cc"],
-  intellectual: ["https://intellectual.insprill.net"],
-  ruralDictionary: ["https://rd.vern.cc"],
-  anonymousOverflow: ["https://overflow.hostux.net"],
-  suds: ["https://sd.vern.cc"],
-  unfunny: ["https://uf.vern.cc"],
-  soprano: ["https://sp.vern.cc"],
-  mezzo: ["https://tenor.fsky.io"],
-  meme: ["https://mm.vern.cc"],
-  waybackClassic: ["https://wayback-classic.net"],
-  tent: ["https://tent.sny.sh"],
-  binternet: ["https://bn.bloat.cat"],
-  painterest: ["https://pt.bloat.cat"],
-  pinless: ["https://pinterest.bunk.im"],
-  pixivFe: ["https://pixiv.perennialte.ch"],
-  liteXiv: ["https://litexiv.465321.best", "https://litexiv.bloat.cat"],
-  pixivViewer: ["https://pixiv.pictures"],
-  vixipy: ["https://vx.maid.zone"],
-  indestructables: ["https://indestructables.private.coffee"],
-  destructables: ["https://ds.vern.cc"],
-  structables: ["https://structables.private.coffee"],
-  safetwitch: ["https://safetwitch.drgns.space"],
-  twineo: ["https://twineo.exozy.me"],
-  kittygram: ["https://kittygram.irelephant.net"],
-  proxigram: ["https://ig.opnxng.com"],
-  tuboYoutube: ["https://tubo.media"],
-  tuboSoundcloud: ["https://tubo.media"],
-  tekstoLibre: ["https://davilarek.github.io/TekstoLibre"],
-  skyview: ["https://skyview.social"],
-  skylib: ["https://skylib.coffee"],
-  priviblur: ["https://pb.bloat.cat"],
-  nitter: ["https://nitter.privacydev.net"],
-  shitter: ["https://shitter.thepixora.com"],
-  pasted: ["https://pasted.drakeerv.com"],
-  pasty: ["https://pasty.lus.pm"],
-  freetar: ["https://freetar.de"],
-  ultimateTab: ["https://ultimate-tab.com"],
-  ratAintTieba: ["https://ti.opnxng.com"],
-  shoelace: ["https://shoelace.mint.lgbt"],
-  skunkyArt: ["https://skunky.bloat.cat"],
-  ytify: ["https://ytify.pp.ua"],
-  ytifyMusic: ["https://ytify.pp.ua"],
-  nerdsForNerds: ["https://nn.vern.cc"],
-  ducksForDucks: ["https://ducksforducks.private.coffee"],
-  koub: ["https://koub.bloat.cat"],
-  soundcloak: ["https://soundcloak.fly.dev"],
-  gocook: ["https://cook.adminforge.de"],
-  wikimore: ["https://wikimore.private.coffee"],
-  wikiviewer: ["https://wiki.chatoyer.de"],
-  libreTranslate: ["https://libretranslate.com"],
-  cryptPad: ["https://cryptpad.org"],
-  phantom: ["https://phantom.kuuro.net"],
-  "gelbooru-go": ["https://gel.bloat.cat", "https://gel.nadeko.net"],
-  booruview: ["https://booruview.com"],
-}
-
-async function getDefaults(): Promise<Settings> {
-  const config = await utils.getConfig()
-  const options: Settings = {
-    exceptions: { url: [], regex: [] },
-    theme: "detect",
-    popupServices: ["youtube", "tiktok", "imgur", "reddit", "quora", "translate", "googleLens", "maps"],
-    fetchInstances: "github",
-    redirectOnlyInIncognito: false,
-  }
-  for (const [service, definition] of Object.entries(config.services)) {
-    options[service] = { ...definition.options }
-    for (const [frontend, metadata] of Object.entries(definition.frontends)) {
-      if (metadata.instanceList) options[frontend] = []
-    }
-  }
-  return { ...options, ...defaultInstances }
-}
-
-async function initDefaults() {
-  await replaceSettings(await getDefaults(), true)
-}
-
-async function processUpdate(importedOptions?: unknown, beforeSave?: (settings: Settings) => Promise<void>) {
-  const [config, defaults, storedOptions] = await Promise.all([utils.getConfig(), getDefaults(), utils.getOptions()])
-  const importing = importedOptions !== undefined
-  const previous = isRecord(importedOptions) ? importedOptions : (storedOptions ?? {})
-  const options = { ...defaults }
-  if (importing && (!isRecord(importedOptions) || !Object.keys(defaults).some(key => Object.hasOwn(previous, key)))) {
-    throw new Error("No recognized LibRedirect settings.")
-  }
-
-  function invalid(field: string) {
-    if (importing) throw new Error(`Invalid value for ${field}.`)
-  }
-
-  for (const [name, value] of Object.entries(defaults)) {
-    if (!Object.hasOwn(previous, name) || isRecord(value)) continue
-    const incoming = previous[name]
-    if (Array.isArray(value)) {
-      if (!Array.isArray(incoming)) {
-        invalid(name)
-        continue
-      }
-      const entries = new Set<string>()
-      for (const item of incoming) {
-        if (typeof item !== "string") {
-          invalid(name)
-        } else if (name === "popupServices") {
-          if (Object.hasOwn(config.services, item)) entries.add(item)
-        } else {
-          const url = instanceUrl(item)
-          if (url) entries.add(url.href.replace(/\/+$/, ""))
-          else invalid(name)
-        }
-      }
-      options[name] = [...entries]
-    } else if (
-      (name === "theme" && (incoming === "detect" || incoming === "dark" || incoming === "light")) ||
-      (name === "fetchInstances" && (incoming === "github" || incoming === "codeberg" || incoming === "disable")) ||
-      (typeof value === "boolean" && typeof incoming === "boolean")
-    ) {
-      options[name] = incoming
-    } else {
-      invalid(name)
-    }
-  }
-
-  for (const [name, service] of Object.entries(config.services)) {
-    if (!Object.hasOwn(previous, name)) continue
-    const settings = previous[name]
-    if (!isRecord(settings)) {
-      invalid(name)
-      continue
-    }
-    const merged: Record<string, unknown> = { ...service.options }
-    if (name === "twitter") merged.disableTwimg = false
-    for (const [key, defaultValue] of Object.entries(merged)) {
-      if (!Object.hasOwn(settings, key)) continue
-      const value = settings[key]
-      let valid = false
-      switch (key) {
-        case "frontend":
-        case "embedFrontend":
-          valid = typeof value === "string" && Object.hasOwn(service.frontends, value)
-          break
-        case "redirectType":
-          valid = value === "main_frame" || value === "sub_frame" || value === "both"
-          break
-        case "unsupportedUrls":
-          valid = value === "bypass" || value === "block"
-          break
-        case "instance":
-          valid = value === "public" || value === "localhost"
-          break
-        default:
-          valid = typeof defaultValue === "boolean" && typeof value === "boolean"
-      }
-      if (valid) merged[key] = value
-      else invalid(`${name}.${key}`)
-    }
-    options[name] = merged
-  }
-  if (Object.hasOwn(previous, "exceptions") && !isRecord(previous.exceptions)) invalid("exceptions")
-  if (isRecord(previous.exceptions)) {
-    for (const category of ["url", "regex"] as const) {
-      if (!Object.hasOwn(previous.exceptions, category)) continue
-      const entries = previous.exceptions[category]
-      if (!Array.isArray(entries)) {
-        invalid(`exceptions.${category}`)
-        continue
-      }
-      options.exceptions[category] = entries.filter(item => {
-        if (typeof item === "string") {
-          if (category === "url") {
-            if (exceptionUrl(item)) return true
-          } else {
-            try {
-              new RegExp(item)
-              return true
-            } catch {}
-          }
-        }
-        invalid(`exceptions.${category}`)
-        return false
-      })
-    }
-  }
-  await beforeSave?.(options)
-  await replaceSettings(options)
 }
 
 async function copyRaw(url: URL) {
