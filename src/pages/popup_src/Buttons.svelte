@@ -133,10 +133,10 @@
     class="settings"
     aria-label={browser.i18n.getMessage("settings") || "Settings"}
     title={browser.i18n.getMessage("settings") || "Settings"}
-    onclick={() =>
-      browser.tabs.create({ url: browser.runtime.getURL("pages/options/index.html") }, () => {
-        window.close()
-      })}
+    onclick={async () => {
+      await browser.tabs.create({ url: browser.runtime.getURL("pages/options/index.html") })
+      window.close()
+    }}
   >
     <SettingsIcon />
   </button>

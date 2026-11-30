@@ -20,7 +20,7 @@ try {
   if (result?.url) {
     status.hidden = true
     const url = new URL(result.url)
-    if (!["http:", "https:", "chrome-extension:"].includes(url.protocol)) {
+    if (!["http:", "https:", location.protocol].includes(url.protocol)) {
       open.href = url.href
       open.hidden = false
     }

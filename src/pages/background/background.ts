@@ -55,7 +55,13 @@ const bypassRule: RuleDraft = {
   action: { type: RuleActionType.ALLOW },
   condition: { urlFilter: "*", resourceTypes: [...frameTypes, ResourceType.IMAGE] },
 }
-const staticOrigin = `chrome-extension://${chrome.runtime.id}`
+const staticOrigin = chrome.runtime.getURL("").replace(/\/$/, "")
+const extensionUrl = new URL(staticOrigin)
+const routerUrl = chrome.runtime.getURL(routerPath)
+const isGecko = staticOrigin.startsWith("moz-extension:")
+const profilePolicies: ("private" | "regular")[] = isGecko
+  ? ["private", "regular"]
+  : [isIncognito ? "private" : "regular"]
 const asUrl = (value?: string | null) => (value && URL.canParse(value) ? new URL(value) : null)
 const isWeb = (url: URL | null): url is URL => url?.protocol === "https:" || url?.protocol === "http:"
 const appProtocols = new Set(["freetube:", "opentubex:", "yattee:", "geo:"])
@@ -190,7 +196,7 @@ async function replaceTabRules(tabId: number, remove: TabRuleUpdate["remove"], a
 
 let activeDynamicRules: string | undefined
 let dynamicRuleStatus: RuleStatuses | undefined
-let regularTabsNeedRules = false
+let scopedTabsNeedRules = false
 const compiledPolicies: Partial<Record<Policy, { signature: string; rules: RuleDraft[] }>> = {}
 
 async function policyDrafts(policy: Policy, config: Config, options: Settings) {
@@ -218,7 +224,7 @@ async function policyDrafts(policy: Policy, config: Config, options: Settings) {
   return rules
 }
 
-async function refreshRules(openedTab?: number) {
+async function refreshRules(openedTab?: { id: number; incognito?: boolean }) {
   const [config, options] = await settings()
   if (!isIncognito) {
     // Dynamic frame rules also cover a new incognito tab's first request.
@@ -278,17 +284,20 @@ async function refreshRules(openedTab?: number) {
   const updates: Partial<Record<Policy, PolicyUpdate>> = {
     forced: { tabs: forced, drafts: forced.size ? await policyDrafts("forced", config, options) : [] },
   }
-  const profilePolicy = isIncognito ? "private" : "regular"
-  const drafts = await policyDrafts(profilePolicy, config, options)
-  const tabs = new Set<number>()
-  if (!isIncognito) regularTabsNeedRules = drafts.length > 0
-  if (drafts.length) {
-    for (const tab of await chrome.tabs.query({})) {
-      if (!!tab.incognito === isIncognito && tab.id !== undefined) tabs.add(tab.id)
-    }
-    if (openedTab !== undefined) tabs.add(openedTab)
+  scopedTabsNeedRules = false
+  for (const policy of profilePolicies) {
+    const drafts = await policyDrafts(policy, config, options)
+    updates[policy] = { tabs: new Set(), drafts }
+    scopedTabsNeedRules ||= drafts.length > 0
   }
-  updates[profilePolicy] = { tabs, drafts }
+  if (scopedTabsNeedRules) {
+    const tabs: { id?: number; incognito?: boolean }[] = await chrome.tabs.query({})
+    if (openedTab) tabs.push(openedTab)
+    for (const { id, incognito } of tabs) {
+      const update = updates[incognito ? "private" : "regular"]
+      if (id !== undefined && update?.drafts.length) update.tabs.add(id)
+    }
+  }
   await updateSession(index, updates)
 }
 
@@ -364,8 +373,9 @@ chrome.runtime.onInstalled.addListener(details => {
 })
 chrome.runtime.onStartup.addListener(() => void updateRules(refreshRules))
 chrome.tabs.onCreated.addListener(tab => {
-  if ((isIncognito || regularTabsNeedRules) && !!tab.incognito === isIncognito && tab.id !== undefined) {
-    void updateRules(() => refreshRules(tab.id))
+  const { id, incognito } = tab
+  if (id !== undefined && (isIncognito || scopedTabsNeedRules) && (isGecko || !!incognito === isIncognito)) {
+    void updateRules(() => refreshRules({ id, incognito }))
   }
 })
 chrome.tabs.onRemoved.addListener(tabId => {
@@ -387,7 +397,7 @@ chrome.tabs.onRemoved.addListener(tabId => {
 const redirects = new Map<string, RedirectReceipt>()
 const frameKey = ({ tabId, frameId }: { tabId: number; frameId: number }) => `${tabId}:${frameId}`
 const isRouter = (url: URL | null): url is URL =>
-  url?.protocol === "chrome-extension:" && url.hostname === chrome.runtime.id && url.pathname === `/${routerPath}`
+  url?.protocol === extensionUrl.protocol && url.host === extensionUrl.host && url.pathname === `/${routerPath}`
 
 // Browser events and the router page's runtime message can arrive on
 // different channels. Give the network event time to reach the worker.
@@ -413,7 +423,7 @@ async function takeRedirect(key: string) {
 
 chrome.webRequest.onBeforeRedirect.addListener(
   details => {
-    if (details.tabId < 0 || !details.redirectUrl.startsWith("chrome-extension://")) return
+    if (details.tabId < 0 || !details.redirectUrl.startsWith(routerUrl)) return
     const destination = asUrl(details.redirectUrl)
     if (!isRouter(destination)) return
     const now = Date.now()
@@ -424,8 +434,8 @@ chrome.webRequest.onBeforeRedirect.addListener(
     }
     const key = frameKey(details)
     redirects.delete(key)
-    const { url, initiator, parentFrameId } = details
-    const receipt = { url, initiator, parentFrameId, at: now }
+    const { url, initiator, originUrl, parentFrameId } = details as typeof details & { originUrl?: string }
+    const receipt = { url, initiator: initiator ?? originUrl, parentFrameId, at: now }
     // Load cold-worker state while the browser opens the local redirect page.
     if (!optionsSnapshot || !sessionRulesPromise) {
       void Promise.all([activeOptions(), sessionRules()]).catch(console.error)
@@ -609,9 +619,22 @@ async function writeClipboard(text: string) {
       await clipboard.writeText(text)
       return
     } catch {
-      // Other Chromium builds can expose the API without allowing worker writes.
+      // A background document or worker may be unable to use the async clipboard.
     }
   }
+
+  if (typeof document !== "undefined") {
+    const input = document.createElement("textarea")
+    input.value = text
+    document.body.append(input)
+    input.select()
+    try {
+      if (document.execCommand("copy")) return
+    } finally {
+      input.remove()
+    }
+  }
+  if (!chrome.offscreen) throw new Error("Could not copy the original URL")
 
   if (!hasClipboardDocument) {
     const url = chrome.runtime.getURL("pages/background/clipboard.html")

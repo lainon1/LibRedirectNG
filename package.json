@@ -7,7 +7,9 @@
   },
   "scripts": {
     "build": "bun scripts/build.ts",
+    "build:firefox": "bun scripts/build.ts --firefox",
     "pack": "bun scripts/pack.ts",
+    "pack:firefox": "bun scripts/pack-firefox.ts",
     "test": "bun test",
     "test:rules": "bun tests/check-rules.ts",
     "check": "svelte-check --tsconfig ./tsconfig.json",
@@ -31,7 +33,7 @@
     "svelte": "5.59.2",
     "svelte-select": "6.0.0"
   },
-  "version": "3.5.1-mv3.14",
+  "version": "3.5.1-mv3.15",
   "devDependencies": {
     "@biomejs/biome": "2.6.3",
     "@rsvelte/lint": "0.12.6",

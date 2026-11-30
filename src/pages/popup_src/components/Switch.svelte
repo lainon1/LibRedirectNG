@@ -59,10 +59,10 @@
     type="button"
     class="service"
     title={name}
-    onclick={() =>
-      browser.tabs.create({ url: service.url }, () => {
-        window.close()
-      })}
+    onclick={async () => {
+      await browser.tabs.create({ url: service.url })
+      window.close()
+    }}
   >
     <span class="service-icon"><ServiceIcon details={{ value: serviceKey }} {dark} /></span>
     <span class="service-name">{name}</span>
@@ -101,10 +101,10 @@
     </button>
     <button
       type="button"
-      onclick={() =>
-        browser.tabs.create({ url: browser.runtime.getURL(`pages/options/index.html#services:${serviceKey}`) }, () => {
-          window.close()
-        })}
+      onclick={async () => {
+        await browser.tabs.create({ url: browser.runtime.getURL(`pages/options/index.html#services:${serviceKey}`) })
+        window.close()
+      }}
       onkeydown={closeOnEscape}
     >
       <SettingsIcon />{settingsLabel}

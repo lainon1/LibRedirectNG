@@ -5,11 +5,21 @@ to alternative privacy-friendly frontends.
 
 This Chromium Manifest V3 port is based on [LibRedirect 3.5.1](https://github.com/libredirect/browser_extension/tree/22bc3ac9dad0d7cd297c6994da24f8a1fcadc406). The extension has its own signing key and identity. To move settings from upstream LibRedirect, export the settings file there and import it here.
 
+![LibRedirectNG Services settings showing YouTube redirect rules, frontend selection, and instances](assets/libredirectng-settings.png)
+
 ## Install
 
 Use Chromium 130 or newer. Open `chrome://extensions`, enable **Developer mode**, and select **Load unpacked** → `dist/libredirect-mv3`. If your browser accepts locally signed extensions, you can install `dist/libredirect-mv3.crx` instead. Sideloading rules vary by browser and platform. [Chrome’s distribution documentation](https://developer.chrome.com/docs/extensions/how-to/distribute/host-on-linux)
 
 Use the browser's extension details page to enable **Allow in Incognito** if you want redirects there.
+
+### Firefox preview
+
+The [release assets](https://github.com/lainon1/libredirect-mv3/releases) include
+an unsigned preview for Firefox 143 and newer. Open `about:debugging#/runtime/this-firefox`,
+select **Load Temporary Add-on**, and choose `libredirect-firefox-unsigned.xpi`.
+Firefox removes temporary add-ons when it restarts. A permanent install in
+standard Firefox requires a Mozilla-signed add-on.
 
 ## Build and test
 
@@ -24,6 +34,8 @@ bun run pack
 ```
 
 The pack command writes `dist/libredirect-mv3.crx` and creates a local `.libredirect-mv3.pem` key on the first run. Keep the key private and reuse it to preserve the extension ID. Set `LIBREDIRECT_PACK_KEY` to use a different RSA private key. See [TEST.md](./TEST.md) for manual browser cases.
+
+Run `bun run pack:firefox` to build `dist/libredirect-firefox-unsigned.xpi`.
 
 Run `bun run test:rules` to check the bundled rule configurations against
 Chromium's 2 KiB regex budget. This check uses a C++ compiler and the RE2

@@ -7,7 +7,6 @@
   let { servicesSelected }: { servicesSelected: boolean } = $props()
 
   const version = browser.runtime.getManifest().version
-  const upstreamVersion = version.split(".").slice(0, 3).join(".")
   const aboutLabel = browser.i18n.getMessage("about") || "About"
 </script>
 
@@ -37,7 +36,7 @@
       <AboutIcon />
       <span>{aboutLabel}</span>
     </a>
-    <a href="https://github.com/libredirect/browser_extension/releases/tag/v{upstreamVersion}">v{version}</a>
+    <a href="https://github.com/lainon1/libredirect-mv3/releases/tag/v{version}">v{version}</a>
   </div>
 </div>
 
