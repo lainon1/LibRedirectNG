@@ -7,12 +7,12 @@ function syncStorage() {
   return {
     data,
     api: {
-      get: async () => structuredClone(data),
+      get: async () => JSON.parse(JSON.stringify(data)),
       set: async (update: Record<string, unknown>) => {
         for (const [key, value] of Object.entries(update)) {
           expect(new TextEncoder().encode(key + JSON.stringify(value)).length).toBeLessThanOrEqual(8192)
         }
-        Object.assign(data, structuredClone(update))
+        Object.assign(data, JSON.parse(JSON.stringify(update)))
       },
     } as unknown as chrome.storage.StorageArea,
   }
