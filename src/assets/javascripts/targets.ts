@@ -1,4 +1,5 @@
 import { configuredInstances, serviceSettings } from "./types.ts"
+import { instanceUrl } from "./utils.ts"
 import type {
   Config,
   RedirectType,
@@ -14,6 +15,20 @@ const normalizedTargets = new WeakMap<ServiceDefinition["targets"], { index: num
 export const twitterTrackingParams = ["ref_src", "ref_url", "s", "t"] as const
 export const redditImageHost = /^(?:(?:external-)?preview|i)\.redd\.it$/
 export const noInstanceOrigin = "https://no-instance.libredirect.invalid"
+
+export function isTwitterWidgetHost(hostname: string) {
+  return hostname === "platform.x.com" || hostname === "platform.twitter.com"
+}
+
+export function twitterEmbedInstance(frontend: string, instances: readonly string[], localhost: boolean) {
+  if (frontend !== "nitter" && frontend !== "shitter") return
+  if (localhost) return new URL(`http://${frontend}.localhost:8080`)
+  // The widget script and iframe should use the same instance. Use HTTPS for public scripts.
+  for (const value of instances) {
+    const url = instanceUrl(value)
+    if (url?.protocol === "https:" && !url.username && !url.password) return url
+  }
+}
 
 export function exceptionUrl(value: URL | string) {
   const url = typeof value === "string" ? URL.parse(value) : value

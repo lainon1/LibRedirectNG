@@ -12,9 +12,9 @@
       "tld": "i2p",
       "name": "I2P"
     },
-    "loki": {
-      "tld": "loki",
-      "name": "Lokinet"
+    "ygg": {
+      "tld": "ygg",
+      "name": "Yggdrasil"
     }
   },
   "services": {
@@ -1288,6 +1288,20 @@
           "embeddable": true,
           "url": "https://www.openstreetmap.org/"
         },
+        "cartes": {
+          "name": "Cartes.app",
+          "fixedInstance": "https://cartes.app",
+          "instanceList": false,
+          "embeddable": false,
+          "url": "https://cartes.app/"
+        },
+        "wikimapia": {
+          "name": "Wikimapia",
+          "fixedInstance": "https://wikimapia.org",
+          "instanceList": false,
+          "embeddable": false,
+          "url": "https://wikimapia.org/"
+        },
         "geo": {
           "name": "Geo Protocol",
           "instanceList": false,
@@ -1299,9 +1313,10 @@
         "^https?:\\/{2}maps\\.libredirect\\.invalid\\/",
         "^https?:\\/{2}(www\\.)?maps\\.google(\\.[a-z]{2,3}){1,2}\\/",
         "^https?:\\/{2}(www\\.)?google(\\.[a-z]{2,3}){1,2}\\/maps(?:[/?#]|$)",
-        "^https?://consent\\.google\\.com/.*maps\\.google"
+        "^https?://consent\\.google\\.com/.*maps\\.google",
+        "^https?://(www\\.)?maps\\.apple\\.com/(?:[?#]|$|(?:frame|place|search|directions)(?:[/?#]|$))"
       ],
-      "name": "Google Maps",
+      "name": "Google Maps / Apple Maps",
       "options": {
         "redirectType": "main_frame",
         "enabled": false,
@@ -1338,6 +1353,11 @@
           "name": "Send",
           "instanceList": true,
           "url": "https://gitlab.com/timvisee/send"
+        },
+        "patchy": {
+          "name": "Patchy",
+          "instanceList": true,
+          "url": "https://codeberg.org/Fijxu/patchy"
         }
       },
       "targets": [

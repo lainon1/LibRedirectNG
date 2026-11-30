@@ -6,6 +6,7 @@ import {
   selectedFrontend,
   serviceTargets,
   staticDestination,
+  twitterEmbedInstance,
   twitterTrackingParams,
 } from "../../assets/javascripts/targets.ts"
 
@@ -25,6 +26,7 @@ export const ResourceType = {
   MAIN_FRAME: "main_frame" as chrome.declarativeNetRequest.ResourceType.MAIN_FRAME,
   SUB_FRAME: "sub_frame" as chrome.declarativeNetRequest.ResourceType.SUB_FRAME,
   IMAGE: "image" as chrome.declarativeNetRequest.ResourceType.IMAGE,
+  SCRIPT: "script" as chrome.declarativeNetRequest.ResourceType.SCRIPT,
 }
 export const RuleActionType = {
   REDIRECT: "redirect" as chrome.declarativeNetRequest.RuleActionType,
@@ -274,7 +276,7 @@ export function exceptionRules(options: Settings): RuleDraft[] {
     {
       priority: priority.exception,
       action: { type: RuleActionType.ALLOW },
-      condition: { ...condition, resourceTypes: [ResourceType.IMAGE] },
+      condition: { ...condition, resourceTypes: [ResourceType.IMAGE, ResourceType.SCRIPT] },
     },
   ])
 }
@@ -284,6 +286,7 @@ export function dynamicRuleDrafts(config: Config, options: Settings) {
     ...navigationRules(config, options),
     ...navigationRules(config, options, { privateOnly: true }),
     ...imageRules(config, options),
+    ...widgetScriptRules(config, options),
     ...exceptionRules(options),
   ]
 }
@@ -359,6 +362,37 @@ for (const frontend of [
 }
 imageRewrites.libreddit = imageRewrites.redlib
 imageRewrites.shitter = imageRewrites.nitter
+
+export function widgetScriptRules(config: Config, options: Settings, scope: RuleScope = {}): RuleDraft[] {
+  const service = config.services.twitter
+  const settings = service && scopedService(options, "twitter", scope)
+  if (!settings) return []
+  const mode = effectiveRedirectType(service, settings)
+  if (mode === "main_frame") return []
+
+  const instances = configuredInstances(options, settings.frontend) ?? []
+  const localhost = !!service.frontends[settings.frontend]?.localhost && settings.instance === "localhost"
+  const destination = twitterEmbedInstance(settings.frontend, instances, localhost)
+  if (!destination) return []
+
+  const excludedInitiatorDomains = [destination.hostname]
+  if (mode === "sub_frame") excludedInitiatorDomains.push("twitter.com", "x.com")
+  const base = destination.href.replace(/\/+$/, "")
+  return [
+    serviceRule(
+      {
+        priority: rulePriority(scope),
+        action: { type: RuleActionType.REDIRECT, redirect: { regexSubstitution: `${base}\\1` } },
+        condition: regexCondition(
+          String.raw`^https?://platform\.(?:twitter|x)\.com(/widgets\.js(?:\?[^#]*)?)(?:#.*)?$`,
+          [ResourceType.SCRIPT],
+          { requestMethods: [GET], excludedInitiatorDomains }
+        ),
+      },
+      ["twitter"]
+    ),
+  ]
+}
 
 export function imageRules(config: Config, options: Settings, scope: RuleScope = {}): RuleDraft[] {
   const rules: RuleDraft[] = []

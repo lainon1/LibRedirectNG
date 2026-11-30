@@ -1,6 +1,6 @@
 import rawConfig from "../../config.json"
 import { readSettings } from "./settings.ts"
-import type { Config, InstanceBlacklist, InstanceLists, PingCache, Settings } from "./types.ts"
+import type { Config, InstanceBlacklist, InstanceChallenge, InstanceLists, PingCache } from "./types.ts"
 import { isRecord } from "./types.ts"
 
 const browser = globalThis.chrome
@@ -56,81 +56,168 @@ async function getPingCache(): Promise<PingCache> {
   return (pingCache as PingCache | undefined) ?? {}
 }
 
-async function getInstancesFile<T>(
-  options: Pick<Settings, "fetchInstances">,
-  filename: "blacklist" | "data",
-  signal?: AbortSignal
-): Promise<T | "disabled" | undefined> {
-  const sources: Record<string, string> = {
-    github: "https://raw.githubusercontent.com/libredirect/instances/main",
-    codeberg: "https://codeberg.org/LibRedirect/instances/raw/branch/main",
-  }
-  const base = sources[options.fetchInstances]
-  if (!base) return "disabled"
+const instanceSources = {
+  github: "https://raw.githubusercontent.com/libredirect/instances/main",
+  codeberg: "https://codeberg.org/LibRedirect/instances/raw/branch/main",
+}
+
+type DirectoryRequest = { refresh?: boolean; signal?: AbortSignal }
+export type InstanceDirectory = {
+  list: InstanceLists
+  blacklist?: InstanceBlacklist
+  updatedAt: number
+}
+
+async function fetchInstancesFile(url: string, { refresh, signal }: DirectoryRequest) {
   try {
     const timeout = AbortSignal.timeout(10000)
-    const response = await fetch(`${base}/${filename}.json`, {
+    const response = await fetch(url, {
+      cache: refresh ? "reload" : "default",
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     })
     if (response.ok) {
       const data: unknown = await response.json()
-      if (isRecord(data)) return data as T
+      if (isRecord(data)) return data
     }
   } catch {
     return undefined
   }
 }
 
-function getBlacklist(options: Pick<Settings, "fetchInstances">, signal?: AbortSignal) {
-  return getInstancesFile<InstanceBlacklist>(options, "blacklist", signal)
-}
-
-async function getList(options: Pick<Settings, "fetchInstances">, signal?: AbortSignal) {
-  const raw = await getInstancesFile<Record<string, unknown>>(options, "data", signal)
-  if (!raw || raw === "disabled") return raw
+function normalizeInstanceList(raw: Record<string, unknown>) {
   const list: InstanceLists = Object.create(null)
   for (const [frontend, network] of Object.entries(raw)) {
     if (!isRecord(network)) continue
-    const instances: Record<string, string[]> = Object.create(null)
+    const groups = new Map<string, Set<string>>()
     for (const [name, urls] of Object.entries(network)) {
-      if (!Array.isArray(urls)) continue
-      const canonical = new Set<string>()
+      if (!Object.hasOwn(bundledConfig.networks, name) || !Array.isArray(urls)) continue
+      if (!groups.has(name)) groups.set(name, new Set())
       for (const value of urls) {
         const url = typeof value === "string" ? instanceUrl(value) : undefined
-        if (url) canonical.add(protocolHost(url))
+        if (!url || url.username || url.password || url.hostname.endsWith(".loki")) continue
+        const group = url.hostname.endsWith(".ygg") ? "ygg" : name
+        if (!groups.has(group)) groups.set(group, new Set())
+        groups.get(group)?.add(protocolHost(url))
       }
-      instances[name] = [...canonical]
     }
-    list[frontend] = instances
+    if (groups.size) {
+      list[frontend] = Object.fromEntries(Array.from(groups, ([name, urls]) => [name, [...urls]]))
+    }
   }
   if (list.invidious) list.invidiousMusic = list.invidious
   return list
 }
 
-async function pingOnce(href: string) {
+function normalizeBlacklist(raw: Record<string, unknown> | undefined): InstanceBlacklist | undefined {
+  if (!raw) return
+  const blacklist: InstanceBlacklist = Object.create(null)
+  for (const provider of ["anubis", "cloudflare"]) {
+    const urls = raw[provider]
+    if (!Array.isArray(urls)) continue
+    const instances = new Set<string>()
+    for (const value of urls) {
+      const url = typeof value === "string" ? instanceUrl(value) : undefined
+      if (url) instances.add(protocolHost(url))
+    }
+    blacklist[provider] = [...instances]
+  }
+  return blacklist
+}
+
+async function getInstanceDirectory(
+  source: string,
+  request: DirectoryRequest = {}
+): Promise<InstanceDirectory | undefined> {
+  if (source !== "github" && source !== "codeberg") return
+  const base = instanceSources[source]
+  const url = `${base}/data.json`
+  let cache: Cache | undefined
+  let previous: InstanceDirectory | undefined
+  try {
+    // Keep the directory outside storage.local so settings reads stay small.
+    cache = await globalThis.caches?.open("public-instances-v1")
+    const response = await cache?.match(url)
+    if (response) previous = (await response.json()) as InstanceDirectory
+  } catch {
+    // CacheStorage can be unavailable in some browsing contexts.
+  }
+  if (request.signal?.aborted) return
+  if (previous && !request.refresh) return previous
+  const [raw, blocked] = await Promise.all([
+    fetchInstancesFile(url, request),
+    fetchInstancesFile(`${base}/blacklist.json`, request),
+  ])
+  if (!raw || request.signal?.aborted) return
+  const list = normalizeInstanceList(raw)
+  if (!Object.keys(list).length) return
+  const directory = { list, blacklist: normalizeBlacklist(blocked) ?? previous?.blacklist, updatedAt: Date.now() }
+  try {
+    await cache?.put(url, Response.json(directory))
+  } catch {
+    // The fetched directory remains usable even if it could not be saved.
+  }
+  return directory
+}
+
+type ProbeResult =
+  | { kind: "ok"; time: number }
+  | { kind: "challenge"; provider: InstanceChallenge }
+  | { kind: "http-error"; status: number }
+  | { kind: "unreachable" }
+
+async function hasAnubisChallenge(response: Response) {
+  if (!response.body || !response.headers.get("content-type")?.toLowerCase().startsWith("text/html")) return false
+  // The challenge payload is in the document head. Bound the amount of HTML we inspect.
+  const prefix = new Uint8Array(8192)
+  const reader = response.body.getReader()
+  let offset = 0
+  try {
+    while (offset < prefix.length) {
+      const { value, done } = await reader.read()
+      if (done) break
+      const chunk = value.subarray(0, prefix.length - offset)
+      prefix.set(chunk, offset)
+      offset += chunk.length
+    }
+  } finally {
+    reader.releaseLock()
+  }
+  return /<script id="anubis_challenge" type="application\/json">\s*\{/.test(
+    new TextDecoder().decode(prefix.subarray(0, offset))
+  )
+}
+
+async function pingOnce(href: string, inspectBody: boolean): Promise<ProbeResult> {
   const controller = new AbortController()
   const started = performance.now()
   try {
     const url = new URL(href)
     url.searchParams.set("_", String(Date.now()))
     const response = await fetch(url, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]) })
-    return response.ok ? performance.now() - started : 5000 + response.status
+    if (response.redirected && URL.parse(response.url)?.origin !== url.origin) return { kind: "unreachable" }
+    if (response.headers.get("x-anubis-action")?.toLowerCase() === "challenge")
+      return { kind: "challenge", provider: "anubis" }
+    if (response.headers.get("cf-mitigated")?.toLowerCase() === "challenge")
+      return { kind: "challenge", provider: "cloudflare" }
+    if (inspectBody && (await hasAnubisChallenge(response))) return { kind: "challenge", provider: "anubis" }
+    return response.ok
+      ? { kind: "ok", time: performance.now() - started }
+      : { kind: "http-error", status: response.status }
   } catch {
-    return 5000
+    return { kind: "unreachable" }
   } finally {
     controller.abort()
   }
 }
 
-async function ping(href: string): Promise<number> {
+async function ping(href: string): Promise<ProbeResult> {
   let average = 0
   for (let i = 0; i < 3; i++) {
-    const time = await pingOnce(href)
-    if (i === 0) continue
-    if (time >= 5000) return time
-    average += time
+    const result = await pingOnce(href, i === 0)
+    if (result.kind !== "ok") return result
+    if (i > 0) average += result.time
   }
-  return Math.trunc(average / 2)
+  return { kind: "ok", time: Math.trunc(average / 2) }
 }
 
 function getQuery(url: URL) {
@@ -160,10 +247,12 @@ function sampleInstances(instances: readonly string[], count: number, excludedIn
 async function autoPickInstance(clearnet: readonly string[], url?: URL) {
   const excludedIndex = url ? (findInstance(url, clearnet)?.index ?? -1) : -1
   const candidates = new Set(sampleInstances(clearnet, 5, excludedIndex))
-  const times = await Promise.all(Array.from(candidates, async instance => ({ instance, time: await ping(instance) })))
-  let fastest: (typeof times)[number] | undefined
-  for (const result of times) {
-    if (result.time < 5000 && (!fastest || result.time < fastest.time)) fastest = result
+  const results = await Promise.all(
+    Array.from(candidates, async instance => ({ instance, probe: await ping(instance) }))
+  )
+  let fastest: { instance: string; time: number } | undefined
+  for (const { instance, probe } of results) {
+    if (probe.kind === "ok" && (!fastest || probe.time < fastest.time)) fastest = { instance, time: probe.time }
   }
   return fastest?.instance
 }
@@ -219,8 +308,7 @@ function cssVariables(darkTheme: boolean) {
 export default {
   getRandomInstance,
   protocolHost,
-  getList,
-  getBlacklist,
+  getInstanceDirectory,
   getConfig,
   getOptions: readSettings,
   getPingCache,

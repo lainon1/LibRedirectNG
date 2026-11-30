@@ -300,6 +300,23 @@
     "publicInstancesUnavailable": {
         "message": "Public instances are unavailable. You can still add an instance manually."
     },
+    "refreshPublicInstances": {
+        "message": "Refresh list"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "Refresh failed. Showing the last saved list."
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "Last updated $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "Unreachable"
+    },
     "redirecting": {
         "message": "Redirecting…"
     },

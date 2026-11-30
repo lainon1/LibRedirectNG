@@ -23,6 +23,7 @@ import {
   RuleActionType,
   routerPath,
   supportedRules,
+  widgetScriptRules,
 } from "./rules.ts"
 
 import type {
@@ -62,7 +63,7 @@ const isIncognito = chrome.extension?.inIncognitoContext === true
 const bypassRule: RuleDraft = {
   priority: priority.bypass,
   action: { type: RuleActionType.ALLOW },
-  condition: { urlFilter: "*", resourceTypes: [...frameTypes, ResourceType.IMAGE] },
+  condition: { urlFilter: "*", resourceTypes: [...frameTypes, ResourceType.IMAGE, ResourceType.SCRIPT] },
 }
 const extensionUrl = new URL(chrome.runtime.getURL(""))
 const isGecko = extensionUrl.protocol === "moz-extension:"
@@ -222,10 +223,14 @@ async function policyDrafts(policy: Policy, config: Config, options: Settings) {
   const forcedScope = { force: true }
   const drafts =
     policy === "private"
-      ? imageRules(config, options, privateScope)
+      ? [...imageRules(config, options, privateScope), ...widgetScriptRules(config, options, privateScope)]
       : policy === "regular"
         ? navigationRules(config, options, privateScope).filter(rule => rule.action.type === RuleActionType.REDIRECT)
-        : [...navigationRules(config, options, forcedScope), ...imageRules(config, options, forcedScope)]
+        : [
+            ...navigationRules(config, options, forcedScope),
+            ...imageRules(config, options, forcedScope),
+            ...widgetScriptRules(config, options, forcedScope),
+          ]
   const supported = await supportedRules(drafts)
   const rules =
     policy === "regular"
@@ -391,7 +396,9 @@ chrome.runtime.onInstalled.addListener(details => {
       if (!saved) await services.initDefaults()
       else if (
         details.reason === "update" &&
-        (details.previousVersion !== chrome.runtime.getManifest().version || !Object.hasOwn(saved, "spanishDict"))
+        (details.previousVersion !== chrome.runtime.getManifest().version ||
+          !Object.hasOwn(saved, "spanishDict") ||
+          !Object.hasOwn(saved, "patchy"))
       ) {
         await services.processUpdate()
       }

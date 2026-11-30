@@ -343,7 +343,9 @@
 
   {#if serviceConf.frontends[instanceFrontend]?.instanceList}
     <SettingsSection title={browser.i18n.getMessage("serviceInstances")}>
-      <Instances {settings} {serviceConf} selectedFrontend={instanceFrontend} />
+      {#key settings.fetchInstances}
+        <Instances {settings} {serviceConf} selectedFrontend={instanceFrontend} />
+      {/key}
     </SettingsSection>
   {/if}
 </div>

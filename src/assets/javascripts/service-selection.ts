@@ -103,6 +103,8 @@ export function originalUrl(
     const definition = config.services[service]
     const fixedInstance = definition.frontends[frontend]?.fixedInstance
     if (fixedInstance) {
+      // Map coordinates are shared by multiple source sites and have no reversible source path.
+      if (service === "maps") continue
       const path = instancePath(url, fixedInstance)
       if (path === undefined) continue
       const original = new URL(definition.url)
@@ -153,7 +155,6 @@ export function originalUrl(
       case "imdb":
       case "imgur":
       case "tiktok":
-      case "imdb":
       case "snopes":
       case "urbanDictionary":
       case "quora":
@@ -170,7 +171,7 @@ export function originalUrl(
         return `https://www.tumblr.com${url.pathname}${url.search}`
       }
       case "fandom": {
-        let regex = url.pathname.match(/^\/([a-zA-Z0-9-]+)\/wiki\/(.*)/)
+        const regex = url.pathname.match(/^\/([a-zA-Z0-9-]+)\/wiki\/(.*)/)
         if (regex) return `https://${regex[1]}.fandom.com/wiki/${regex[2]}`
         return
       }
@@ -216,7 +217,9 @@ export function originalUrl(
           try {
             const media = new URL(url.searchParams.get("url") ?? "")
             if (/(^|\.)gelbooru\.com$/.test(media.hostname)) return media.href
-          } catch {}
+          } catch {
+            // The url parameter isn't a valid absolute URL, fall back to the instance.
+          }
           return config.services[service].url
         }
         if (url.pathname == "/") {
@@ -277,6 +280,7 @@ export function originalUrl(
 
           return `${config.services[service].url}${url.pathname}`
         }
+      // falls through
       case "coub": {
         let path = url.pathname
         if (path.startsWith("/account/")) {

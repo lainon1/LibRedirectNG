@@ -1,12 +1,5 @@
 <script lang="ts">
-  import type {
-    Settings,
-    ServiceDefinition,
-    InstanceLists,
-    InstanceBlacklist,
-    PingCache,
-    PingResult,
-  } from "../../../assets/javascripts/types.ts"
+  import type { Settings, ServiceDefinition, PingCache, PingResult } from "../../../assets/javascripts/types.ts"
   import { configuredInstances } from "../../../assets/javascripts/types.ts"
   const browser = globalThis.chrome
 
@@ -18,8 +11,8 @@
   import Row from "../../components/Row.svelte"
   import Input from "../../components/Input.svelte"
   import CloseIcon from "../../icons/CloseIcon.svelte"
-  import { getAbortSignal, onMount } from "svelte"
-  import utils, { bundledConfig, instanceInputUrl } from "../../../assets/javascripts/utils.ts"
+  import { onMount } from "svelte"
+  import utils, { bundledConfig, instanceInputUrl, type InstanceDirectory } from "../../../assets/javascripts/utils.ts"
 
   let {
     serviceConf,
@@ -31,8 +24,8 @@
     settings: Settings
   } = $props()
 
-  let blacklist = $state.raw<InstanceBlacklist>()
-  let redirects = $state.raw<InstanceLists>()
+  let directory = $state.raw<InstanceDirectory>()
+  let redirects = $derived(directory?.list)
   let selectedInstances = $derived([...new Set(configuredInstances(settings, selectedFrontend) ?? [])])
   let selectedSet = $derived(new Set(selectedInstances))
   let publicInstanceSet = $derived.by(() => {
@@ -43,7 +36,8 @@
     }
     return instances
   })
-  let cloudflareInstances = $derived(new Set(Array.isArray(blacklist?.cloudflare) ? blacklist.cloudflare : []))
+  let cloudflareInstances = $derived(new Set(directory?.blacklist?.cloudflare))
+  let anubisInstances = $derived(new Set(directory?.blacklist?.anubis))
   let allInstances = $derived([...new Set([...selectedInstances, ...(redirects?.[selectedFrontend]?.clearnet ?? [])])])
   let pingCache = $state<PingCache>()
   let publicNetworks = $derived(
@@ -53,51 +47,46 @@
     })
   )
 
-  function colorTime(time: number): PingResult {
-    let value
-    let color
-    if (time < 5000) {
-      value = `${time}ms`
-      if (time <= 1000) color = "var(--success)"
-      else if (time <= 2000) color = "var(--active)"
-    } else if (time >= 5000) {
-      color = "var(--danger)"
-      if (time == 5000) value = "5000ms+"
-      if (time > 5000) value = `Error: ${time - 5000}`
-    } else {
-      color = "var(--danger)"
-      value = "Server not found"
+  function describeProbe(result: Awaited<ReturnType<typeof utils.ping>>): PingResult {
+    switch (result.kind) {
+      case "ok": {
+        const { time } = result
+        const color = time <= 1000 ? "var(--success)" : time <= 2000 ? "var(--active)" : undefined
+        return { color, value: `${time}ms` }
+      }
+      case "challenge":
+        return { challenge: result.provider }
+      case "http-error":
+        return { color: "var(--danger)", value: `HTTP ${result.status}` }
+      case "unreachable":
+        return { color: "var(--danger)", value: browser.i18n.getMessage("instanceUnreachable") }
     }
-    return { color, value }
   }
 
-  onMount(async () => {
-    const cachedPings = await utils.getPingCache()
-    pingCache ??= cachedPings
-  })
-
+  const directoryController = new AbortController()
   let loadingInstances = $state(false)
   let instanceError = $state(false)
   let instanceSource = $derived(settings.fetchInstances)
-  $effect(() => {
-    void loadPublicInstances(instanceSource, getAbortSignal())
+
+  onMount(() => {
+    void utils.getPingCache().then(cachedPings => {
+      pingCache ??= cachedPings
+    })
+    void loadPublicInstances()
+    return () => directoryController.abort()
   })
 
-  async function loadPublicInstances(source: string, signal: AbortSignal) {
+  async function loadPublicInstances(refresh = false) {
+    const source = instanceSource
+    const { signal } = directoryController
     loadingInstances = source !== "disable"
     instanceError = false
-    redirects = undefined
-    blacklist = undefined
     if (source === "disable") return
 
-    const request = { fetchInstances: source }
-    void utils.getBlacklist(request, signal).then(blocked => {
-      if (!signal.aborted) blacklist = blocked === "disabled" ? undefined : blocked
-    })
-    const list = await utils.getList(request, signal)
+    const result = await utils.getInstanceDirectory(source, { signal, refresh })
     if (signal.aborted) return
-    redirects = list === "disabled" ? undefined : list
-    instanceError = !redirects
+    if (result) directory = result
+    instanceError = !result
     loadingInstances = false
   }
 
@@ -134,7 +123,7 @@
       while (next < instances.length) {
         const instance = instances[next++]
         results[instance] = { color: "lightblue", value: "pinging..." }
-        results[instance] = colorTime(await utils.ping(instance))
+        results[instance] = describeProbe(await utils.ping(instance))
       }
     }
     try {
@@ -228,14 +217,27 @@
       {/each}
     </div>
 
-    <h3 class="public-heading">{browser.i18n.getMessage("publicInstances")}</h3>
+    <div class="list-heading public-heading">
+      <h3>{browser.i18n.getMessage("publicInstances")}</h3>
+      {#if instanceSource !== "disable"}
+        <Button disabled={loadingInstances} onclick={() => loadPublicInstances(true)}>
+          {browser.i18n.getMessage("refreshPublicInstances")}
+        </Button>
+      {/if}
+    </div>
     {#if loadingInstances}
       <p role="status">{browser.i18n.getMessage("loadingPublicInstances")}</p>
     {:else if instanceSource === "disable"}
       <p class="hint">{browser.i18n.getMessage("publicInstancesDisabled")}</p>
     {:else if instanceError}
-      <p role="status">{browser.i18n.getMessage("publicInstancesUnavailable")}</p>
-    {:else if redirects}
+      <p role="status">
+        {browser.i18n.getMessage(directory ? "publicInstancesRefreshFailed" : "publicInstancesUnavailable")}
+      </p>
+    {/if}
+    {#if directory && instanceSource !== "disable"}
+      <p class="hint">
+        {browser.i18n.getMessage("publicInstancesUpdatedAt", new Date(directory.updatedAt).toLocaleString())}
+      </p>
       {#each publicNetworks as network (network.id)}
         <details open={network.id === "clearnet"}>
           <summary>
@@ -267,7 +269,7 @@
   <div class="instance-row">
     <span>
       <a href={instance} dir="ltr" target="_blank" rel="noopener noreferrer">{instance}</a>
-      {#if publicList && cloudflareInstances.has(instance)}
+      {#if (publicList && cloudflareInstances.has(instance)) || pingCache?.[instance]?.challenge === "cloudflare"}
         <a
           class="warning"
           href="https://libredirect.manerakai.com/docs.html#instances"
@@ -276,12 +278,15 @@
           >Cloudflare</a
         >
       {/if}
+      {#if (publicList && anubisInstances.has(instance)) || pingCache?.[instance]?.challenge === "anubis"}
+        <span class="warning">Anubis</span>
+      {/if}
       {#if publicList && selected}
         <span class="hint">{browser.i18n.getMessage("instanceSelected")}</span>
       {:else if !publicList && !publicInstanceSet.has(instance)}
         <span class="hint">{browser.i18n.getMessage("instanceCustom")}</span>
       {/if}
-      {#if pingCache?.[instance]}
+      {#if pingCache?.[instance]?.value}
         <span style:color={pingCache[instance].color}>{pingCache[instance].value}</span>
       {/if}
     </span>
@@ -364,6 +369,8 @@
   }
 
   .public-heading {
+    flex-wrap: wrap;
+    gap: 6px 12px;
     margin-block: 18px 8px;
   }
 

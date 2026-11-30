@@ -74,6 +74,7 @@ const defaultInstances = {
   priviblur: ["https://pb.bloat.cat"],
   nitter: ["https://nitter.privacydev.net"],
   shitter: ["https://shitter.thepixora.com"],
+  patchy: ["https://patchy.moe"],
   pasted: ["https://pasted.drakeerv.com"],
   pasty: ["https://pasty.lus.pm"],
   freetar: ["https://freetar.de"],
@@ -120,9 +121,13 @@ export async function initDefaults() {
 }
 
 export async function processUpdate(importedOptions?: unknown, beforeSave?: (settings: Settings) => Promise<void>) {
-  const [config, defaults, storedOptions] = await Promise.all([utils.getConfig(), getDefaults(), utils.getOptions()])
   const importing = importedOptions !== undefined
-  const previous = isRecord(importedOptions) ? importedOptions : (storedOptions ?? {})
+  const [config, defaults, input] = await Promise.all([
+    utils.getConfig(),
+    getDefaults(),
+    importing ? importedOptions : utils.getOptions(),
+  ])
+  const previous = isRecord(input) ? input : {}
   const options = { ...defaults }
   if (importing && (!isRecord(importedOptions) || !Object.keys(defaults).some(key => Object.hasOwn(previous, key)))) {
     throw new Error("No recognized LibRedirect settings.")
@@ -183,7 +188,7 @@ export async function processUpdate(importedOptions?: unknown, beforeSave?: (set
     for (const [key, defaultValue] of Object.entries(merged)) {
       if (!Object.hasOwn(settings, key)) continue
       const value = settings[key]
-      let valid = false
+      let valid: boolean
       switch (key) {
         case "frontend":
           valid = typeof value === "string" && Object.hasOwn(service.frontends, value)
@@ -225,7 +230,9 @@ export async function processUpdate(importedOptions?: unknown, beforeSave?: (set
             try {
               new RegExp(item)
               return true
-            } catch {}
+            } catch {
+              // Patterns that don't compile are invalid and dropped below.
+            }
           }
         }
         invalid(`exceptions.${category}`)

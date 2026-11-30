@@ -397,7 +397,11 @@ describe("MV3 navigation", () => {
             [service]: { ...definition.options, frontend, redirectType, enabled: true, unsupportedUrls: "block" },
           }
           if (metadata.instanceList) options[frontend] = ["https://redirect.example"]
-          const drafts = [...rules.navigationRules(singleService, options), ...rules.imageRules(singleService, options)]
+          const drafts = [
+            ...rules.navigationRules(singleService, options),
+            ...rules.imageRules(singleService, options),
+            ...rules.widgetScriptRules(singleService, options),
+          ]
           let coverage = false
           const rejected: string[] = []
           await rules.supportedRules(drafts, (owner, rule, accepted) => {
@@ -550,9 +554,87 @@ describe("MV3 navigation", () => {
   })
 
   test("retains the artist when rewriting Bandcamp release links", async () => {
-    const url = new URL("https://artist.bandcamp.com/album/release")
-    const result = await services.redirectAsync(url, "main_frame", null, null, false, true)
-    expect(result).toBe("https://tent.sny.sh/release.php?artist=artist&type=album&name=release")
+    for (const [path, params] of [
+      ["album/release", "type=album&name=release"],
+      ["album/release/", "type=album&name=release"],
+      ["track/a%26b/", "type=track&name=a%26b"],
+    ]) {
+      const url = new URL(`https://artist.bandcamp.com/${path}`)
+      const result = await services.redirectAsync(url, "main_frame", null, null, false, true)
+      expect(result).toBe(`https://tent.sny.sh/release.php?artist=artist&${params}`)
+    }
+  })
+
+  test("redirects file-sharing entry points to a configurable Patchy instance", async () => {
+    const { bundledConfig } = await import("../src/assets/javascripts/utils.ts")
+    const options = await services.getDefaults()
+    const sendFiles = serviceSettings(options, "sendFiles")
+    sendFiles.enabled = true
+    sendFiles.frontend = "patchy"
+    const redirect = (href: string) =>
+      services.redirect(new URL(href), "main_frame", null, null, false, false, options, bundledConfig)
+
+    for (const url of ["https://send.libredirect.invalid/", "https://send.firefox.com/", "https://sendfiles.online/"]) {
+      expect(await redirect(url)).toBe("https://patchy.moe")
+    }
+    expect(await redirect("https://send.firefox.com/download/123")).toBeUndefined()
+    expect(await redirect("https://patchy.moe/")).toBeUndefined()
+    options.patchy = ["https://files.example"]
+    expect(await redirect("https://sendfiles.online/")).toBe("https://files.example")
+  })
+
+  test("redirects both 𝕏 widget script hosts and keeps the iframe on the same instance", async () => {
+    const { bundledConfig } = await import("../src/assets/javascripts/utils.ts")
+    const options = await services.getDefaults()
+    const twitter = serviceSettings(options, "twitter")
+    twitter.enabled = true
+    twitter.redirectType = "both"
+    const script = (rule: { condition: chrome.declarativeNetRequest.RuleCondition }) =>
+      rule.condition.resourceTypes?.includes(rules.ResourceType.SCRIPT)
+    const target = "https://nitter.example/base"
+    for (const frontend of ["nitter", "shitter"]) {
+      twitter.frontend = frontend
+      options[frontend] = ["http://insecure.example", target, "https://second.example"]
+      const ruleset = rules.dynamicRuleDrafts(bundledConfig, options)
+      const rule = ruleset.find(script)
+      expect(rule?.condition.requestMethods).toEqual(["get"])
+      expect(rule?.condition.resourceTypes).toEqual(["script"])
+      expect(rule?.action.redirect?.regexSubstitution).toBe(`${target}\\1`)
+      const pattern = new RegExp(rule?.condition.regexFilter ?? "^$")
+      for (const host of ["platform.x.com", "platform.twitter.com"]) {
+        expect(pattern.exec(`https://${host}/widgets.js?v=1`)?.[1]).toBe("/widgets.js?v=1")
+        expect(pattern.test(`https://${host}/another.js`)).toBe(false)
+        expect(pattern.test(`https://${host}.example/widgets.js`)).toBe(false)
+        expect(
+          await services.redirect(
+            new URL(`https://${host}/embed/Tweet.html?id=123&ref_src=tracking`),
+            "sub_frame",
+            null,
+            new URL("https://publisher.example/"),
+            false,
+            false,
+            options,
+            bundledConfig
+          )
+        ).toBe(`${target}/embed/Tweet.html?id=123`)
+      }
+    }
+
+    const widgetRules = () => rules.widgetScriptRules(bundledConfig, options)
+    twitter.redirectType = "sub_frame"
+    expect(widgetRules()[0]?.condition.excludedInitiatorDomains).toContain("twitter.com")
+    twitter.redirectType = "main_frame"
+    expect(widgetRules()).toHaveLength(0)
+    twitter.redirectType = "both"
+    twitter.enabled = false
+    expect(widgetRules()).toHaveLength(0)
+    expect(rules.widgetScriptRules(bundledConfig, options, { force: true })).toHaveLength(1)
+    twitter.enabled = true
+    twitter.redirectOnlyInIncognito = true
+    expect(rules.dynamicRuleDrafts(bundledConfig, options).some(script)).toBe(false)
+    expect(rules.widgetScriptRules(bundledConfig, options, { privateOnly: true })).toHaveLength(1)
+    options.exceptions.url.push("https://platform.x.com/widgets.js")
+    expect(rules.exceptionRules(options).find(script)?.action.type).toBe("allow")
   })
 
   test("uses the saved scheme for exact URL exceptions", async () => {
@@ -687,6 +769,57 @@ describe("MV3 navigation", () => {
     expect(await resolve("https://maps.google.com/?ll=99,0")).toBeNull()
     expect(await resolve("https://maps.google.com.example/?q=51.5072,-0.1276")).toBeNull()
     expect(await resolve("https://maps.google.com%/")).toBeNull()
+  })
+
+  test("redirects Apple Maps frames, pins, searches and supported directions", async () => {
+    const { bundledConfig } = await import("../src/assets/javascripts/utils.ts")
+    const options = await services.getDefaults()
+    const maps = serviceSettings(options, "maps")
+    maps.enabled = true
+    const redirect = (path: string) =>
+      services.redirect(
+        new URL(`https://maps.apple.com${path}`),
+        "main_frame",
+        null,
+        null,
+        false,
+        false,
+        options,
+        bundledConfig
+      )
+
+    expect(new URL((await redirect("/frame?center=51.5,-0.12")) ?? "").hash).toBe("#map=17/51.5/-0.12")
+    expect(new URL((await redirect("/search?query=Science+Museum")) ?? "").searchParams.get("query")).toBe(
+      "Science Museum"
+    )
+    const directions = new URL(
+      (await redirect("/directions?source=51.5,-0.12&destination=51.51,-0.13&mode=walking")) ?? ""
+    )
+    expect(directions.searchParams.get("route")).toBe("51.5,-0.12;51.51,-0.13")
+    expect(directions.searchParams.get("engine")).toBe("fossgis_osrm_foot")
+    expect(await redirect("/place?place-id=unknown")).toBeUndefined()
+    expect(await redirect("/directions?destination=51.51,-0.13&waypoint=51.5,-0.12")).toBeUndefined()
+
+    maps.frontend = "geo"
+    expect(await redirect("/place?coordinate=51.5,-0.12&name=Pin")).toBe("geo:51.5,-0.12?z=17")
+    expect(await redirect("/?ll=51.5,-0.12&z=13")).toBe("geo:51.5,-0.12?z=13")
+  })
+
+  test("opens map coordinates in Cartes.app and Wikimapia and passes through searches", async () => {
+    const { bundledConfig } = await import("../src/assets/javascripts/utils.ts")
+    const options = await services.getDefaults()
+    const maps = serviceSettings(options, "maps")
+    maps.enabled = true
+    const redirect = (href: string) =>
+      services.redirect(new URL(href), "main_frame", null, null, false, false, options, bundledConfig)
+
+    maps.frontend = "cartes"
+    expect(await redirect("https://www.google.com/maps/@48.85,2.35,12z")).toBe("https://cartes.app/#12/48.85/2.35")
+    maps.frontend = "wikimapia"
+    expect(await redirect("https://maps.apple.com/?ll=48.85,2.35&z=12")).toBe(
+      "https://wikimapia.org/#lat=48.85&lon=2.35&z=12&m=w"
+    )
+    expect(await redirect("https://maps.apple.com/search?query=Eiffel+Tower&center=48.85,2.35")).toBeUndefined()
   })
 
   test("maps LibreTranslate parameter names and preserves the text value", async () => {
@@ -1034,26 +1167,78 @@ describe("MV3 navigation", () => {
       "https://reader@frontend.example/base"
     )
     const previousFetch = globalThis.fetch
+    const previousCaches = Object.getOwnPropertyDescriptor(globalThis, "caches")
+    const entries = new Map<string, Response>()
+    let fetches = 0
+    let unavailable = false
+    let newInstance = false
+    Object.defineProperty(globalThis, "caches", {
+      configurable: true,
+      value: {
+        async open() {
+          return {
+            async match(key: string) {
+              return entries.get(key)?.clone()
+            },
+            async put(key: string, response: Response) {
+              entries.set(key, response.clone())
+            },
+          }
+        },
+      },
+    })
     globalThis.fetch = Object.assign(
-      async () =>
-        Response.json({
+      async (input: string | URL | Request) => {
+        fetches++
+        if (unavailable) return new Response(null, { status: 503 })
+        if (String(input).endsWith("/blacklist.json")) {
+          return Response.json({ anubis: ["https://davilarek.github.io/Other/"] })
+        }
+        return Response.json({
           tekstoLibre: {
             clearnet: [
               "https://davilarek.github.io/TekstoLibre/",
               "https://DAVILAREK.github.io:443/TekstoLibre",
               "https://davilarek.github.io/Other",
               "ftp://davilarek.github.io/TekstoLibre",
+              "http://instance.ygg",
+              "http://instance.loki",
+              ...(newInstance ? ["https://new.example"] : []),
             ],
+            ygg: ["http://instance.ygg/"],
           },
-        }),
+        })
+      },
       { preconnect: previousFetch.preconnect }
     )
     try {
-      expect(await utils.getList({ fetchInstances: "github" })).toEqual({
-        tekstoLibre: { clearnet: ["https://davilarek.github.io/TekstoLibre", "https://davilarek.github.io/Other"] },
+      const github = await utils.getInstanceDirectory("github")
+      expect(github?.list).toEqual({
+        tekstoLibre: {
+          clearnet: ["https://davilarek.github.io/TekstoLibre", "https://davilarek.github.io/Other"],
+          ygg: ["http://instance.ygg"],
+        },
       })
+      expect(github?.blacklist).toEqual({ anubis: ["https://davilarek.github.io/Other"] })
+      expect(fetches).toBe(2)
+      expect(await utils.getInstanceDirectory("github")).toEqual(github)
+      expect(await utils.getInstanceDirectory("disable")).toBeUndefined()
+      expect(fetches).toBe(2)
+      unavailable = true
+      expect(await utils.getInstanceDirectory("codeberg")).toBeUndefined()
+      expect(await utils.getInstanceDirectory("github", { refresh: true })).toBeUndefined()
+      expect(await utils.getInstanceDirectory("github")).toEqual(github)
+      expect(fetches).toBe(6)
+      unavailable = false
+      newInstance = true
+      const refreshed = await utils.getInstanceDirectory("github", { refresh: true })
+      expect(refreshed?.list.tekstoLibre.clearnet).toContain("https://new.example")
+      expect(await utils.getInstanceDirectory("github")).toEqual(refreshed)
+      expect(fetches).toBe(8)
     } finally {
       globalThis.fetch = previousFetch
+      if (previousCaches) Object.defineProperty(globalThis, "caches", previousCaches)
+      else Reflect.deleteProperty(globalThis, "caches")
     }
   })
 
@@ -1110,6 +1295,52 @@ describe("MV3 navigation", () => {
       )
       expect(await utils.autoPickInstance([broken, healthy])).toBe(healthy)
       expect(await utils.autoPickInstance([broken, "https://also-broken.example"])).toBeUndefined()
+    } finally {
+      globalThis.fetch = previousFetch
+    }
+  })
+
+  test("rejects protected instances, cross-origin redirects and failed warmups", async () => {
+    const utils = (await import("../src/assets/javascripts/utils.ts")).default
+    const previousFetch = globalThis.fetch
+    let warmup = true
+    globalThis.fetch = Object.assign(
+      async (input: string | URL | Request) => {
+        const url = new URL(input instanceof Request ? input.url : input)
+        switch (url.hostname) {
+          case "anubis.example":
+            return new Response(null, { headers: { "X-Anubis-Action": "CHALLENGE" } })
+          case "anubis-html.example":
+            return new Response('<script id="anubis_challenge" type="application/json">{}</script>', {
+              headers: { "content-type": "text/html; charset=utf-8" },
+            })
+          case "cloudflare.example":
+            return new Response(null, { status: 403, headers: { "cf-mitigated": "challenge" } })
+          case "moved.example":
+            return Object.defineProperties(new Response(), {
+              redirected: { value: true },
+              url: { value: "https://other.example/" },
+            })
+          default:
+            if (!warmup) return new Response()
+            warmup = false
+            return new Response(null, { status: 503 })
+        }
+      },
+      { preconnect: previousFetch.preconnect }
+    )
+    try {
+      expect(await utils.ping("https://anubis.example")).toEqual({ kind: "challenge", provider: "anubis" })
+      expect(await utils.ping("https://anubis-html.example")).toEqual({ kind: "challenge", provider: "anubis" })
+      expect(await utils.ping("https://cloudflare.example")).toEqual({ kind: "challenge", provider: "cloudflare" })
+      expect(
+        await utils.autoPickInstance([
+          "https://anubis.example",
+          "https://cloudflare.example",
+          "https://moved.example",
+          "https://warmup.example",
+        ])
+      ).toBeUndefined()
     } finally {
       globalThis.fetch = previousFetch
     }

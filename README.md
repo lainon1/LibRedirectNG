@@ -44,12 +44,17 @@ development library.
 Run `bun run format` to format the source with Biome, or `bun run format:check` to check it.
 Run `bun run lint:svelte` for rsvelte's Svelte lint checks and `bun run check:ts` for a quick
 tsrs check of the TypeScript files. `bun run check` also type-checks Svelte templates.
+It uses the TypeScript 7 native compiler. Svelte tooling uses the TypeScript 6
+JavaScript API to prepare component files for the check.
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for testing and reporting changes.
 
 ## Chromium behavior
 
 - Supported GET navigations, including iframe navigations, are intercepted by Chromium rules and resolved through a local extension page using the upstream URL transformations. The intermediate page can affect navigation history, referrers, and which embeds are accepted by a site’s Content Security Policy.
 - Persisted navigation rules cover incognito-only services when a new private tab opens. The extension checks the tab's profile before choosing a destination. Regular tabs can bypass the local page once their tab rules are ready. Incognito-only image rules use the tab's session rules.
 - Image redirects use declarative rules for supported URL patterns and a single configured instance. Some image transformations require JavaScript, such as percent-encoding a complete source URL into a proxy query, and remain unavailable. RE2-compatible exceptions can apply to these rules, while the navigation engine supports the original JavaScript regex syntax.
+- 𝕏 embed redirects use the first configured HTTPS Nitter or Shitter instance for the widget script and iframe. The instance must serve `/widgets.js` for script-based embeds.
 - Non-GET navigation is passed through so form submissions retain their methods and bodies. Chromium may require a click to open a desktop frontend via its external protocol handler.
 - The address bar uses the `@libredirect` keyword. The upstream Chromium build’s default service and instance choices are preserved.
 
@@ -60,8 +65,9 @@ tsrs check of the TypeScript files. `bun run check` also type-checks Svelte temp
   pairs are parsed locally without a geocoding request. If a Maps redirect needs
   coordinates for an address or place name, the search text is sent to
   [OpenStreetMap Nominatim](https://nominatim.org/release-docs/latest/api/Search/).
-- By default, the list of instances is fetched from GitHub. Alternatively, it
-  may be fetched from Codeberg or not at all.
+- The public instance list is fetched from GitHub by default and cached locally.
+  Choose Codeberg or disable public lists in Settings. Use **Refresh list** in
+  the service settings to fetch the latest list.
 
 ## Notes
 

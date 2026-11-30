@@ -15,6 +15,55 @@ export function mapCentre(url: URL) {
   if (point && /^\d{1,2}$/.test(zoom)) return { ...point, zoom }
 }
 
+export function appleMapUrl(url: URL, frontend: string) {
+  const params = url.searchParams
+  const path = url.pathname.replace(/\/$/, "")
+  const map = new URL("https://maps.libredirect.invalid/")
+  const output = map.searchParams
+  if (path === "/directions" || (path === "" && (params.has("daddr") || params.has("saddr")))) {
+    const source = params.get("source") ?? params.get("saddr")
+    const destination = params.get("destination") ?? params.get("daddr")
+    const mode = params.get("mode") ?? params.get("dirflg") ?? "driving"
+    if (frontend !== "osm" || !destination || params.has("waypoint") || params.has("avoid") || params.has("start"))
+      return
+    const travelmode =
+      mode === "d" || mode === "driving"
+        ? "driving"
+        : mode === "w" || mode === "walking"
+          ? "walking"
+          : mode === "cycling"
+            ? "bicycling"
+            : undefined
+    if (!travelmode) return
+    map.pathname = "/dir/"
+    if (source) output.set("origin", source)
+    output.set("destination", destination)
+    output.set("travelmode", travelmode)
+    return map
+  }
+
+  if (path !== "" && path !== "/frame" && path !== "/place" && path !== "/search") return
+  const query = params.get("query") ?? params.get("address") ?? params.get("q")
+  const pin = parseCoordinates(params.get("coordinate")) ?? parseCoordinates(params.get("ll"))
+  const queryPoint = parseCoordinates(query)
+  const centre = pin ?? parseCoordinates(params.get("center")) ?? parseCoordinates(params.get("sll")) ?? queryPoint
+  if (centre) {
+    output.set("center", `${centre.lat},${centre.lon}`)
+    const zoom = params.get("z")
+    if (zoom && /^\d{1,2}$/.test(zoom)) output.set("zoom", zoom)
+  }
+  if (query && !queryPoint && (path === "/search" || !pin)) output.set("q", query)
+  if (output.size || (path === "" && !params.size)) return map
+}
+
+export function mapPosition(url: URL) {
+  const centre = mapCentre(url)
+  if (centre) return centre
+  const query = url.searchParams
+  const point = parseCoordinates(query.get("ll") ?? query.get("viewpoint") ?? query.get("q") ?? query.get("query"))
+  if (point) return { ...point, zoom: "17" }
+}
+
 export async function addressToLatLng(address?: string | null): Promise<{ coordinate?: string; boundingbox?: string }> {
   if (!address) return {}
   const point = parseCoordinates(address)

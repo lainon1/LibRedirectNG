@@ -62,9 +62,11 @@ export interface Settings extends Record<string, unknown> {
 
 export type InstanceLists = Record<string, Record<string, string[]>>
 export type InstanceBlacklist = Record<string, string[]>
+export type InstanceChallenge = "anubis" | "cloudflare"
 export interface PingResult {
   color?: string
   value?: string
+  challenge?: InstanceChallenge
 }
 export type PingCache = Record<string, PingResult>
 

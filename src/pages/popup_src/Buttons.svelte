@@ -57,8 +57,8 @@
     autoPicking = true
     autoPickError = ""
     try {
-      const redirects = await utils.getList(settings)
-      const clearnet = redirects && redirects !== "disabled" ? (redirects[selectedFrontend]?.clearnet ?? []) : []
+      const directory = await utils.getInstanceDirectory(settings.fetchInstances)
+      const clearnet = directory?.list[selectedFrontend]?.clearnet ?? []
       const instance = await utils.autoPickInstance(clearnet, current)
       if (!instance) {
         autoPickError = browser.i18n.getMessage("autoPickFailed")

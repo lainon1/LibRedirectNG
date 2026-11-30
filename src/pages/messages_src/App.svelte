@@ -24,9 +24,8 @@
     autoPicking = true
     error = ""
     try {
-      const redirects = await utils.getList($options)
-      if (!redirects || redirects === "disabled") return false
-      const clearnet = redirects[frontend]?.clearnet
+      const directory = await utils.getInstanceDirectory($options.fetchInstances)
+      const clearnet = directory?.list[frontend]?.clearnet
       if (!clearnet?.length) return false
       const instance = await utils.autoPickInstance(clearnet)
       if (!instance) return false

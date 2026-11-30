@@ -300,6 +300,23 @@
     "publicInstancesUnavailable": {
         "message": "Offentliga instanser är inte tillgängliga. Du kan fortfarande lägga till en instans manuellt."
     },
+    "refreshPublicInstances": {
+        "message": "Uppdatera listan"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "Det gick inte att uppdatera listan. Visar den senast sparade listan."
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "Senast uppdaterad $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "Går inte att nå"
+    },
     "redirecting": {
         "message": "Omdirigerar…"
     },
