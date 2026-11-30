@@ -26,8 +26,9 @@ test("imports legacy sync backups and round-trips backups over one item", async 
 
   const large = { exceptions: { url: [randomBytes(18000).toString("base64")] } }
   await writeSyncBackup(api, large)
-  expect(data.options).toMatchObject({ chunks: expect.any(Number) })
-  expect(Object.keys(data).filter(key => key.startsWith("options.chunk.")).length).toBeGreaterThan(1)
+  const chunkCount = Object.keys(data).filter(key => key.startsWith("options.chunk.")).length
+  expect(chunkCount).toBeGreaterThan(1)
+  expect(data.options).toHaveProperty("chunks", chunkCount)
   expect(await readSyncBackup(api)).toEqual(large)
   const chunk = data["options.chunk.0"]
   data["options.chunk.0"] = "old-generation:invalid"
