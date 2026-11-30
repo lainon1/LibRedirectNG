@@ -36,7 +36,7 @@
       <AboutIcon />
       <span>{aboutLabel}</span>
     </a>
-    <a href="https://github.com/lainon1/libredirect-mv3/releases/tag/v{version}">v{version}</a>
+    <a href="https://github.com/lainon1/LibRedirectNG/releases/tag/v{version}">v{version}</a>
   </div>
 </div>
 

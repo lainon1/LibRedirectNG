@@ -15,7 +15,7 @@ Use the browser's extension details page to enable **Allow in Incognito** if you
 
 ### Firefox preview
 
-The [release assets](https://github.com/lainon1/libredirect-mv3/releases) include
+The [release assets](https://github.com/lainon1/LibRedirectNG/releases) include
 an unsigned preview for Firefox 143 and newer. Open `about:debugging#/runtime/this-firefox`,
 select **Load Temporary Add-on**, and choose `libredirect-firefox-unsigned.xpi`.
 Firefox removes temporary add-ons when it restarts. A permanent install in

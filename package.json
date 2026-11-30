@@ -20,12 +20,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/libredirect/browser_extension.git"
+    "url": "git+https://github.com/lainon1/LibRedirectNG.git"
   },
   "author": "LibRedirect",
   "license": "GPL-3.0-only",
   "bugs": {
-    "url": "https://github.com/libredirect/browser_extension/issues"
+    "url": "https://github.com/lainon1/LibRedirectNG/issues"
   },
   "homepage": "https://libredirect.manerakai.com",
   "dependencies": {
