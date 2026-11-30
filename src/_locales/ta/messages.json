@@ -1,6 +1,6 @@
 {
     "extensionName": {
-        "message": "லிப்ரெடிரிடர்"
+        "message": "LibRedirectNG"
     },
     "switchInstance": {
         "message": "சான்று"
@@ -117,13 +117,13 @@
         "message": "தொகுதி"
     },
     "searchHint": {
-        "message": "இயல்புநிலை தேடுபொறியாக Lirbredirect ஐ அமைக்கவும். குரோமியம் உலாவிகளில் எவ்வாறு செய்வது என்பதற்கு, <a href = 'https: //libredirect.manerakai.com/docs.html#search_engine_chromium' target = '_ வெற்று' rel = 'noopener norferrer'> இங்கே </a>."
+        "message": "LibRedirectNG ஐ இயல்புநிலைத் தேடுபொறியாக அமைக்கவும். Chromium உலாவிகளுக்கான வழிமுறைகளை <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>இங்கே</a> பார்க்கவும்."
     },
     "redirect": {
         "message": "திருப்பி விடுங்கள்"
     },
     "redirectGoogle": {
-        "message": "Google ஐ திருப்பி விடுங்கள்"
+        "message": "Google மற்றும் Bing ஐ வழிமாற்று"
     },
     "search_frontend": {
         "message": "முன்பக்கத்தைத் தேடுங்கள்"
@@ -133,5 +133,280 @@
     },
     "embedFrontend": {
         "message": "ஃபிரான்டெண்ட் உட்பொதிக்கவும்"
+    },
+    "settingsAppearance": {
+        "message": "தோற்றம்"
+    },
+    "settingsRedirectBehavior": {
+        "message": "வழிமாற்ற நடத்தை"
+    },
+    "settingsBackup": {
+        "message": "காப்புப் பிரதி மற்றும் மீட்டமைப்பு"
+    },
+    "settingsResetConfirmation": {
+        "message": "சேவை அமைப்புகள், தேர்ந்தெடுத்த சேவையகங்கள் மற்றும் விதிவிலக்குகள் இயல்புநிலை மதிப்புகளுக்கு மாற்றப்படும்."
+    },
+    "settingsResetFailed": {
+        "message": "LibRedirectNG அமைப்புகளை மீட்டமைக்க முடியவில்லை. மீண்டும் முயலவும்."
+    },
+    "cancel": {
+        "message": "ரத்துசெய்"
+    },
+    "serviceInstances": {
+        "message": "சேவையகங்கள்"
+    },
+    "frontendWebsite": {
+        "message": "திட்டத்தின் வலைத்தளம்"
+    },
+    "mv3RulesDisabled": {
+        "message": "இந்தச் சேவைக்குத் தானியங்கி வழிமாற்றம் முடக்கப்பட்டுள்ளது."
+    },
+    "selectedInstances": {
+        "message": "தேர்ந்தெடுத்த சேவையகங்கள்"
+    },
+    "publicInstances": {
+        "message": "பொதுச் சேவையகங்கள்"
+    },
+    "clearSelectedInstances": {
+        "message": "தேர்ந்தெடுத்த சேவையகங்களை நீக்கு"
+    },
+    "newInstanceUrl": {
+        "message": "புதிய சேவையகத்தின் URL"
+    },
+    "addInstance": {
+        "message": "சேவையகத்தைச் சேர்"
+    },
+    "removeInstance": {
+        "message": "சேவையகத்தை நீக்கு"
+    },
+    "addAllInstances": {
+        "message": "எல்லா சேவையகங்களையும் சேர்"
+    },
+    "noSelectedInstances": {
+        "message": "எந்தச் சேவையகமும் தேர்ந்தெடுக்கப்படவில்லை."
+    },
+    "publicInstancesDisabled": {
+        "message": "பொது அமைப்புகளில் பொதுச் சேவையகங்களைப் பெறுவது முடக்கப்பட்டுள்ளது."
+    },
+    "noPublicInstances": {
+        "message": "இந்த முன்முகப்புக்குப் பொதுச் சேவையகங்கள் எதுவும் பட்டியலிடப்படவில்லை."
+    },
+    "instanceSelected": {
+        "message": "தேர்ந்தெடுக்கப்பட்டது"
+    },
+    "instanceCustom": {
+        "message": "தனிப்பயன்"
+    },
+    "popupActionFailed": {
+        "message": "செயலை முடிக்க முடியவில்லை. LibRedirectNG ஐ மீண்டும் திறந்து முயலவும்."
+    },
+    "mv3SearchHint": {
+        "message": "LibRedirectNG மூலம் தேட, முகவரிப் பட்டியில் $keyword$ எனத் தட்டச்சு செய்து Tab விசையை அழுத்தவும்.",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "தானியங்கி வழிமாற்ற விதிகள் நிறுவப்பட்டுள்ளன."
+    },
+    "mv3RulesPartial": {
+        "message": "சில தானியங்கி வழிமாற்ற விதிகளை நிறுவ முடியவில்லை."
+    },
+    "mv3RulesUnavailable": {
+        "message": "இந்தச் சேவைக்குத் தானியங்கி வழிமாற்ற விதிகள் எதுவும் நிறுவப்படவில்லை."
+    },
+    "mv3RulesIncognito": {
+        "message": "மறைநிலைத் தாவல்களுக்கு மட்டுமே தானியங்கி வழிமாற்றம் அமைக்கப்பட்டுள்ளது."
+    },
+    "mv3RulesError": {
+        "message": "உலாவியால் தானியங்கி வழிமாற்ற விதிகளைப் புதுப்பிக்க முடியவில்லை."
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "தானியங்கி வழிமாற்ற விதிகளைச் சரிபார்க்க முடியவில்லை."
+    },
+    "mv3RulesChecking": {
+        "message": "தானியங்கி வழிமாற்ற விதிகள் சரிபார்க்கப்படுகின்றன…"
+    },
+    "autoPickFailed": {
+        "message": "கிடைக்கும் சேவையகங்கள் எதுவும் வெற்றிகரமாகப் பதிலளிக்கவில்லை."
+    },
+    "invalidExceptionUrl": {
+        "message": "செல்லுபடியாகும் HTTP அல்லது HTTPS URL ஐ உள்ளிடவும்."
+    },
+    "invalidExceptionRegex": {
+        "message": "செல்லுபடியாகும் வழக்கமான கோவையை உள்ளிடவும்."
+    },
+    "remove": {
+        "message": "நீக்கு"
+    },
+    "disableTwimg": {
+        "message": "twimg.com ஐ வழிமாற்ற வேண்டாம்"
+    },
+    "settingsSaveFailed": {
+        "message": "அமைப்புகளைச் சேமிக்க முடியவில்லை."
+    },
+    "settingsLoadFailed": {
+        "message": "அமைப்புகளை ஏற்ற முடியவில்லை."
+    },
+    "loading": {
+        "message": "ஏற்றப்படுகிறது…"
+    },
+    "tryAgain": {
+        "message": "மீண்டும் முயலவும்"
+    },
+    "loadingPublicInstances": {
+        "message": "பொதுச் சேவையகங்கள் ஏற்றப்படுகின்றன…"
+    },
+    "publicInstancesUnavailable": {
+        "message": "பொதுச் சேவையகங்கள் கிடைக்கவில்லை. சேவையகத்தை நீங்களே சேர்க்கலாம்."
+    },
+    "redirecting": {
+        "message": "வழிமாற்றப்படுகிறது…"
+    },
+    "openDestination": {
+        "message": "இலக்கைத் திற"
+    },
+    "redirectBlocked": {
+        "message": "LibRedirectNG ஆல் தடுக்கப்பட்டது."
+    },
+    "redirectFailed": {
+        "message": "LibRedirectNG ஆல் இந்த வழிமாற்றத்தை முடிக்க முடியவில்லை."
+    },
+    "addException": {
+        "message": "விதிவிலக்கைச் சேர்"
+    },
+    "exceptionValue": {
+        "message": "விதிவிலக்கின் URL அல்லது வடிவம்"
+    },
+    "regex": {
+        "message": "வழக்கமான கோவை"
+    },
+    "removeItem": {
+        "message": "$item$ ஐ நீக்கு",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "$item$ ஐச் சேர்",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "$service$ ஐ இயக்கு",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "இந்த அமைப்புகள் வேறு பதிப்பிலிருந்து ஏற்றுமதி செய்யப்பட்டவை. இறக்குமதிக்குப் பிறகு அவற்றைச் சரிபார்க்கவும்."
+    },
+    "settingsImportFailed": {
+        "message": "அமைப்புகளை இறக்குமதி செய்ய முடியவில்லை."
+    },
+    "settingsSyncExported": {
+        "message": "அமைப்புகள் ஒத்திசைவு சேமிப்பகத்திற்கு ஏற்றுமதி செய்யப்பட்டன."
+    },
+    "settingsSyncExportFailed": {
+        "message": "அமைப்புகளை ஒத்திசைவு சேமிப்பகத்திற்கு ஏற்றுமதி செய்ய முடியவில்லை."
+    },
+    "settingsSyncImported": {
+        "message": "ஒத்திசைவு சேமிப்பகத்திலிருந்து அமைப்புகள் இறக்குமதி செய்யப்பட்டன."
+    },
+    "settingsSyncImportFailed": {
+        "message": "ஒத்திசைவு சேமிப்பகத்திலிருந்து அமைப்புகளை இறக்குமதி செய்ய முடியவில்லை."
+    },
+    "noSyncedSettings": {
+        "message": "ஒத்திசைக்கப்பட்ட அமைப்புகள் எதுவும் கிடைக்கவில்லை."
+    },
+    "redirectInNewTab": {
+        "message": "புதிய தாவலில் வழிமாற்று"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "புதிய தாவலில் அசல் முகவரிக்கு வழிமாற்று"
+    },
+    "bypassInNewTab": {
+        "message": "புதிய தாவலில் வழிமாற்றத்தைத் தவிர்"
+    },
+    "noSelectOptions": {
+        "message": "விருப்பங்கள் இல்லை"
+    },
+    "selectOptionSelected": {
+        "message": "தேர்ந்தெடுக்கப்பட்டது: $option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "தற்போதைய விருப்பம்: $option$. முடிவுகள்: $count$.",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "விருப்பங்களை வடிகட்டத் தட்டச்சு செய்யவும் அல்லது பட்டியலைத் திறக்கக் கீழ் அம்பு விசையை அழுத்தவும்."
+    },
+    "serviceNameSearch": {
+        "message": "தேடல்"
+    },
+    "serviceNameTranslate": {
+        "message": "மொழிபெயர்ப்பு"
+    },
+    "serviceNameMeet": {
+        "message": "சந்திப்புகள்"
+    },
+    "serviceNameSendFiles": {
+        "message": "கோப்புகளை அனுப்பு"
+    },
+    "serviceNamePasteText": {
+        "message": "உரையை ஒட்டு"
+    },
+    "serviceNameOffice": {
+        "message": "அலுவல் கருவிகள்"
+    },
+    "invalidInstanceUrl": {
+        "message": "சேவையகத்தின் HTTP அல்லது HTTPS URL அல்லது புரவலன் பெயரை உள்ளிடவும்."
+    },
+    "settingsSyncTooLarge": {
+        "message": "உலாவி ஒத்திசைவுக்கு இந்தக் காப்புப் பிரதி மிகப் பெரியது. கோப்பாக ஏற்றுமதி செய்யவும்."
+    },
+    "settingsSyncIncomplete": {
+        "message": "ஒத்திசைக்கப்பட்ட காப்புப் பிரதி முழுமையாகவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயலவும்."
+    },
+    "settingsSyncLastExport": {
+        "message": "ஒத்திசைவுக்குக் கடைசியாக ஏற்றுமதி செய்த நேரம்: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "ஒத்திசைவிலிருந்து கடைசியாக இறக்குமதி செய்த நேரம்: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "popupCurrentService": {
+        "message": "தற்போதைய சேவை"
     }
 }

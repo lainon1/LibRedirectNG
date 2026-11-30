@@ -1,6 +1,6 @@
 {
     "extensionName": {
-        "message": "LibRedirect",
+        "message": "LibRedirectNG",
         "description": "name of the extension"
     },
     "extensionDescription": {
@@ -32,7 +32,7 @@
         "description": "used in the settings page"
     },
     "auto": {
-        "message": "Auto",
+        "message": "Automaticky",
         "description": "used in the settings page"
     },
     "excludeFromRedirecting": {
@@ -137,7 +137,7 @@
         "message": "Blokovat"
     },
     "searchHint": {
-        "message": "Nastavte LibRedirect jako výchozí vyhledávač. Návod pro Chromium prohlížeče naleznete <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>zde</a>."
+        "message": "Nastavte LibRedirectNG jako výchozí vyhledávač. Návod pro Chromium prohlížeče naleznete <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>zde</a>."
     },
     "redirect": {
         "message": "Přesměrovat"
@@ -149,12 +149,287 @@
         "message": "Služba vyhledávání"
     },
     "redirectGoogle": {
-        "message": "Přesměrovat Google"
+        "message": "Přesměrovat Google a Bing"
     },
     "search_frontend": {
         "message": "Hledat frontend"
     },
     "embedFrontend": {
         "message": "Vložený frontend"
+    },
+    "settingsAppearance": {
+        "message": "Vzhled"
+    },
+    "settingsRedirectBehavior": {
+        "message": "Chování přesměrování"
+    },
+    "settingsBackup": {
+        "message": "Zálohování a obnovení"
+    },
+    "settingsResetConfirmation": {
+        "message": "Nastavení služeb, vybrané instance a výjimky budou nahrazeny výchozími hodnotami."
+    },
+    "settingsResetFailed": {
+        "message": "LibRedirectNG se nepodařilo obnovit výchozí nastavení. Zkuste to znovu."
+    },
+    "cancel": {
+        "message": "Zrušit"
+    },
+    "serviceInstances": {
+        "message": "Instance"
+    },
+    "frontendWebsite": {
+        "message": "Web projektu"
+    },
+    "mv3RulesDisabled": {
+        "message": "Automatické přesměrování je pro tuto službu vypnuto."
+    },
+    "selectedInstances": {
+        "message": "Vybrané instance"
+    },
+    "publicInstances": {
+        "message": "Veřejné instance"
+    },
+    "clearSelectedInstances": {
+        "message": "Odebrat vybrané instance"
+    },
+    "newInstanceUrl": {
+        "message": "URL nové instance"
+    },
+    "addInstance": {
+        "message": "Přidat instanci"
+    },
+    "removeInstance": {
+        "message": "Odebrat instanci"
+    },
+    "addAllInstances": {
+        "message": "Přidat všechny instance"
+    },
+    "noSelectedInstances": {
+        "message": "Nejsou vybrány žádné instance."
+    },
+    "publicInstancesDisabled": {
+        "message": "Načítání veřejných instancí je v obecném nastavení vypnuto."
+    },
+    "noPublicInstances": {
+        "message": "Pro tento frontend nejsou uvedeny žádné veřejné instance."
+    },
+    "instanceSelected": {
+        "message": "Vybraná"
+    },
+    "instanceCustom": {
+        "message": "Vlastní"
+    },
+    "popupActionFailed": {
+        "message": "Akci se nepodařilo dokončit. Otevřete LibRedirectNG znovu a opakujte pokus."
+    },
+    "mv3SearchHint": {
+        "message": "Zadejte $keyword$ do adresního řádku a stisknutím klávesy Tab vyhledávejte pomocí LibRedirectNG.",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "Pravidla automatického přesměrování jsou nainstalována."
+    },
+    "mv3RulesPartial": {
+        "message": "Některá pravidla automatického přesměrování se nepodařilo nainstalovat."
+    },
+    "mv3RulesUnavailable": {
+        "message": "Pro tuto službu nejsou nainstalována žádná pravidla automatického přesměrování."
+    },
+    "mv3RulesIncognito": {
+        "message": "Automatické přesměrování je nastaveno pouze pro anonymní karty."
+    },
+    "mv3RulesError": {
+        "message": "Prohlížeč nemohl aktualizovat pravidla automatického přesměrování."
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "Pravidla automatického přesměrování se nepodařilo ověřit."
+    },
+    "mv3RulesChecking": {
+        "message": "Kontrola pravidel automatického přesměrování…"
+    },
+    "autoPickFailed": {
+        "message": "Žádná z dostupných instancí neodpověděla úspěšně."
+    },
+    "invalidExceptionUrl": {
+        "message": "Zadejte platnou adresu URL s protokolem HTTP nebo HTTPS."
+    },
+    "invalidExceptionRegex": {
+        "message": "Zadejte platný regulární výraz."
+    },
+    "remove": {
+        "message": "Odebrat"
+    },
+    "disableTwimg": {
+        "message": "Nepřesměrovávat twimg.com"
+    },
+    "settingsSaveFailed": {
+        "message": "Nastavení se nepodařilo uložit."
+    },
+    "settingsLoadFailed": {
+        "message": "Nastavení se nepodařilo načíst."
+    },
+    "loading": {
+        "message": "Načítání…"
+    },
+    "tryAgain": {
+        "message": "Zkusit znovu"
+    },
+    "loadingPublicInstances": {
+        "message": "Načítání veřejných instancí…"
+    },
+    "publicInstancesUnavailable": {
+        "message": "Veřejné instance nejsou dostupné. Instanci stále můžete přidat ručně."
+    },
+    "redirecting": {
+        "message": "Přesměrování…"
+    },
+    "openDestination": {
+        "message": "Otevřít cíl"
+    },
+    "redirectBlocked": {
+        "message": "Zablokováno rozšířením LibRedirectNG."
+    },
+    "redirectFailed": {
+        "message": "LibRedirectNG nemohl dokončit toto přesměrování."
+    },
+    "addException": {
+        "message": "Přidat výjimku"
+    },
+    "exceptionValue": {
+        "message": "URL nebo vzor výjimky"
+    },
+    "regex": {
+        "message": "Regulární výraz"
+    },
+    "removeItem": {
+        "message": "Odebrat $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "Přidat $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "Povolit $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "Toto nastavení bylo exportováno z jiné verze. Po importu ho zkontrolujte."
+    },
+    "settingsImportFailed": {
+        "message": "Nastavení se nepodařilo importovat."
+    },
+    "settingsSyncExported": {
+        "message": "Nastavení bylo exportováno do synchronizace."
+    },
+    "settingsSyncExportFailed": {
+        "message": "Nastavení se nepodařilo exportovat do synchronizace."
+    },
+    "settingsSyncImported": {
+        "message": "Nastavení bylo importováno ze synchronizace."
+    },
+    "settingsSyncImportFailed": {
+        "message": "Nastavení se nepodařilo importovat ze synchronizace."
+    },
+    "noSyncedSettings": {
+        "message": "Nebylo nalezeno žádné synchronizované nastavení."
+    },
+    "redirectInNewTab": {
+        "message": "Přesměrovat na nové kartě"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "Přesměrovat na původní adresu na nové kartě"
+    },
+    "bypassInNewTab": {
+        "message": "Obejít na nové kartě"
+    },
+    "noSelectOptions": {
+        "message": "Žádné možnosti"
+    },
+    "selectOptionSelected": {
+        "message": "Vybráno: $option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "Aktivní položka: $option$. Výsledky: $count$.",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "Zadáním textu vyfiltrujete možnosti, stisknutím šipky dolů otevřete seznam."
+    },
+    "serviceNameSearch": {
+        "message": "Vyhledávání"
+    },
+    "serviceNameTranslate": {
+        "message": "Překlad"
+    },
+    "serviceNameMeet": {
+        "message": "Schůzky"
+    },
+    "serviceNameSendFiles": {
+        "message": "Odesílání souborů"
+    },
+    "serviceNamePasteText": {
+        "message": "Vložení textu"
+    },
+    "serviceNameOffice": {
+        "message": "Kancelář"
+    },
+    "invalidInstanceUrl": {
+        "message": "Zadejte adresu HTTP nebo HTTPS nebo název hostitele instance."
+    },
+    "settingsSyncTooLarge": {
+        "message": "Záloha je pro synchronizaci příliš velká. Exportujte ji do souboru."
+    },
+    "settingsSyncIncomplete": {
+        "message": "Synchronizovaná záloha není úplná. Zkuste to za chvíli znovu."
+    },
+    "settingsSyncLastExport": {
+        "message": "Poslední export do synchronizace: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "Poslední import ze synchronizace: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "popupCurrentService": {
+        "message": "Aktuální služba"
     }
 }

@@ -1,10 +1,15 @@
-<span {...$$restProps}>
-  <slot></slot>
-</span>
+<script lang="ts">
+  import type { Snippet } from "svelte"
+  import type { HTMLAttributes } from "svelte/elements"
+
+  let { children, ...attributes }: HTMLAttributes<HTMLSpanElement> & { children?: Snippet } = $props()
+</script>
+
+<span {...attributes}> {@render children?.()} </span>
 
 <style>
   span {
-    font-size: 18px;
+    font-size: 0.95rem;
   }
 
   span :global(a) {

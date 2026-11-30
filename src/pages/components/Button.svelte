@@ -1,22 +1,30 @@
-<button {...$$restProps} on:click {...$$props}>
-  <slot></slot>
+<script lang="ts">
+  import type { Snippet } from "svelte"
+  import type { HTMLButtonAttributes } from "svelte/elements"
+
+  let { children, type = "button", ...attributes }: HTMLButtonAttributes & { children?: Snippet } = $props()
+</script>
+
+<button {type} {...attributes}>
+  {@render children?.()}
 </button>
 
 <style>
   button {
     color: var(--text);
-    border: none;
+    border: 1px solid var(--border-color);
     text-decoration: none;
     cursor: pointer;
-    font-size: 16px;
-    font-weight: bold;
+    font: inherit;
+    font-weight: 600;
     transition-duration: 0.1s;
     display: inline-flex;
     align-items: center;
-    margin: 7.5px 0;
     background-color: var(--bg-secondary);
-    border-radius: 5px;
-    padding: 10px;
+    border-radius: 8px;
+    padding: 8px 12px;
+    min-block-size: 38px;
+    max-inline-size: 100%;
   }
 
   button:hover:enabled {
@@ -31,5 +39,10 @@
     cursor: not-allowed;
     opacity: 0.5;
   }
-  
+
+  @media (pointer: coarse) {
+    button {
+      min-block-size: 44px;
+    }
+  }
 </style>

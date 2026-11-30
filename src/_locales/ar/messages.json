@@ -1,6 +1,6 @@
 {
     "extensionName": {
-        "message": "LibRedirect",
+        "message": "LibRedirectNG",
         "description": "extension name"
     },
     "extensionDescription": {
@@ -138,7 +138,7 @@
         "message": "احجب"
     },
     "searchHint": {
-        "message": "اجعل LibRedirect محرك البحث الافتراضي. لمعرفة كيفية القيام بذلك في متصفحات كروميوم، انقر <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>هنا</a>."
+        "message": "اجعل LibRedirectNG محرك البحث الافتراضي. لمعرفة كيفية القيام بذلك في متصفحات كروميوم، انقر <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>هنا</a>."
     },
     "redirect": {
         "message": "أعد التوجيه"
@@ -147,7 +147,7 @@
         "message": "اختر النُسخ تلقائيًا"
     },
     "redirectGoogle": {
-        "message": "إعادة توجيه جوجل"
+        "message": "إعادة توجيه Google وBing"
     },
     "search_frontend": {
         "message": "واجهة البحث"
@@ -157,5 +157,280 @@
     },
     "embedFrontend": {
         "message": "واجهة التضمين (Embed)"
+    },
+    "settingsAppearance": {
+        "message": "المظهر"
+    },
+    "settingsRedirectBehavior": {
+        "message": "سلوك إعادة التوجيه"
+    },
+    "settingsBackup": {
+        "message": "النسخ الاحتياطي والاستعادة"
+    },
+    "settingsResetConfirmation": {
+        "message": "ستُستبدل إعدادات الخدمات والخوادم المحددة والاستثناءات بالقيم الافتراضية."
+    },
+    "settingsResetFailed": {
+        "message": "تعذّر على LibRedirectNG إعادة ضبط الإعدادات. حاول مجددًا."
+    },
+    "cancel": {
+        "message": "إلغاء"
+    },
+    "serviceInstances": {
+        "message": "الخوادم"
+    },
+    "frontendWebsite": {
+        "message": "موقع المشروع"
+    },
+    "mv3RulesDisabled": {
+        "message": "إعادة التوجيه التلقائية معطّلة لهذه الخدمة."
+    },
+    "selectedInstances": {
+        "message": "الخوادم المحددة"
+    },
+    "publicInstances": {
+        "message": "الخوادم العامة"
+    },
+    "clearSelectedInstances": {
+        "message": "إزالة الخوادم المحددة"
+    },
+    "newInstanceUrl": {
+        "message": "عنوان URL للخادم الجديد"
+    },
+    "addInstance": {
+        "message": "إضافة خادم"
+    },
+    "removeInstance": {
+        "message": "إزالة خادم"
+    },
+    "addAllInstances": {
+        "message": "إضافة جميع الخوادم"
+    },
+    "noSelectedInstances": {
+        "message": "لم يُحدّد أي خادم."
+    },
+    "publicInstancesDisabled": {
+        "message": "جلب الخوادم العامة معطّل في الإعدادات العامة."
+    },
+    "noPublicInstances": {
+        "message": "لا توجد خوادم عامة مدرجة لهذه الواجهة."
+    },
+    "instanceSelected": {
+        "message": "محدّد"
+    },
+    "instanceCustom": {
+        "message": "مخصّص"
+    },
+    "popupActionFailed": {
+        "message": "تعذّر إكمال الإجراء. أعد فتح LibRedirectNG وحاول مجددًا."
+    },
+    "mv3SearchHint": {
+        "message": "اكتب $keyword$ في شريط العناوين واضغط على مفتاح Tab للبحث باستخدام LibRedirectNG.",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "قواعد إعادة التوجيه التلقائية مثبّتة."
+    },
+    "mv3RulesPartial": {
+        "message": "تعذّر تثبيت بعض قواعد إعادة التوجيه التلقائية."
+    },
+    "mv3RulesUnavailable": {
+        "message": "لم تُثبّت أي قواعد لإعادة التوجيه التلقائية لهذه الخدمة."
+    },
+    "mv3RulesIncognito": {
+        "message": "إعادة التوجيه التلقائية معدّة لعلامات تبويب التصفح المتخفي فقط."
+    },
+    "mv3RulesError": {
+        "message": "تعذّر على المتصفح تحديث قواعد إعادة التوجيه التلقائية."
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "تعذّر التحقق من قواعد إعادة التوجيه التلقائية."
+    },
+    "mv3RulesChecking": {
+        "message": "جارٍ التحقق من قواعد إعادة التوجيه التلقائية…"
+    },
+    "autoPickFailed": {
+        "message": "لم يستجب أي خادم متاح بنجاح."
+    },
+    "invalidExceptionUrl": {
+        "message": "أدخل عنوان URL صالحًا يستخدم HTTP أو HTTPS."
+    },
+    "invalidExceptionRegex": {
+        "message": "أدخل تعبيرًا نمطيًا صالحًا."
+    },
+    "remove": {
+        "message": "إزالة"
+    },
+    "disableTwimg": {
+        "message": "عدم إعادة توجيه twimg.com"
+    },
+    "settingsSaveFailed": {
+        "message": "تعذّر حفظ الإعدادات."
+    },
+    "settingsLoadFailed": {
+        "message": "تعذّر تحميل الإعدادات."
+    },
+    "loading": {
+        "message": "جارٍ التحميل…"
+    },
+    "tryAgain": {
+        "message": "إعادة المحاولة"
+    },
+    "loadingPublicInstances": {
+        "message": "جارٍ تحميل الخوادم العامة…"
+    },
+    "publicInstancesUnavailable": {
+        "message": "الخوادم العامة غير متاحة. ما زال بإمكانك إضافة خادم يدويًا."
+    },
+    "redirecting": {
+        "message": "جارٍ إعادة التوجيه…"
+    },
+    "openDestination": {
+        "message": "فتح الوجهة"
+    },
+    "redirectBlocked": {
+        "message": "حظره LibRedirectNG."
+    },
+    "redirectFailed": {
+        "message": "تعذّر على LibRedirectNG إكمال إعادة التوجيه هذه."
+    },
+    "addException": {
+        "message": "إضافة استثناء"
+    },
+    "exceptionValue": {
+        "message": "عنوان URL أو نمط الاستثناء"
+    },
+    "regex": {
+        "message": "تعبير نمطي"
+    },
+    "removeItem": {
+        "message": "إزالة $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "إضافة $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "تفعيل $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "صُدّرت هذه الإعدادات من إصدار مختلف. راجعها بعد الاستيراد."
+    },
+    "settingsImportFailed": {
+        "message": "تعذّر استيراد الإعدادات."
+    },
+    "settingsSyncExported": {
+        "message": "صُدّرت الإعدادات إلى مساحة المزامنة."
+    },
+    "settingsSyncExportFailed": {
+        "message": "تعذّر تصدير الإعدادات إلى مساحة المزامنة."
+    },
+    "settingsSyncImported": {
+        "message": "استُوردت الإعدادات من مساحة المزامنة."
+    },
+    "settingsSyncImportFailed": {
+        "message": "تعذّر استيراد الإعدادات من مساحة المزامنة."
+    },
+    "noSyncedSettings": {
+        "message": "لم يُعثر على إعدادات مزامنة."
+    },
+    "redirectInNewTab": {
+        "message": "إعادة التوجيه في علامة تبويب جديدة"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "إعادة التوجيه إلى الأصل في علامة تبويب جديدة"
+    },
+    "bypassInNewTab": {
+        "message": "تجاوز إعادة التوجيه في علامة تبويب جديدة"
+    },
+    "noSelectOptions": {
+        "message": "لا توجد خيارات"
+    },
+    "selectOptionSelected": {
+        "message": "المحدّد: $option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "الخيار الحالي: $option$. عدد النتائج: $count$.",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "اكتب لتصفية الخيارات أو اضغط على سهم لأسفل لفتح القائمة."
+    },
+    "serviceNameSearch": {
+        "message": "بحث"
+    },
+    "serviceNameTranslate": {
+        "message": "ترجمة"
+    },
+    "serviceNameMeet": {
+        "message": "اجتماعات"
+    },
+    "serviceNameSendFiles": {
+        "message": "إرسال الملفات"
+    },
+    "serviceNamePasteText": {
+        "message": "لصق نص"
+    },
+    "serviceNameOffice": {
+        "message": "مكتب"
+    },
+    "invalidInstanceUrl": {
+        "message": "أدخل عنوان URL أو اسم مضيف للخادم يستخدم HTTP أو HTTPS."
+    },
+    "settingsSyncTooLarge": {
+        "message": "هذه النسخة الاحتياطية أكبر من الحد المسموح به للمزامنة. صدّرها إلى ملف."
+    },
+    "settingsSyncIncomplete": {
+        "message": "النسخة الاحتياطية المزامنة غير مكتملة. حاول مجددًا بعد قليل."
+    },
+    "settingsSyncLastExport": {
+        "message": "آخر تصدير إلى المزامنة: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "آخر استيراد من المزامنة: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "popupCurrentService": {
+        "message": "الخدمة الحالية"
     }
 }

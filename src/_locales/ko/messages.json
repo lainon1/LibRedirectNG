@@ -1,10 +1,10 @@
 {
     "extensionName": {
-        "message": "LibRedirect",
+        "message": "LibRedirectNG",
         "description": "name of the extension"
     },
     "extensionDescription": {
-        "message": "A web extension that redirects popular sites to alternative privacy-friendly frontends and backends",
+        "message": "인기 사이트를 개인정보 보호를 중시하는 대체 프런트엔드 및 백엔드로 리디렉션하는 브라우저 확장 프로그램",
         "description": "description of the extension"
     },
     "switchInstance": {
@@ -32,11 +32,11 @@
         "description": "used in the settings page"
     },
     "auto": {
-        "message": "Auto",
+        "message": "자동",
         "description": "used in the settings page"
     },
     "excludeFromRedirecting": {
-        "message": "Excluded from redirecting",
+        "message": "리디렉션에서 제외",
         "description": "used in the settings page"
     },
     "importSettings": {
@@ -56,7 +56,7 @@
         "description": "used in the settings page"
     },
     "showInPopup": {
-        "message": "Show in popup",
+        "message": "팝업에 표시",
         "description": "used in the settings page"
     },
     "frontend": {
@@ -80,17 +80,17 @@
         "description": "used in the settings page"
     },
     "addYourFavoriteInstances": {
-        "message": "Add your favorite instances",
+        "message": "즐겨찾는 인스턴스 추가",
         "description": "used in the settings page"
     },
     "copyOriginal": {
-        "message": "Copy Original"
+        "message": "원본 링크 복사"
     },
     "copied": {
         "message": "복사됨"
     },
     "redirectToOriginal": {
-        "message": "Redirect to original",
+        "message": "원본으로 리디렉션",
         "description": "Used in context menus when right clicking on a page/tab"
     },
     "redirectLink": {
@@ -98,48 +98,338 @@
         "description": "Used in context menus when right clicking on a hyperlink"
     },
     "about": {
-        "message": "About"
+        "message": "정보"
     },
     "unsupportedIframesHandling": {
         "message": "Unsupported iframes handling"
     },
     "fetchPublicInstances": {
-        "message": "Fetch public instances"
+        "message": "공개 인스턴스 가져오기"
     },
     "disable": {
-        "message": "Disable"
+        "message": "사용 중지"
     },
     "pingInstances": {
-        "message": "Ping Instances"
+        "message": "인스턴스 응답 확인"
     },
     "exportSettingsToSync": {
-        "message": "Export Settings to Sync"
+        "message": "설정을 동기화 저장소로 내보내기"
     },
     "importSettingsFromSync": {
-        "message": "Import Settings from Sync"
+        "message": "동기화 저장소에서 설정 가져오기"
     },
     "services": {
-        "message": "Services"
+        "message": "서비스 목록"
     },
     "service": {
-        "message": "Service"
+        "message": "서비스"
     },
     "bookmarksMenu": {
-        "message": "Bookmarks menu"
+        "message": "북마크 메뉴"
     },
     "redirectOnlyInIncognito": {
-        "message": "Redirect Only in Incognito"
+        "message": "시크릿 모드에서만 리디렉션"
     },
     "bypass": {
-        "message": "Bypass"
+        "message": "리디렉션 건너뛰기"
     },
     "block": {
-        "message": "Block"
+        "message": "차단"
     },
     "searchHint": {
-        "message": "Set LibRedirect as Default Search Engine. For how to do in chromium browsers, click <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>here</a>."
+        "message": "LibRedirectNG를 기본 검색 엔진으로 설정하세요. Chromium 브라우저에서 설정하는 방법은 <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>여기</a>에서 확인하세요."
     },
     "redirect": {
-        "message": "Redirect"
+        "message": "리디렉션"
+    },
+    "settingsAppearance": {
+        "message": "모양"
+    },
+    "settingsRedirectBehavior": {
+        "message": "리디렉션 동작"
+    },
+    "settingsBackup": {
+        "message": "백업 및 복원"
+    },
+    "settingsResetConfirmation": {
+        "message": "서비스 설정, 선택한 인스턴스 및 예외가 기본값으로 바뀝니다."
+    },
+    "settingsResetFailed": {
+        "message": "LibRedirectNG에서 설정을 초기화하지 못했습니다. 다시 시도하세요."
+    },
+    "cancel": {
+        "message": "취소"
+    },
+    "serviceInstances": {
+        "message": "인스턴스"
+    },
+    "frontendWebsite": {
+        "message": "프로젝트 웹사이트"
+    },
+    "mv3RulesDisabled": {
+        "message": "이 서비스에는 자동 리디렉션이 꺼져 있습니다."
+    },
+    "selectedInstances": {
+        "message": "선택한 인스턴스"
+    },
+    "publicInstances": {
+        "message": "공개 인스턴스"
+    },
+    "clearSelectedInstances": {
+        "message": "선택한 인스턴스 모두 지우기"
+    },
+    "newInstanceUrl": {
+        "message": "새 인스턴스 URL"
+    },
+    "addInstance": {
+        "message": "인스턴스 추가"
+    },
+    "removeInstance": {
+        "message": "인스턴스 제거"
+    },
+    "addAllInstances": {
+        "message": "모든 인스턴스 추가"
+    },
+    "noSelectedInstances": {
+        "message": "선택한 인스턴스가 없습니다."
+    },
+    "publicInstancesDisabled": {
+        "message": "일반 설정에서 공개 인스턴스 가져오기가 꺼져 있습니다."
+    },
+    "noPublicInstances": {
+        "message": "이 프런트엔드에는 공개 인스턴스가 등록되어 있지 않습니다."
+    },
+    "instanceSelected": {
+        "message": "선택됨"
+    },
+    "instanceCustom": {
+        "message": "사용자 지정"
+    },
+    "popupActionFailed": {
+        "message": "작업을 완료할 수 없습니다. LibRedirectNG를 다시 열고 시도하세요."
+    },
+    "mv3SearchHint": {
+        "message": "주소 표시줄에 $keyword$을(를) 입력한 다음 Tab 키를 눌러 LibRedirectNG로 검색하세요.",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "자동 리디렉션 규칙이 설치되어 있습니다."
+    },
+    "mv3RulesPartial": {
+        "message": "자동 리디렉션 규칙 일부를 설치하지 못했습니다."
+    },
+    "mv3RulesUnavailable": {
+        "message": "이 서비스에 설치된 자동 리디렉션 규칙이 없습니다."
+    },
+    "mv3RulesIncognito": {
+        "message": "자동 리디렉션은 시크릿 탭에만 설정되어 있습니다."
+    },
+    "mv3RulesError": {
+        "message": "브라우저가 자동 리디렉션 규칙을 업데이트하지 못했습니다."
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "자동 리디렉션 규칙을 확인하지 못했습니다."
+    },
+    "mv3RulesChecking": {
+        "message": "자동 리디렉션 규칙 확인 중…"
+    },
+    "autoPickFailed": {
+        "message": "사용 가능한 인스턴스 중 정상적으로 응답한 것이 없습니다."
+    },
+    "invalidExceptionUrl": {
+        "message": "올바른 HTTP 또는 HTTPS URL을 입력하세요."
+    },
+    "invalidExceptionRegex": {
+        "message": "올바른 정규 표현식을 입력하세요."
+    },
+    "remove": {
+        "message": "제거"
+    },
+    "disableTwimg": {
+        "message": "twimg.com을 리디렉션하지 않음"
+    },
+    "settingsSaveFailed": {
+        "message": "설정을 저장하지 못했습니다."
+    },
+    "settingsLoadFailed": {
+        "message": "설정을 불러오지 못했습니다."
+    },
+    "loading": {
+        "message": "불러오는 중…"
+    },
+    "tryAgain": {
+        "message": "다시 시도"
+    },
+    "loadingPublicInstances": {
+        "message": "공개 인스턴스를 불러오는 중…"
+    },
+    "publicInstancesUnavailable": {
+        "message": "공개 인스턴스를 사용할 수 없습니다. 인스턴스를 직접 추가할 수 있습니다."
+    },
+    "redirecting": {
+        "message": "리디렉션 중…"
+    },
+    "openDestination": {
+        "message": "대상 열기"
+    },
+    "redirectBlocked": {
+        "message": "LibRedirectNG에서 차단했습니다."
+    },
+    "redirectFailed": {
+        "message": "LibRedirectNG에서 리디렉션을 완료하지 못했습니다."
+    },
+    "addException": {
+        "message": "예외 추가"
+    },
+    "exceptionValue": {
+        "message": "예외 URL 또는 패턴"
+    },
+    "regex": {
+        "message": "정규 표현식"
+    },
+    "removeItem": {
+        "message": "$item$ 제거",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "$item$ 추가",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "$service$ 사용 설정",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "다른 버전에서 내보낸 설정입니다. 가져온 후 설정을 검토하세요."
+    },
+    "settingsImportFailed": {
+        "message": "설정을 가져오지 못했습니다."
+    },
+    "settingsSyncExported": {
+        "message": "설정을 동기화 저장소로 내보냈습니다."
+    },
+    "settingsSyncExportFailed": {
+        "message": "설정을 동기화 저장소로 내보내지 못했습니다."
+    },
+    "settingsSyncImported": {
+        "message": "동기화 저장소에서 설정을 가져왔습니다."
+    },
+    "settingsSyncImportFailed": {
+        "message": "동기화 저장소에서 설정을 가져오지 못했습니다."
+    },
+    "noSyncedSettings": {
+        "message": "동기화된 설정을 찾지 못했습니다."
+    },
+    "redirectInNewTab": {
+        "message": "새 탭에서 리디렉션"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "새 탭에서 원본으로 리디렉션"
+    },
+    "bypassInNewTab": {
+        "message": "새 탭에서 리디렉션 건너뛰기"
+    },
+    "noSelectOptions": {
+        "message": "선택지가 없습니다"
+    },
+    "selectOptionSelected": {
+        "message": "선택됨: $option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "현재 항목: $option$. 결과: $count$개.",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "입력하여 선택지를 필터링하거나 아래쪽 화살표 키로 목록을 여세요."
+    },
+    "autoPickInstance": {
+        "message": "인스턴스 자동 선택"
+    },
+    "redirectGoogle": {
+        "message": "Google 및 Bing 리디렉션"
+    },
+    "search_frontend": {
+        "message": "프런트엔드 검색"
+    },
+    "searchService": {
+        "message": "서비스 검색"
+    },
+    "embedFrontend": {
+        "message": "삽입용 프런트엔드"
+    },
+    "serviceNameSearch": {
+        "message": "검색"
+    },
+    "serviceNameTranslate": {
+        "message": "번역"
+    },
+    "serviceNameMeet": {
+        "message": "회의"
+    },
+    "serviceNameSendFiles": {
+        "message": "파일 보내기"
+    },
+    "serviceNamePasteText": {
+        "message": "텍스트 붙여넣기"
+    },
+    "serviceNameOffice": {
+        "message": "사무 도구"
+    },
+    "invalidInstanceUrl": {
+        "message": "인스턴스의 HTTP 또는 HTTPS URL이나 호스트 이름을 입력하세요."
+    },
+    "settingsSyncTooLarge": {
+        "message": "백업이 브라우저 동기화 한도를 초과했습니다. 파일로 내보내세요."
+    },
+    "settingsSyncIncomplete": {
+        "message": "동기화된 백업이 불완전합니다. 잠시 후 다시 시도하세요."
+    },
+    "settingsSyncLastExport": {
+        "message": "마지막 동기화 내보내기: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "마지막 동기화 가져오기: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "popupCurrentService": {
+        "message": "현재 서비스"
     }
 }

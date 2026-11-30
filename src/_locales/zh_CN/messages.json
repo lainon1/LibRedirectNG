@@ -1,0 +1,435 @@
+{
+    "extensionName": {
+        "message": "LibRedirectNG",
+        "description": "name of the extension"
+    },
+    "extensionDescription": {
+        "message": "将常用网站按需重定向到隐私友好的替代前端/后端的 Web 扩展程序",
+        "description": "description of the extension"
+    },
+    "switchInstance": {
+        "message": "切换实例",
+        "description": "used in manifest.json as shortcut description"
+    },
+    "settings": {
+        "message": "设置",
+        "description": "used in the popup"
+    },
+    "general": {
+        "message": "通用",
+        "description": "used in the settings page"
+    },
+    "theme": {
+        "message": "主题",
+        "description": "used in the settings page"
+    },
+    "light": {
+        "message": "浅色",
+        "description": "used in the settings page"
+    },
+    "dark": {
+        "message": "深色",
+        "description": "used in the settings page"
+    },
+    "auto": {
+        "message": "自动",
+        "description": "used in the settings page"
+    },
+    "excludeFromRedirecting": {
+        "message": "排除于重定向",
+        "description": "used in the settings page"
+    },
+    "importSettings": {
+        "message": "导入设置",
+        "description": "used in the settings page"
+    },
+    "exportSettings": {
+        "message": "导出设置",
+        "description": "used in the settings page"
+    },
+    "resetSettings": {
+        "message": "重置设置",
+        "description": "used in the settings page"
+    },
+    "enable": {
+        "message": "启用",
+        "description": "used in the settings page"
+    },
+    "showInPopup": {
+        "message": "显示在弹窗中",
+        "description": "used in the settings page"
+    },
+    "frontend": {
+        "message": "前端",
+        "description": "used in the settings page"
+    },
+    "redirectType": {
+        "message": "重定向类型",
+        "description": "used in the settings page"
+    },
+    "both": {
+        "message": "所有页面",
+        "description": "used in the settings page"
+    },
+    "onlyEmbedded": {
+        "message": "仅嵌入页面",
+        "description": "used in the settings page"
+    },
+    "onlyNotEmbedded": {
+        "message": "仅常规页面",
+        "description": "used in the settings page"
+    },
+    "addYourFavoriteInstances": {
+        "message": "添加您喜欢的实例",
+        "description": "used in the settings page"
+    },
+    "copyOriginal": {
+        "message": "复制原始链接"
+    },
+    "copied": {
+        "message": "已复制"
+    },
+    "redirectToOriginal": {
+        "message": "重定向至原网址",
+        "description": "Used in context menus when right clicking on a page/tab"
+    },
+    "redirectLink": {
+        "message": "尝试重定向",
+        "description": "Used in context menus when right clicking on a hyperlink"
+    },
+    "about": {
+        "message": "关于"
+    },
+    "unsupportedIframesHandling": {
+        "message": "未支持的嵌入页面的处理方式"
+    },
+    "fetchPublicInstances": {
+        "message": "获取公共实例"
+    },
+    "disable": {
+        "message": "禁用"
+    },
+    "pingInstances": {
+        "message": "对实例进行测速"
+    },
+    "exportSettingsToSync": {
+        "message": "导出设置到同步服务"
+    },
+    "importSettingsFromSync": {
+        "message": "从同步服务导入设置"
+    },
+    "services": {
+        "message": "服务"
+    },
+    "service": {
+        "message": "服务"
+    },
+    "bookmarksMenu": {
+        "message": "书签菜单"
+    },
+    "redirectOnlyInIncognito": {
+        "message": "仅在隐私模式下重定向"
+    },
+    "bypass": {
+        "message": "绕过"
+    },
+    "block": {
+        "message": "屏蔽"
+    },
+    "searchHint": {
+        "message": "请将 LibRedirectNG 设为默认搜索引擎。Chromium 浏览器的操作方法，点击<a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>此处</a>了解。"
+    },
+    "redirect": {
+        "message": "重定向"
+    },
+    "embedFrontend": {
+        "message": "嵌入页面前端"
+    },
+    "autoPickInstance": {
+        "message": "自动挑选实例"
+    },
+    "redirectGoogle": {
+        "message": "重定向 Google 和 Bing"
+    },
+    "search_frontend": {
+        "message": "搜索前端"
+    },
+    "searchService": {
+        "message": "搜索服务"
+    },
+    "settingsAppearance": {
+        "message": "外观"
+    },
+    "settingsRedirectBehavior": {
+        "message": "重定向行为"
+    },
+    "settingsBackup": {
+        "message": "备份与恢复"
+    },
+    "settingsResetConfirmation": {
+        "message": "服务设置、已选实例和例外项将恢复为默认值。"
+    },
+    "settingsResetFailed": {
+        "message": "LibRedirectNG 无法重置设置。请重试。"
+    },
+    "cancel": {
+        "message": "取消"
+    },
+    "serviceInstances": {
+        "message": "实例"
+    },
+    "frontendWebsite": {
+        "message": "项目网站"
+    },
+    "mv3RulesDisabled": {
+        "message": "此服务的自动重定向已关闭。"
+    },
+    "selectedInstances": {
+        "message": "已选实例"
+    },
+    "publicInstances": {
+        "message": "公开实例"
+    },
+    "clearSelectedInstances": {
+        "message": "清除已选实例"
+    },
+    "newInstanceUrl": {
+        "message": "新实例的网址"
+    },
+    "addInstance": {
+        "message": "添加实例"
+    },
+    "removeInstance": {
+        "message": "移除实例"
+    },
+    "addAllInstances": {
+        "message": "添加所有实例"
+    },
+    "noSelectedInstances": {
+        "message": "尚未选择实例。"
+    },
+    "publicInstancesDisabled": {
+        "message": "常规设置中已关闭获取公开实例。"
+    },
+    "noPublicInstances": {
+        "message": "此前端未列出公开实例。"
+    },
+    "instanceSelected": {
+        "message": "已选择"
+    },
+    "instanceCustom": {
+        "message": "自定义"
+    },
+    "popupActionFailed": {
+        "message": "无法完成操作。请重新打开 LibRedirectNG 并重试。"
+    },
+    "mv3SearchHint": {
+        "message": "在地址栏输入 $keyword$，然后按 Tab 键即可使用 LibRedirectNG 搜索。",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "已安装自动重定向规则。"
+    },
+    "mv3RulesPartial": {
+        "message": "部分自动重定向规则安装失败。"
+    },
+    "mv3RulesUnavailable": {
+        "message": "此服务未安装自动重定向规则。"
+    },
+    "mv3RulesIncognito": {
+        "message": "自动重定向仅针对无痕标签页配置。"
+    },
+    "mv3RulesError": {
+        "message": "浏览器无法更新自动重定向规则。"
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "无法检查自动重定向规则。"
+    },
+    "mv3RulesChecking": {
+        "message": "正在检查自动重定向规则…"
+    },
+    "autoPickFailed": {
+        "message": "没有可用的实例成功响应。"
+    },
+    "invalidExceptionUrl": {
+        "message": "请输入有效的 HTTP 或 HTTPS 网址。"
+    },
+    "invalidExceptionRegex": {
+        "message": "请输入有效的正则表达式。"
+    },
+    "remove": {
+        "message": "移除"
+    },
+    "disableTwimg": {
+        "message": "不重定向 twimg.com"
+    },
+    "settingsSaveFailed": {
+        "message": "无法保存设置。"
+    },
+    "settingsLoadFailed": {
+        "message": "无法加载设置。"
+    },
+    "loading": {
+        "message": "正在加载…"
+    },
+    "tryAgain": {
+        "message": "重试"
+    },
+    "loadingPublicInstances": {
+        "message": "正在加载公开实例…"
+    },
+    "publicInstancesUnavailable": {
+        "message": "公开实例不可用。你仍可以手动添加实例。"
+    },
+    "redirecting": {
+        "message": "正在重定向…"
+    },
+    "openDestination": {
+        "message": "打开目标地址"
+    },
+    "redirectBlocked": {
+        "message": "已被 LibRedirectNG 拦截。"
+    },
+    "redirectFailed": {
+        "message": "LibRedirectNG 无法完成此次重定向。"
+    },
+    "addException": {
+        "message": "添加例外项"
+    },
+    "exceptionValue": {
+        "message": "例外网址或匹配模式"
+    },
+    "regex": {
+        "message": "正则表达式"
+    },
+    "removeItem": {
+        "message": "移除 $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "添加 $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "启用 $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "这些设置是从其他版本导出的。请在导入后检查设置。"
+    },
+    "settingsImportFailed": {
+        "message": "无法导入设置。"
+    },
+    "settingsSyncExported": {
+        "message": "已将设置导出到同步存储。"
+    },
+    "settingsSyncExportFailed": {
+        "message": "无法将设置导出到同步存储。"
+    },
+    "settingsSyncImported": {
+        "message": "已从同步存储导入设置。"
+    },
+    "settingsSyncImportFailed": {
+        "message": "无法从同步存储导入设置。"
+    },
+    "noSyncedSettings": {
+        "message": "未找到已同步的设置。"
+    },
+    "redirectInNewTab": {
+        "message": "在新标签页中重定向"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "在新标签页中重定向到原始网址"
+    },
+    "bypassInNewTab": {
+        "message": "在新标签页中跳过重定向"
+    },
+    "noSelectOptions": {
+        "message": "没有选项"
+    },
+    "selectOptionSelected": {
+        "message": "已选择：$option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "当前选项：$option$。结果数：$count$。",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "输入内容来筛选选项，或按向下箭头键打开列表。"
+    },
+    "serviceNameSearch": {
+        "message": "搜索"
+    },
+    "serviceNameTranslate": {
+        "message": "翻译"
+    },
+    "serviceNameMeet": {
+        "message": "会议"
+    },
+    "serviceNameSendFiles": {
+        "message": "发送文件"
+    },
+    "serviceNamePasteText": {
+        "message": "粘贴文本"
+    },
+    "serviceNameOffice": {
+        "message": "办公"
+    },
+    "invalidInstanceUrl": {
+        "message": "请输入实例的 HTTP 或 HTTPS 网址或主机名。"
+    },
+    "settingsSyncTooLarge": {
+        "message": "此备份超过浏览器同步容量。请将其导出为文件。"
+    },
+    "settingsSyncIncomplete": {
+        "message": "同步的备份不完整。请稍后重试。"
+    },
+    "settingsSyncLastExport": {
+        "message": "上次导出到同步存储：$date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "上次从同步存储导入：$date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "popupCurrentService": {
+        "message": "当前服务"
+    }
+}

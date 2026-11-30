@@ -1,7 +1,5 @@
 *                text=auto eol=lf
 *.json           linguist-detectable
-*.prettierignore linguist-language=Shell
-*.prettierrc     linguist-language=JSON
 *.ttf            binary
 *.png            binary
 *.webp           binary
@@ -11,4 +9,4 @@
 .git*            linguist-language=Shell
 .npmrc           linguist-language=Shell
 .nvmrc           linguist-language=Shell
-pnpm-lock.yaml   linguist-generated
+bun.lock         linguist-generated

@@ -1,0 +1,435 @@
+{
+    "extensionName": {
+        "message": "LibRedirectNG",
+        "description": "name of the extension"
+    },
+    "extensionDescription": {
+        "message": "En vev-utvidelse som videresender populære sider til alternative personvernsrespekterende grenseflater og bakender",
+        "description": "description of the extension"
+    },
+    "switchInstance": {
+        "message": "Bytt instans",
+        "description": "used in manifest.json as shortcut description"
+    },
+    "settings": {
+        "message": "Innstillinger",
+        "description": "used in the popup"
+    },
+    "general": {
+        "message": "Generelt",
+        "description": "used in the settings page"
+    },
+    "theme": {
+        "message": "Drakt",
+        "description": "used in the settings page"
+    },
+    "light": {
+        "message": "Lys",
+        "description": "used in the settings page"
+    },
+    "dark": {
+        "message": "Mørk",
+        "description": "used in the settings page"
+    },
+    "auto": {
+        "message": "Automatisk",
+        "description": "used in the settings page"
+    },
+    "excludeFromRedirecting": {
+        "message": "Unntatt fra videresending",
+        "description": "used in the settings page"
+    },
+    "importSettings": {
+        "message": "Importer innstillinger",
+        "description": "used in the settings page"
+    },
+    "exportSettings": {
+        "message": "Eksporter innstillinger",
+        "description": "used in the settings page"
+    },
+    "resetSettings": {
+        "message": "Tilbakestill innstillinger",
+        "description": "used in the settings page"
+    },
+    "enable": {
+        "message": "Skru på",
+        "description": "used in the settings page"
+    },
+    "showInPopup": {
+        "message": "Vis i sprettoppvinduet",
+        "description": "used in the settings page"
+    },
+    "frontend": {
+        "message": "Grenseflate",
+        "description": "used in the settings page"
+    },
+    "redirectType": {
+        "message": "Videresendingstype",
+        "description": "used in the settings page"
+    },
+    "both": {
+        "message": "begge",
+        "description": "used in the settings page"
+    },
+    "onlyEmbedded": {
+        "message": "kun innebygde",
+        "description": "used in the settings page"
+    },
+    "onlyNotEmbedded": {
+        "message": "kun ikke-innebygde",
+        "description": "used in the settings page"
+    },
+    "addYourFavoriteInstances": {
+        "message": "Legg til favorittinstansene dine",
+        "description": "used in the settings page"
+    },
+    "copyOriginal": {
+        "message": "Kopier originalen"
+    },
+    "copied": {
+        "message": "Kopiert"
+    },
+    "redirectToOriginal": {
+        "message": "Videresend til originalen",
+        "description": "Used in context menus when right clicking on a page/tab"
+    },
+    "redirectLink": {
+        "message": "Prøv å videresende lenken",
+        "description": "Used in context menus when right clicking on a hyperlink"
+    },
+    "about": {
+        "message": "Om"
+    },
+    "unsupportedIframesHandling": {
+        "message": "Håndtering av innebygging som ikke støttes"
+    },
+    "fetchPublicInstances": {
+        "message": "Hent offentlige instanser"
+    },
+    "disable": {
+        "message": "Slå av"
+    },
+    "pingInstances": {
+        "message": "Test forbindelsen til instansene"
+    },
+    "exportSettingsToSync": {
+        "message": "Eksporter innstillinger til synkronisering"
+    },
+    "importSettingsFromSync": {
+        "message": "Importer innstillinger fra synkronisering"
+    },
+    "services": {
+        "message": "Tjenester"
+    },
+    "service": {
+        "message": "Tjeneste"
+    },
+    "bookmarksMenu": {
+        "message": "Bokmerkemeny"
+    },
+    "redirectOnlyInIncognito": {
+        "message": "Videresend bare i inkognitomodus"
+    },
+    "bypass": {
+        "message": "Hopp over"
+    },
+    "block": {
+        "message": "Blokker"
+    },
+    "searchHint": {
+        "message": "Bruk LibRedirectNG som standard søkemotor. Se <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>her</a> for veiledning i Chromium-nettlesere."
+    },
+    "redirect": {
+        "message": "Videresend"
+    },
+    "settingsAppearance": {
+        "message": "Utseende"
+    },
+    "settingsRedirectBehavior": {
+        "message": "Videresendingsatferd"
+    },
+    "settingsBackup": {
+        "message": "Sikkerhetskopiering og gjenoppretting"
+    },
+    "settingsResetConfirmation": {
+        "message": "Tjenesteinnstillingene, valgte instanser og unntak erstattes med standardverdiene."
+    },
+    "settingsResetFailed": {
+        "message": "LibRedirectNG kunne ikke tilbakestille innstillingene. Prøv på nytt."
+    },
+    "cancel": {
+        "message": "Avbryt"
+    },
+    "serviceInstances": {
+        "message": "Instanser"
+    },
+    "frontendWebsite": {
+        "message": "Prosjektets nettsted"
+    },
+    "mv3RulesDisabled": {
+        "message": "Automatisk videresending er slått av for denne tjenesten."
+    },
+    "selectedInstances": {
+        "message": "Valgte instanser"
+    },
+    "publicInstances": {
+        "message": "Offentlige instanser"
+    },
+    "clearSelectedInstances": {
+        "message": "Fjern valgte instanser"
+    },
+    "newInstanceUrl": {
+        "message": "URL til den nye instansen"
+    },
+    "addInstance": {
+        "message": "Legg til instans"
+    },
+    "removeInstance": {
+        "message": "Fjern instans"
+    },
+    "addAllInstances": {
+        "message": "Legg til alle instanser"
+    },
+    "noSelectedInstances": {
+        "message": "Ingen instanser er valgt."
+    },
+    "publicInstancesDisabled": {
+        "message": "Henting av offentlige instanser er slått av i de generelle innstillingene."
+    },
+    "noPublicInstances": {
+        "message": "Ingen offentlige instanser er oppført for denne grenseflaten."
+    },
+    "instanceSelected": {
+        "message": "Valgt"
+    },
+    "instanceCustom": {
+        "message": "Egendefinert"
+    },
+    "popupActionFailed": {
+        "message": "Handlingen kunne ikke fullføres. Åpne LibRedirectNG på nytt og prøv igjen."
+    },
+    "mv3SearchHint": {
+        "message": "Skriv $keyword$ i adressefeltet og trykk Tab for å søke med LibRedirectNG.",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "Reglene for automatisk videresending er installert."
+    },
+    "mv3RulesPartial": {
+        "message": "Noen regler for automatisk videresending kunne ikke installeres."
+    },
+    "mv3RulesUnavailable": {
+        "message": "Ingen regler for automatisk videresending er installert for denne tjenesten."
+    },
+    "mv3RulesIncognito": {
+        "message": "Automatisk videresending er bare konfigurert for inkognitofaner."
+    },
+    "mv3RulesError": {
+        "message": "Nettleseren kunne ikke oppdatere reglene for automatisk videresending."
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "Kunne ikke kontrollere reglene for automatisk videresending."
+    },
+    "mv3RulesChecking": {
+        "message": "Kontrollerer reglene for automatisk videresending…"
+    },
+    "autoPickFailed": {
+        "message": "Ingen tilgjengelige instanser svarte som forventet."
+    },
+    "invalidExceptionUrl": {
+        "message": "Skriv inn en gyldig HTTP- eller HTTPS-adresse."
+    },
+    "invalidExceptionRegex": {
+        "message": "Skriv inn et gyldig regulært uttrykk."
+    },
+    "remove": {
+        "message": "Fjern"
+    },
+    "disableTwimg": {
+        "message": "Ikke videresend twimg.com"
+    },
+    "settingsSaveFailed": {
+        "message": "Kunne ikke lagre innstillingene."
+    },
+    "settingsLoadFailed": {
+        "message": "Kunne ikke laste inn innstillingene."
+    },
+    "loading": {
+        "message": "Laster inn…"
+    },
+    "tryAgain": {
+        "message": "Prøv på nytt"
+    },
+    "loadingPublicInstances": {
+        "message": "Laster inn offentlige instanser…"
+    },
+    "publicInstancesUnavailable": {
+        "message": "Offentlige instanser er utilgjengelige. Du kan fortsatt legge til en instans manuelt."
+    },
+    "redirecting": {
+        "message": "Videresender…"
+    },
+    "openDestination": {
+        "message": "Åpne mål"
+    },
+    "redirectBlocked": {
+        "message": "Blokkert av LibRedirectNG."
+    },
+    "redirectFailed": {
+        "message": "LibRedirectNG kunne ikke fullføre videresendingen."
+    },
+    "addException": {
+        "message": "Legg til unntak"
+    },
+    "exceptionValue": {
+        "message": "Adresse eller mønster for unntaket"
+    },
+    "regex": {
+        "message": "Regulært uttrykk"
+    },
+    "removeItem": {
+        "message": "Fjern $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "Legg til $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "Slå på $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "Disse innstillingene ble eksportert fra en annen versjon. Kontroller dem etter import."
+    },
+    "settingsImportFailed": {
+        "message": "Kunne ikke importere innstillingene."
+    },
+    "settingsSyncExported": {
+        "message": "Innstillingene ble eksportert til synkronisering."
+    },
+    "settingsSyncExportFailed": {
+        "message": "Kunne ikke eksportere innstillingene til synkronisering."
+    },
+    "settingsSyncImported": {
+        "message": "Innstillingene ble importert fra synkronisering."
+    },
+    "settingsSyncImportFailed": {
+        "message": "Kunne ikke importere innstillingene fra synkronisering."
+    },
+    "noSyncedSettings": {
+        "message": "Fant ingen synkroniserte innstillinger."
+    },
+    "redirectInNewTab": {
+        "message": "Videresend i en ny fane"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "Videresend til originalen i en ny fane"
+    },
+    "bypassInNewTab": {
+        "message": "Hopp over i en ny fane"
+    },
+    "noSelectOptions": {
+        "message": "Ingen alternativer"
+    },
+    "selectOptionSelected": {
+        "message": "Valgt: $option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "I fokus: $option$. Treff: $count$.",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "Skriv for å filtrere alternativene, eller trykk pil ned for å åpne listen."
+    },
+    "autoPickInstance": {
+        "message": "Velg instans automatisk"
+    },
+    "redirectGoogle": {
+        "message": "Videresend Google og Bing"
+    },
+    "search_frontend": {
+        "message": "Søk etter grenseflate"
+    },
+    "searchService": {
+        "message": "Søk etter tjeneste"
+    },
+    "embedFrontend": {
+        "message": "Grenseflate for innebygging"
+    },
+    "serviceNameSearch": {
+        "message": "Søk"
+    },
+    "serviceNameTranslate": {
+        "message": "Oversettelse"
+    },
+    "serviceNameMeet": {
+        "message": "Møter"
+    },
+    "serviceNameSendFiles": {
+        "message": "Send filer"
+    },
+    "serviceNamePasteText": {
+        "message": "Lim inn tekst"
+    },
+    "serviceNameOffice": {
+        "message": "Kontor"
+    },
+    "invalidInstanceUrl": {
+        "message": "Oppgi en HTTP- eller HTTPS-adresse eller vertsnavnet til instansen."
+    },
+    "settingsSyncTooLarge": {
+        "message": "Sikkerhetskopien er for stor for nettleserens synkronisering. Eksporter den til en fil."
+    },
+    "settingsSyncIncomplete": {
+        "message": "Den synkroniserte sikkerhetskopien er ufullstendig. Prøv igjen om litt."
+    },
+    "settingsSyncLastExport": {
+        "message": "Siste eksport til synkronisering: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "Siste import fra synkronisering: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "popupCurrentService": {
+        "message": "Gjeldende tjeneste"
+    }
+}

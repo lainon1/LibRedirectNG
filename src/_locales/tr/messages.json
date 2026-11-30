@@ -1,6 +1,6 @@
 {
     "extensionName": {
-        "message": "LibRedirect",
+        "message": "LibRedirectNG",
         "description": "name of the extension"
     },
     "extensionDescription": {
@@ -122,7 +122,7 @@
         "message": "Hizmetler"
     },
     "service": {
-        "message": "Service"
+        "message": "Hizmet"
     },
     "bookmarksMenu": {
         "message": "Yer imleri menüsü"
@@ -134,16 +134,16 @@
         "message": "Atla"
     },
     "block": {
-        "message": "Block"
+        "message": "Engelle"
     },
     "searchHint": {
-        "message": "LibRedirect'i öntanımlı arama moturu olarak ayarlayın. Chromium tabanlı tarayıcılarda nasıl yapılacağını öğrenmek için <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>buraya</a> tıklayın."
+        "message": "LibRedirectNG'i öntanımlı arama moturu olarak ayarlayın. Chromium tabanlı tarayıcılarda nasıl yapılacağını öğrenmek için <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>buraya</a> tıklayın."
     },
     "redirect": {
         "message": "Yönlendir"
     },
     "redirectGoogle": {
-        "message": "Yönlendir (Google)"
+        "message": "Google ve Bing’i yönlendir"
     },
     "search_frontend": {
         "message": "Arama Ön Ucu"
@@ -156,5 +156,280 @@
     },
     "searchService": {
         "message": "Arama Hizmeti"
+    },
+    "settingsAppearance": {
+        "message": "Görünüm"
+    },
+    "settingsRedirectBehavior": {
+        "message": "Yönlendirme davranışı"
+    },
+    "settingsBackup": {
+        "message": "Yedekleme ve geri yükleme"
+    },
+    "settingsResetConfirmation": {
+        "message": "Hizmet ayarları, seçili örnekler ve istisnalar varsayılan değerlerle değiştirilecek."
+    },
+    "settingsResetFailed": {
+        "message": "LibRedirectNG ayarları sıfırlayamadı. Yeniden deneyin."
+    },
+    "cancel": {
+        "message": "İptal"
+    },
+    "serviceInstances": {
+        "message": "Örnekler"
+    },
+    "frontendWebsite": {
+        "message": "Proje sitesi"
+    },
+    "mv3RulesDisabled": {
+        "message": "Bu hizmet için otomatik yönlendirme kapalı."
+    },
+    "selectedInstances": {
+        "message": "Seçili örnekler"
+    },
+    "publicInstances": {
+        "message": "Herkese açık örnekler"
+    },
+    "clearSelectedInstances": {
+        "message": "Seçili örnekleri kaldır"
+    },
+    "newInstanceUrl": {
+        "message": "Yeni örneğin URL’si"
+    },
+    "addInstance": {
+        "message": "Örnek ekle"
+    },
+    "removeInstance": {
+        "message": "Örneği kaldır"
+    },
+    "addAllInstances": {
+        "message": "Tüm örnekleri ekle"
+    },
+    "noSelectedInstances": {
+        "message": "Örnek seçilmedi."
+    },
+    "publicInstancesDisabled": {
+        "message": "Herkese açık örnekleri getirme genel ayarlarda kapalı."
+    },
+    "noPublicInstances": {
+        "message": "Bu ön uç için herkese açık örnek listelenmemiş."
+    },
+    "instanceSelected": {
+        "message": "Seçili"
+    },
+    "instanceCustom": {
+        "message": "Özel"
+    },
+    "popupActionFailed": {
+        "message": "İşlem tamamlanamadı. LibRedirectNG’yi yeniden açıp tekrar deneyin."
+    },
+    "mv3SearchHint": {
+        "message": "LibRedirectNG ile aramak için adres çubuğuna $keyword$ yazın ve Tab tuşuna basın.",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "Otomatik yönlendirme kuralları kuruldu."
+    },
+    "mv3RulesPartial": {
+        "message": "Bazı otomatik yönlendirme kuralları kurulamadı."
+    },
+    "mv3RulesUnavailable": {
+        "message": "Bu hizmet için otomatik yönlendirme kuralı kurulmamış."
+    },
+    "mv3RulesIncognito": {
+        "message": "Otomatik yönlendirme yalnızca gizli sekmeler için yapılandırılmış."
+    },
+    "mv3RulesError": {
+        "message": "Tarayıcı otomatik yönlendirme kurallarını güncelleyemedi."
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "Otomatik yönlendirme kuralları denetlenemedi."
+    },
+    "mv3RulesChecking": {
+        "message": "Otomatik yönlendirme kuralları denetleniyor…"
+    },
+    "autoPickFailed": {
+        "message": "Kullanılabilir örneklerden hiçbiri geçerli bir yanıt vermedi."
+    },
+    "invalidExceptionUrl": {
+        "message": "Geçerli bir HTTP veya HTTPS URL’si girin."
+    },
+    "invalidExceptionRegex": {
+        "message": "Geçerli bir düzenli ifade girin."
+    },
+    "remove": {
+        "message": "Kaldır"
+    },
+    "disableTwimg": {
+        "message": "twimg.com’u yönlendirme"
+    },
+    "settingsSaveFailed": {
+        "message": "Ayarlar kaydedilemedi."
+    },
+    "settingsLoadFailed": {
+        "message": "Ayarlar yüklenemedi."
+    },
+    "loading": {
+        "message": "Yükleniyor…"
+    },
+    "tryAgain": {
+        "message": "Yeniden dene"
+    },
+    "loadingPublicInstances": {
+        "message": "Herkese açık örnekler yükleniyor…"
+    },
+    "publicInstancesUnavailable": {
+        "message": "Herkese açık örnekler kullanılamıyor. Yine de elle örnek ekleyebilirsiniz."
+    },
+    "redirecting": {
+        "message": "Yönlendiriliyor…"
+    },
+    "openDestination": {
+        "message": "Hedefi aç"
+    },
+    "redirectBlocked": {
+        "message": "LibRedirectNG tarafından engellendi."
+    },
+    "redirectFailed": {
+        "message": "LibRedirectNG bu yönlendirmeyi tamamlayamadı."
+    },
+    "addException": {
+        "message": "İstisna ekle"
+    },
+    "exceptionValue": {
+        "message": "İstisna URL’si veya kalıbı"
+    },
+    "regex": {
+        "message": "Düzenli ifade"
+    },
+    "removeItem": {
+        "message": "$item$ öğesini kaldır",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "$item$ öğesini ekle",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "$service$ hizmetini etkinleştir",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "Bu ayarlar başka bir sürümden dışa aktarıldı. İçe aktardıktan sonra gözden geçirin."
+    },
+    "settingsImportFailed": {
+        "message": "Ayarlar içe aktarılamadı."
+    },
+    "settingsSyncExported": {
+        "message": "Ayarlar eşitleme alanına aktarıldı."
+    },
+    "settingsSyncExportFailed": {
+        "message": "Ayarlar eşitleme alanına aktarılamadı."
+    },
+    "settingsSyncImported": {
+        "message": "Ayarlar eşitleme alanından içe aktarıldı."
+    },
+    "settingsSyncImportFailed": {
+        "message": "Ayarlar eşitleme alanından içe aktarılamadı."
+    },
+    "noSyncedSettings": {
+        "message": "Eşitlenmiş ayar bulunamadı."
+    },
+    "redirectInNewTab": {
+        "message": "Yeni sekmede yönlendir"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "Yeni sekmede özgün adrese yönlendir"
+    },
+    "bypassInNewTab": {
+        "message": "Yeni sekmede atla"
+    },
+    "noSelectOptions": {
+        "message": "Seçenek yok"
+    },
+    "selectOptionSelected": {
+        "message": "Seçili: $option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "Odakta: $option$. Sonuç: $count$.",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "Seçenekleri süzmek için yazın veya listeyi açmak için aşağı ok tuşuna basın."
+    },
+    "serviceNameSearch": {
+        "message": "Arama"
+    },
+    "serviceNameTranslate": {
+        "message": "Çeviri"
+    },
+    "serviceNameMeet": {
+        "message": "Toplantılar"
+    },
+    "serviceNameSendFiles": {
+        "message": "Dosya gönder"
+    },
+    "serviceNamePasteText": {
+        "message": "Metin yapıştır"
+    },
+    "serviceNameOffice": {
+        "message": "Ofis"
+    },
+    "invalidInstanceUrl": {
+        "message": "Örneğin HTTP veya HTTPS URL’sini ya da ana makine adını girin."
+    },
+    "settingsSyncTooLarge": {
+        "message": "Bu yedek tarayıcı eşitlemesi için çok büyük. Bir dosyaya aktarın."
+    },
+    "settingsSyncIncomplete": {
+        "message": "Eşitlenen yedek eksik. Biraz sonra yeniden deneyin."
+    },
+    "settingsSyncLastExport": {
+        "message": "Eşitlemeye son dışa aktarma: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "Eşitlemeden son içe aktarma: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "popupCurrentService": {
+        "message": "Geçerli hizmet"
     }
 }

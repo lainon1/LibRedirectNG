@@ -1,101 +1,92 @@
-<script>
-  const browser = window.browser || window.chrome
-
+<script lang="ts">
+  import { MediaQuery } from "svelte/reactivity"
+  import { style } from "../../assets/javascripts/utils.ts"
   import General from "./General/General.svelte"
-  import url from "./url"
-  import utils from "../../assets/javascripts/utils.js"
-  import { onDestroy } from "svelte"
-  import servicesHelper from "../../assets/javascripts/services.js"
-  import { onMount } from "svelte"
   import Sidebar from "./Sidebar.svelte"
-  import { options, config } from "./stores"
   import Services from "./Services/Services.svelte"
+  import { options } from "./stores"
 
-  let _options
-  const unsubscribeOptions = options.subscribe(val => {
-    if (val) {
-      _options = val
-      browser.storage.local.set({ options: val })
-    }
-  })
+  const settingsError = options.error
+  const prefersDark = new MediaQuery("(prefers-color-scheme: dark)")
+  let dark = $derived($options?.theme === "dark" || ($options?.theme === "detect" && prefersDark.current))
+  let hash = $state(window.location.hash)
+  let servicesSelected = $derived(hash === "#services" || hash.startsWith("#services:"))
 
-  let _config
-  const unsubscribeConfig = config.subscribe(val => (_config = val))
-
-  onDestroy(() => {
-    unsubscribeOptions()
-    unsubscribeConfig()
-  })
-
-  onMount(async () => {
-    let opts = await utils.getOptions()
-    if (!opts) {
-      await servicesHelper.initDefaults()
-      opts = await utils.getOptions()
-    }
-    options.set(opts)
-    config.set(await utils.getConfig())
-  })
-
-  let style
-  $: if (_options) style = utils.style(_options, window)
-
-  const dir = ["ar", "iw", "ku", "fa", "ur"].includes(browser.i18n.getUILanguage()) ? "rtl" : "ltr"
-  document.body.dir = dir
+  const browser = globalThis.chrome
 </script>
 
-{#if _options && _config}
-  <div class={dir} {dir} {style}>
-    <Sidebar />
-    {#if !$url.hash || $url.hash == "#general"}
-      <General />
-    {:else if $url.hash.startsWith("#services")}
-      <Services />
-    {/if}
+<svelte:window onhashchange={() => (hash = window.location.hash)} />
+
+{#if $options}
+  <div class="layout" style={style(dark)}>
+    <Sidebar {servicesSelected} />
+    <main>
+      <h1>
+        {servicesSelected
+          ? browser.i18n.getMessage("services") || "Services"
+          : browser.i18n.getMessage("general") || "General"}
+      </h1>
+      {#if servicesSelected}
+        <Services settings={$options} {hash} {dark} />
+      {:else}
+        <General settings={$options} />
+      {/if}
+    </main>
   </div>
+{:else if $settingsError}
+  <p role="alert">{browser.i18n.getMessage("settingsLoadFailed")}</p>
+  <button type="button" onclick={() => window.location.reload()}>{browser.i18n.getMessage("tryAgain")}</button>
 {:else}
-  <p>Loading...</p>
+  <p>{browser.i18n.getMessage("loading")}</p>
 {/if}
 
 <style>
   :global(body) {
-    width: 100vw;
-    height: 100vh;
     margin: 0;
-    padding: 0;
   }
 
-  div {
-    height: 100%;
+  .layout {
+    min-block-size: 100dvh;
     display: grid;
-    grid-template-columns: min-content 800px;
-    margin: 0;
-    padding-top: 50px;
+    grid-template-columns: minmax(10rem, 12rem) minmax(0, 47rem);
+    gap: clamp(20px, 3vw, 38px);
+    align-content: start;
+    align-items: start;
+    padding: clamp(16px, 4vw, 44px) clamp(12px, 4vw, 38px);
     justify-content: center;
     font-family: "Inter", sans-serif;
     box-sizing: border-box;
     font-size: 16px;
     background-color: var(--bg-main);
     color: var(--text);
-    overflow: scroll;
+    overflow-wrap: anywhere;
   }
 
-  @media (max-width: 1250px) {
-    div {
-      grid-template-columns: auto;
-      grid-template-rows: min-content auto;
-      padding-left: 5vw;
-      padding-right: 5vw;
-    }
+  main {
+    min-inline-size: 0;
   }
 
-  @media (max-width: 715px) {
-    div {
-      font-size: 14px;
-      grid-template-columns: auto;
-      grid-template-rows: min-content auto;
-      padding-left: 5vw;
-      padding-right: 5vw;
+  h1 {
+    margin: 0 0 18px;
+    font-size: clamp(1.45rem, 2.7vw, 1.9rem);
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+
+  :global(.layout :focus-visible) {
+    outline: 2px solid var(--active);
+    outline-offset: 3px;
+  }
+
+  :global(.layout .svelte_select .empty) {
+    text-align: var(--list-empty-text-align, center);
+    padding: var(--list-empty-padding, 20px 0);
+  }
+
+  @media (max-width: 47.99rem) {
+    .layout {
+      grid-template-columns: minmax(0, 47rem);
+      gap: 20px;
     }
   }
 </style>

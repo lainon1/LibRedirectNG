@@ -1,6 +1,6 @@
 {
     "extensionName": {
-        "message": "LibRedirect",
+        "message": "LibRedirectNG",
         "description": "name of the extension"
     },
     "extensionDescription": {
@@ -8,7 +8,7 @@
         "description": "description of the extension"
     },
     "switchInstance": {
-        "message": "Đổi Instance",
+        "message": "Đổi máy chủ",
         "description": "used in manifest.json as shortcut description"
     },
     "settings": {
@@ -60,7 +60,7 @@
         "description": "used in the settings page"
     },
     "frontend": {
-        "message": "Frontend",
+        "message": "Giao diện",
         "description": "used in the settings page"
     },
     "redirectType": {
@@ -84,7 +84,7 @@
         "description": "used in the settings page"
     },
     "copyOriginal": {
-        "message": "Copy Original"
+        "message": "Sao chép liên kết gốc"
     },
     "copied": {
         "message": "Đã Sao Chép"
@@ -110,36 +110,326 @@
         "message": "Tắt"
     },
     "pingInstances": {
-        "message": "Ping Instances"
+        "message": "Kiểm tra kết nối tới các máy chủ"
     },
     "exportSettingsToSync": {
-        "message": "Export Settings to Sync"
+        "message": "Xuất cài đặt vào bộ nhớ đồng bộ"
     },
     "importSettingsFromSync": {
-        "message": "Import Settings from Sync"
+        "message": "Nhập cài đặt từ bộ nhớ đồng bộ"
     },
     "services": {
-        "message": "Services"
+        "message": "Các dịch vụ"
     },
     "service": {
-        "message": "Service"
+        "message": "Dịch vụ"
     },
     "bookmarksMenu": {
-        "message": "Bookmarks menu"
+        "message": "Menu dấu trang"
     },
     "redirectOnlyInIncognito": {
-        "message": "Redirect Only in Incognito"
+        "message": "Chỉ chuyển hướng trong chế độ ẩn danh"
     },
     "bypass": {
-        "message": "Bypass"
+        "message": "Bỏ qua"
     },
     "block": {
-        "message": "Block"
+        "message": "Chặn"
     },
     "searchHint": {
-        "message": "Set LibRedirect as Default Search Engine. For how to do in chromium browsers, click <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>here</a>."
+        "message": "Đặt LibRedirectNG làm công cụ tìm kiếm mặc định. Để xem hướng dẫn cho trình duyệt Chromium, nhấp <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>vào đây</a>."
     },
     "redirect": {
-        "message": "Redirect"
+        "message": "Chuyển hướng"
+    },
+    "settingsAppearance": {
+        "message": "Giao diện"
+    },
+    "settingsRedirectBehavior": {
+        "message": "Cách chuyển hướng"
+    },
+    "settingsBackup": {
+        "message": "Sao lưu và khôi phục"
+    },
+    "settingsResetConfirmation": {
+        "message": "Cài đặt dịch vụ, các máy chủ đã chọn và các ngoại lệ sẽ được thay bằng giá trị mặc định."
+    },
+    "settingsResetFailed": {
+        "message": "LibRedirectNG không thể đặt lại cài đặt. Hãy thử lại."
+    },
+    "cancel": {
+        "message": "Hủy"
+    },
+    "serviceInstances": {
+        "message": "Máy chủ"
+    },
+    "frontendWebsite": {
+        "message": "Trang web dự án"
+    },
+    "mv3RulesDisabled": {
+        "message": "Chuyển hướng tự động đã tắt đối với dịch vụ này."
+    },
+    "selectedInstances": {
+        "message": "Máy chủ đã chọn"
+    },
+    "publicInstances": {
+        "message": "Máy chủ công khai"
+    },
+    "clearSelectedInstances": {
+        "message": "Xóa các máy chủ đã chọn"
+    },
+    "newInstanceUrl": {
+        "message": "URL máy chủ mới"
+    },
+    "addInstance": {
+        "message": "Thêm máy chủ"
+    },
+    "removeInstance": {
+        "message": "Xóa máy chủ"
+    },
+    "addAllInstances": {
+        "message": "Thêm tất cả máy chủ"
+    },
+    "noSelectedInstances": {
+        "message": "Chưa chọn máy chủ nào."
+    },
+    "publicInstancesDisabled": {
+        "message": "Tính năng lấy máy chủ công khai đã tắt trong phần cài đặt chung."
+    },
+    "noPublicInstances": {
+        "message": "Không có máy chủ công khai nào được liệt kê cho giao diện này."
+    },
+    "instanceSelected": {
+        "message": "Đã chọn"
+    },
+    "instanceCustom": {
+        "message": "Tùy chỉnh"
+    },
+    "popupActionFailed": {
+        "message": "Không thể hoàn thành thao tác. Hãy mở lại LibRedirectNG rồi thử lại."
+    },
+    "mv3SearchHint": {
+        "message": "Nhập $keyword$ vào thanh địa chỉ rồi nhấn Tab để tìm kiếm bằng LibRedirectNG.",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "Các quy tắc chuyển hướng tự động đã được cài đặt."
+    },
+    "mv3RulesPartial": {
+        "message": "Không thể cài đặt một số quy tắc chuyển hướng tự động."
+    },
+    "mv3RulesUnavailable": {
+        "message": "Chưa cài đặt quy tắc chuyển hướng tự động nào cho dịch vụ này."
+    },
+    "mv3RulesIncognito": {
+        "message": "Chuyển hướng tự động chỉ được thiết lập cho thẻ ẩn danh."
+    },
+    "mv3RulesError": {
+        "message": "Trình duyệt không thể cập nhật quy tắc chuyển hướng tự động."
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "Không thể kiểm tra các quy tắc chuyển hướng tự động."
+    },
+    "mv3RulesChecking": {
+        "message": "Đang kiểm tra các quy tắc chuyển hướng tự động…"
+    },
+    "autoPickFailed": {
+        "message": "Không có máy chủ khả dụng nào phản hồi thành công."
+    },
+    "invalidExceptionUrl": {
+        "message": "Nhập một URL HTTP hoặc HTTPS hợp lệ."
+    },
+    "invalidExceptionRegex": {
+        "message": "Nhập một biểu thức chính quy hợp lệ."
+    },
+    "remove": {
+        "message": "Xóa"
+    },
+    "disableTwimg": {
+        "message": "Không chuyển hướng twimg.com"
+    },
+    "settingsSaveFailed": {
+        "message": "Không thể lưu cài đặt."
+    },
+    "settingsLoadFailed": {
+        "message": "Không thể tải cài đặt."
+    },
+    "loading": {
+        "message": "Đang tải…"
+    },
+    "tryAgain": {
+        "message": "Thử lại"
+    },
+    "loadingPublicInstances": {
+        "message": "Đang tải các máy chủ công khai…"
+    },
+    "publicInstancesUnavailable": {
+        "message": "Không có máy chủ công khai khả dụng. Bạn vẫn có thể thêm máy chủ theo cách thủ công."
+    },
+    "redirecting": {
+        "message": "Đang chuyển hướng…"
+    },
+    "openDestination": {
+        "message": "Mở đích đến"
+    },
+    "redirectBlocked": {
+        "message": "Đã bị LibRedirectNG chặn."
+    },
+    "redirectFailed": {
+        "message": "LibRedirectNG không thể hoàn tất chuyển hướng này."
+    },
+    "addException": {
+        "message": "Thêm ngoại lệ"
+    },
+    "exceptionValue": {
+        "message": "URL hoặc mẫu của ngoại lệ"
+    },
+    "regex": {
+        "message": "Biểu thức chính quy"
+    },
+    "removeItem": {
+        "message": "Xóa $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "Thêm $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "Bật $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "Các cài đặt này được xuất từ một phiên bản khác. Hãy kiểm tra sau khi nhập."
+    },
+    "settingsImportFailed": {
+        "message": "Không thể nhập cài đặt."
+    },
+    "settingsSyncExported": {
+        "message": "Đã xuất cài đặt vào bộ nhớ đồng bộ."
+    },
+    "settingsSyncExportFailed": {
+        "message": "Không thể xuất cài đặt vào bộ nhớ đồng bộ."
+    },
+    "settingsSyncImported": {
+        "message": "Đã nhập cài đặt từ bộ nhớ đồng bộ."
+    },
+    "settingsSyncImportFailed": {
+        "message": "Không thể nhập cài đặt từ bộ nhớ đồng bộ."
+    },
+    "noSyncedSettings": {
+        "message": "Không tìm thấy cài đặt đã đồng bộ."
+    },
+    "redirectInNewTab": {
+        "message": "Chuyển hướng trong thẻ mới"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "Chuyển hướng về trang gốc trong thẻ mới"
+    },
+    "bypassInNewTab": {
+        "message": "Bỏ qua trong thẻ mới"
+    },
+    "noSelectOptions": {
+        "message": "Không có tùy chọn"
+    },
+    "selectOptionSelected": {
+        "message": "Đã chọn: $option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "Đang trỏ đến: $option$. Số kết quả: $count$.",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "Nhập để lọc các tùy chọn hoặc nhấn phím mũi tên xuống để mở danh sách."
+    },
+    "autoPickInstance": {
+        "message": "Tự động chọn máy chủ"
+    },
+    "redirectGoogle": {
+        "message": "Chuyển hướng Google và Bing"
+    },
+    "search_frontend": {
+        "message": "Tìm giao diện"
+    },
+    "searchService": {
+        "message": "Tìm dịch vụ"
+    },
+    "embedFrontend": {
+        "message": "Giao diện cho nội dung nhúng"
+    },
+    "serviceNameSearch": {
+        "message": "Tìm kiếm"
+    },
+    "serviceNameTranslate": {
+        "message": "Dịch"
+    },
+    "serviceNameMeet": {
+        "message": "Cuộc họp"
+    },
+    "serviceNameSendFiles": {
+        "message": "Gửi tệp"
+    },
+    "serviceNamePasteText": {
+        "message": "Dán văn bản"
+    },
+    "serviceNameOffice": {
+        "message": "Văn phòng"
+    },
+    "invalidInstanceUrl": {
+        "message": "Nhập URL HTTP hoặc HTTPS hay tên máy chủ của phiên bản."
+    },
+    "settingsSyncTooLarge": {
+        "message": "Bản sao lưu quá lớn để đồng bộ qua trình duyệt. Hãy xuất ra tệp."
+    },
+    "settingsSyncIncomplete": {
+        "message": "Bản sao lưu đã đồng bộ chưa đầy đủ. Hãy thử lại sau ít phút."
+    },
+    "settingsSyncLastExport": {
+        "message": "Lần xuất gần nhất vào bộ nhớ đồng bộ: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "Lần nhập gần nhất từ bộ nhớ đồng bộ: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "popupCurrentService": {
+        "message": "Dịch vụ hiện tại"
     }
 }

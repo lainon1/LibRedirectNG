@@ -1,6 +1,6 @@
 {
     "extensionName": {
-        "message": "LibRedirect",
+        "message": "LibRedirectNG",
         "description": "name of the extension"
     },
     "extensionDescription": {
@@ -137,7 +137,7 @@
         "message": "Estä"
     },
     "searchHint": {
-        "message": "Aseta LibRedirect oletushakukoneeksi. Ohjeita varten chromium-selaimissa, paina <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>tästä</a>."
+        "message": "Aseta LibRedirectNG oletushakukoneeksi. Ohjeita varten chromium-selaimissa, paina <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>tästä</a>."
     },
     "redirect": {
         "message": "Uudelleenohjaa"
@@ -146,7 +146,7 @@
         "message": "Automaattisesti valitse instanssi"
     },
     "redirectGoogle": {
-        "message": "Uudelleenohjaa Googleen"
+        "message": "Uudelleenohjaa Google ja Bing"
     },
     "search_frontend": {
         "message": "Hae käyttöliittymää"
@@ -156,5 +156,280 @@
     },
     "embedFrontend": {
         "message": "Upota käyttöliittymä"
+    },
+    "settingsAppearance": {
+        "message": "Ulkoasu"
+    },
+    "settingsRedirectBehavior": {
+        "message": "Uudelleenohjausten toiminta"
+    },
+    "settingsBackup": {
+        "message": "Varmuuskopiointi ja palautus"
+    },
+    "settingsResetConfirmation": {
+        "message": "Palveluasetukset, valitut instanssit ja poikkeukset korvataan oletusarvoilla."
+    },
+    "settingsResetFailed": {
+        "message": "LibRedirectNG ei voinut nollata asetuksia. Yritä uudelleen."
+    },
+    "cancel": {
+        "message": "Peruuta"
+    },
+    "serviceInstances": {
+        "message": "Instanssit"
+    },
+    "frontendWebsite": {
+        "message": "Projektin sivusto"
+    },
+    "mv3RulesDisabled": {
+        "message": "Tämän palvelun automaattinen uudelleenohjaus on poissa käytöstä."
+    },
+    "selectedInstances": {
+        "message": "Valitut instanssit"
+    },
+    "publicInstances": {
+        "message": "Julkiset instanssit"
+    },
+    "clearSelectedInstances": {
+        "message": "Poista valitut instanssit"
+    },
+    "newInstanceUrl": {
+        "message": "Uuden instanssin URL-osoite"
+    },
+    "addInstance": {
+        "message": "Lisää instanssi"
+    },
+    "removeInstance": {
+        "message": "Poista instanssi"
+    },
+    "addAllInstances": {
+        "message": "Lisää kaikki instanssit"
+    },
+    "noSelectedInstances": {
+        "message": "Yhtään instanssia ei ole valittu."
+    },
+    "publicInstancesDisabled": {
+        "message": "Julkisten instanssien haku on poistettu käytöstä yleisissä asetuksissa."
+    },
+    "noPublicInstances": {
+        "message": "Tälle käyttöliittymälle ei ole lueteltu julkisia instansseja."
+    },
+    "instanceSelected": {
+        "message": "Valittu"
+    },
+    "instanceCustom": {
+        "message": "Mukautettu"
+    },
+    "popupActionFailed": {
+        "message": "Toimintoa ei voitu suorittaa. Avaa LibRedirectNG uudelleen ja yritä uudelleen."
+    },
+    "mv3SearchHint": {
+        "message": "Kirjoita $keyword$ osoiteriville ja paina sarkainnäppäintä hakeaksesi LibRedirectNG:llä.",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "Automaattisen uudelleenohjauksen säännöt on asennettu."
+    },
+    "mv3RulesPartial": {
+        "message": "Joitakin automaattisen uudelleenohjauksen sääntöjä ei voitu asentaa."
+    },
+    "mv3RulesUnavailable": {
+        "message": "Tälle palvelulle ei ole asennettu automaattisen uudelleenohjauksen sääntöjä."
+    },
+    "mv3RulesIncognito": {
+        "message": "Automaattinen uudelleenohjaus on määritetty vain yksityisille välilehdille."
+    },
+    "mv3RulesError": {
+        "message": "Selain ei voinut päivittää automaattisen uudelleenohjauksen sääntöjä."
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "Automaattisen uudelleenohjauksen sääntöjä ei voitu tarkistaa."
+    },
+    "mv3RulesChecking": {
+        "message": "Tarkistetaan automaattisen uudelleenohjauksen sääntöjä…"
+    },
+    "autoPickFailed": {
+        "message": "Yksikään käytettävissä oleva instanssi ei vastannut onnistuneesti."
+    },
+    "invalidExceptionUrl": {
+        "message": "Anna kelvollinen HTTP- tai HTTPS-osoite."
+    },
+    "invalidExceptionRegex": {
+        "message": "Anna kelvollinen säännöllinen lauseke."
+    },
+    "remove": {
+        "message": "Poista"
+    },
+    "disableTwimg": {
+        "message": "Älä uudelleenohjaa twimg.com-osoitteita"
+    },
+    "settingsSaveFailed": {
+        "message": "Asetuksia ei voitu tallentaa."
+    },
+    "settingsLoadFailed": {
+        "message": "Asetuksia ei voitu ladata."
+    },
+    "loading": {
+        "message": "Ladataan…"
+    },
+    "tryAgain": {
+        "message": "Yritä uudelleen"
+    },
+    "loadingPublicInstances": {
+        "message": "Ladataan julkisia instansseja…"
+    },
+    "publicInstancesUnavailable": {
+        "message": "Julkisia instansseja ei ole saatavilla. Voit silti lisätä instanssin käsin."
+    },
+    "redirecting": {
+        "message": "Uudelleenohjataan…"
+    },
+    "openDestination": {
+        "message": "Avaa kohde"
+    },
+    "redirectBlocked": {
+        "message": "LibRedirectNG esti yhteyden."
+    },
+    "redirectFailed": {
+        "message": "LibRedirectNG ei voinut suorittaa uudelleenohjausta loppuun."
+    },
+    "addException": {
+        "message": "Lisää poikkeus"
+    },
+    "exceptionValue": {
+        "message": "Poikkeuksen osoite tai malli"
+    },
+    "regex": {
+        "message": "Säännöllinen lauseke"
+    },
+    "removeItem": {
+        "message": "Poista $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "Lisää $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "Ota käyttöön: $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "Nämä asetukset vietiin toisesta versiosta. Tarkista ne tuonnin jälkeen."
+    },
+    "settingsImportFailed": {
+        "message": "Asetuksia ei voitu tuoda."
+    },
+    "settingsSyncExported": {
+        "message": "Asetukset vietiin synkronointiin."
+    },
+    "settingsSyncExportFailed": {
+        "message": "Asetuksia ei voitu viedä synkronointiin."
+    },
+    "settingsSyncImported": {
+        "message": "Asetukset tuotiin synkronoinnista."
+    },
+    "settingsSyncImportFailed": {
+        "message": "Asetuksia ei voitu tuoda synkronoinnista."
+    },
+    "noSyncedSettings": {
+        "message": "Synkronoituja asetuksia ei löytynyt."
+    },
+    "redirectInNewTab": {
+        "message": "Uudelleenohjaa uudella välilehdellä"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "Uudelleenohjaa alkuperäiseen uudella välilehdellä"
+    },
+    "bypassInNewTab": {
+        "message": "Ohita uudella välilehdellä"
+    },
+    "noSelectOptions": {
+        "message": "Ei vaihtoehtoja"
+    },
+    "selectOptionSelected": {
+        "message": "Valittu: $option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "Kohdistettu: $option$. Tuloksia: $count$.",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "Suodata vaihtoehtoja kirjoittamalla tai avaa luettelo alanuolinäppäimellä."
+    },
+    "serviceNameSearch": {
+        "message": "Haku"
+    },
+    "serviceNameTranslate": {
+        "message": "Kääntäminen"
+    },
+    "serviceNameMeet": {
+        "message": "Kokoukset"
+    },
+    "serviceNameSendFiles": {
+        "message": "Lähetä tiedostoja"
+    },
+    "serviceNamePasteText": {
+        "message": "Liitä tekstiä"
+    },
+    "serviceNameOffice": {
+        "message": "Toimisto"
+    },
+    "invalidInstanceUrl": {
+        "message": "Anna instanssin HTTP- tai HTTPS-osoite tai palvelinnimi."
+    },
+    "settingsSyncTooLarge": {
+        "message": "Varmuuskopio on liian suuri selaimen synkronointiin. Vie se tiedostoon."
+    },
+    "settingsSyncIncomplete": {
+        "message": "Synkronoitu varmuuskopio on puutteellinen. Yritä hetken kuluttua uudelleen."
+    },
+    "settingsSyncLastExport": {
+        "message": "Viimeisin vienti synkronointiin: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "Viimeisin tuonti synkronoinnista: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "popupCurrentService": {
+        "message": "Nykyinen palvelu"
     }
 }

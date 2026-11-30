@@ -1,6 +1,6 @@
 {
     "extensionName": {
-        "message": "LibRedirect"
+        "message": "LibRedirectNG"
     },
     "settings": {
         "message": "Iestatījumi"
@@ -69,7 +69,7 @@
         "message": "Automātiski atlasīt servera instanci"
     },
     "extensionDescription": {
-        "message": "Pārlūka paplašinājums, kas novirza populāras vietnes uz konfidencialitātes drošām lietotājsaskarnes un servera programmatūras alternatīvām"
+        "message": "Pārlūka paplašinājums, kas novirza populāras vietnes uz privātumu saudzējošām saskarnēm un pakalpojumiem"
     },
     "excludeFromRedirecting": {
         "message": "Novirzīšanas izņēmumi (Izslēgt no novirzīšanas)"
@@ -105,7 +105,7 @@
         "message": "Pārbaudīt servera instanču pieejamību"
     },
     "redirectGoogle": {
-        "message": "Novirzīt Google"
+        "message": "Novirzīt Google un Bing"
     },
     "search_frontend": {
         "message": "Meklēšanas lietotājsaskarne"
@@ -127,5 +127,286 @@
     },
     "redirectOnlyInIncognito": {
         "message": "Novirzīt tikai inkognito režīmā"
+    },
+    "settingsAppearance": {
+        "message": "Izskats"
+    },
+    "settingsRedirectBehavior": {
+        "message": "Novirzīšanas darbība"
+    },
+    "settingsBackup": {
+        "message": "Dublēšana un atjaunošana"
+    },
+    "settingsResetConfirmation": {
+        "message": "Pakalpojumu iestatījumi, atlasītās servera instances un izņēmumi tiks aizstāti ar noklusējuma vērtībām."
+    },
+    "settingsResetFailed": {
+        "message": "LibRedirectNG nevarēja atiestatīt iestatījumus. Mēģiniet vēlreiz."
+    },
+    "cancel": {
+        "message": "Atcelt"
+    },
+    "serviceInstances": {
+        "message": "Servera instances"
+    },
+    "frontendWebsite": {
+        "message": "Projekta vietne"
+    },
+    "mv3RulesDisabled": {
+        "message": "Automātiskā novirzīšana šim pakalpojumam ir izslēgta."
+    },
+    "selectedInstances": {
+        "message": "Atlasītās servera instances"
+    },
+    "publicInstances": {
+        "message": "Publiskās servera instances"
+    },
+    "clearSelectedInstances": {
+        "message": "Noņemt atlasītās instances"
+    },
+    "newInstanceUrl": {
+        "message": "Jaunās instances URL"
+    },
+    "addInstance": {
+        "message": "Pievienot instanci"
+    },
+    "removeInstance": {
+        "message": "Noņemt instanci"
+    },
+    "addAllInstances": {
+        "message": "Pievienot visas instances"
+    },
+    "noSelectedInstances": {
+        "message": "Nav atlasīta neviena instance."
+    },
+    "publicInstancesDisabled": {
+        "message": "Publisko servera instanču iegūšana ir atspējota vispārīgajos iestatījumos."
+    },
+    "noPublicInstances": {
+        "message": "Šai lietotājsaskarnei nav norādīta neviena publiska instance."
+    },
+    "instanceSelected": {
+        "message": "Atlasīta"
+    },
+    "instanceCustom": {
+        "message": "Pielāgota"
+    },
+    "popupActionFailed": {
+        "message": "Darbību nevarēja pabeigt. Atveriet LibRedirectNG no jauna un mēģiniet vēlreiz."
+    },
+    "mv3SearchHint": {
+        "message": "Ierakstiet $keyword$ adreses joslā un nospiediet Tab, lai meklētu ar LibRedirectNG.",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "Automātiskās novirzīšanas kārtulas ir instalētas."
+    },
+    "mv3RulesPartial": {
+        "message": "Dažas automātiskās novirzīšanas kārtulas nevarēja instalēt."
+    },
+    "mv3RulesUnavailable": {
+        "message": "Šim pakalpojumam nav instalēta neviena automātiskās novirzīšanas kārtula."
+    },
+    "mv3RulesIncognito": {
+        "message": "Automātiskā novirzīšana ir iestatīta tikai inkognito cilnēm."
+    },
+    "mv3RulesError": {
+        "message": "Pārlūks nevarēja atjaunināt automātiskās novirzīšanas kārtulas."
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "Nevarēja pārbaudīt automātiskās novirzīšanas kārtulas."
+    },
+    "mv3RulesChecking": {
+        "message": "Pārbauda automātiskās novirzīšanas kārtulas…"
+    },
+    "autoPickFailed": {
+        "message": "Neviena pieejamā instance neatbildēja sekmīgi."
+    },
+    "invalidExceptionUrl": {
+        "message": "Ievadiet derīgu HTTP vai HTTPS adresi."
+    },
+    "invalidExceptionRegex": {
+        "message": "Ievadiet derīgu regulāro izteiksmi."
+    },
+    "remove": {
+        "message": "Noņemt"
+    },
+    "disableTwimg": {
+        "message": "Nenovirzīt twimg.com"
+    },
+    "settingsSaveFailed": {
+        "message": "Nevarēja saglabāt iestatījumus."
+    },
+    "settingsLoadFailed": {
+        "message": "Nevarēja ielādēt iestatījumus."
+    },
+    "loading": {
+        "message": "Notiek ielāde…"
+    },
+    "tryAgain": {
+        "message": "Mēģināt vēlreiz"
+    },
+    "loadingPublicInstances": {
+        "message": "Ielādē publiskās instances…"
+    },
+    "publicInstancesUnavailable": {
+        "message": "Publiskās instances nav pieejamas. Joprojām varat pievienot instanci manuāli."
+    },
+    "redirecting": {
+        "message": "Notiek novirzīšana…"
+    },
+    "openDestination": {
+        "message": "Atvērt galamērķi"
+    },
+    "redirectBlocked": {
+        "message": "Bloķēja LibRedirectNG."
+    },
+    "redirectFailed": {
+        "message": "LibRedirectNG nevarēja pabeigt novirzīšanu."
+    },
+    "addException": {
+        "message": "Pievienot izņēmumu"
+    },
+    "exceptionValue": {
+        "message": "Izņēmuma adrese vai paraugs"
+    },
+    "regex": {
+        "message": "Regulārā izteiksme"
+    },
+    "removeItem": {
+        "message": "Noņemt $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "Pievienot $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "Iespējot $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "Šie iestatījumi eksportēti no citas versijas. Pārbaudiet tos pēc importēšanas."
+    },
+    "settingsImportFailed": {
+        "message": "Nevarēja importēt iestatījumus."
+    },
+    "settingsSyncExported": {
+        "message": "Iestatījumi eksportēti uz sinhronizācijas krātuvi."
+    },
+    "settingsSyncExportFailed": {
+        "message": "Nevarēja eksportēt iestatījumus uz sinhronizācijas krātuvi."
+    },
+    "settingsSyncImported": {
+        "message": "Iestatījumi importēti no sinhronizācijas krātuves."
+    },
+    "settingsSyncImportFailed": {
+        "message": "Nevarēja importēt iestatījumus no sinhronizācijas krātuves."
+    },
+    "noSyncedSettings": {
+        "message": "Sinhronizētie iestatījumi nav atrasti."
+    },
+    "redirectInNewTab": {
+        "message": "Novirzīt jaunā cilnē"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "Novirzīt uz oriģinālu jaunā cilnē"
+    },
+    "bypassInNewTab": {
+        "message": "Apiet jaunā cilnē"
+    },
+    "noSelectOptions": {
+        "message": "Nav opciju"
+    },
+    "selectOptionSelected": {
+        "message": "Atlasīts: $option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "Aktīvā opcija: $option$. Rezultāti: $count$.",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "Rakstiet, lai filtrētu opcijas, vai nospiediet lejupvērsto bultiņu, lai atvērtu sarakstu."
+    },
+    "unsupportedIframesHandling": {
+        "message": "Neatbalstīta iegultā satura apstrāde"
+    },
+    "searchHint": {
+        "message": "Iestatiet LibRedirectNG kā noklusējuma meklētājprogrammu. Norādījumi Chromium pārlūkiem ir <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>šeit</a>."
+    },
+    "serviceNameSearch": {
+        "message": "Meklēšana"
+    },
+    "serviceNameTranslate": {
+        "message": "Tulkošana"
+    },
+    "serviceNameMeet": {
+        "message": "Sapulces"
+    },
+    "serviceNameSendFiles": {
+        "message": "Sūtīt failus"
+    },
+    "serviceNamePasteText": {
+        "message": "Ielīmēt tekstu"
+    },
+    "serviceNameOffice": {
+        "message": "Birojs"
+    },
+    "invalidInstanceUrl": {
+        "message": "Ievadiet instances HTTP vai HTTPS adresi vai resursdatora nosaukumu."
+    },
+    "settingsSyncTooLarge": {
+        "message": "Dublējums ir pārāk liels pārlūka sinhronizācijai. Eksportējiet to failā."
+    },
+    "settingsSyncIncomplete": {
+        "message": "Sinhronizētais dublējums nav pilnīgs. Pēc brīža mēģiniet vēlreiz."
+    },
+    "settingsSyncLastExport": {
+        "message": "Pēdējā eksportēšana uz sinhronizāciju: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "Pēdējā importēšana no sinhronizācijas: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "popupCurrentService": {
+        "message": "Pašreizējais pakalpojums"
     }
 }

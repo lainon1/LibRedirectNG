@@ -1,79 +1,61 @@
-<script>
-  const browser = window.browser || window.chrome
-
-  import utils from "../../assets/javascripts/utils.js"
-  import { onDestroy } from "svelte"
-  import servicesHelper from "../../assets/javascripts/services.js"
-  import { onMount } from "svelte"
-
-  import { options, config, page } from "./stores"
+<script lang="ts">
+  import { MediaQuery } from "svelte/reactivity"
+  import { configuredInstances } from "../../assets/javascripts/types.ts"
+  import utils, { style } from "../../assets/javascripts/utils.ts"
+  import servicesHelper from "../../assets/javascripts/services.ts"
+  import { options } from "./stores"
   import Button from "../components/Button.svelte"
   import AutoPickIcon from "../icons/AutoPickIcon.svelte"
 
-  let _options
-  const unsubscribeOptions = options.subscribe(val => {
-    if (val) {
-      _options = val
-      browser.storage.local.set({ options: val })
-    }
-  })
-
-  let _config
-  const unsubscribeConfig = config.subscribe(val => (_config = val))
-
-  onDestroy(() => {
-    unsubscribeOptions()
-    unsubscribeConfig()
-  })
-
-  onMount(async () => {
-    let opts = await utils.getOptions()
-    if (!opts) {
-      await servicesHelper.initDefaults()
-      opts = await utils.getOptions()
-    }
-    options.set(opts)
-    config.set(await utils.getConfig())
-  })
-
-  let _page
-  page.subscribe(val => (_page = val))
-
-  let style
-  $: if (_options) style = utils.style(_options, window)
-
-  let autoPicking = false
+  const browser = globalThis.chrome
+  const settingsError = options.error
+  const prefersDark = new MediaQuery("(prefers-color-scheme: dark)")
+  let dark = $derived($options?.theme === "dark" || ($options?.theme === "detect" && prefersDark.current))
+  let autoPicking = $state(false)
+  let error = $state("")
 
   const params = new URLSearchParams(window.location.search)
-  const oldUrl = new URL(params.get("url"))
+  const source = params.get("url")
+  const oldUrl = source ? URL.parse(source) : null
 
   async function autoPick() {
-    autoPicking = true
     const frontend = params.get("frontend")
-    const redirects = await utils.getList(_options)
-    const clearnet = redirects[frontend]["clearnet"]
-    const instance = await utils.autoPickInstance(clearnet)
-    _options[frontend].push(instance)
-    options.set(_options)
-    autoPicking = false
+    if (!frontend || !$options || autoPicking) return false
+    autoPicking = true
+    error = ""
+    try {
+      const redirects = await utils.getList($options)
+      if (!redirects || redirects === "disabled") return false
+      const clearnet = redirects[frontend]?.clearnet
+      if (!clearnet?.length) return false
+      const instance = await utils.autoPickInstance(clearnet)
+      if (!instance) return false
+      const instances = configuredInstances($options, frontend) ?? []
+      await options.save(frontend, [...new Set([...instances, instance])])
+      return true
+    } finally {
+      autoPicking = false
+    }
   }
 
   async function redirectUrl() {
+    if (!oldUrl) return
     const newUrl = await servicesHelper.redirectAsync(oldUrl, "main_frame", null, null, false, true)
-    window.open(newUrl, "_self")
+    if (newUrl && /^(https?:|freetube:|opentubex:|yattee:|geo:)/.test(newUrl)) window.open(newUrl, "_self")
   }
 </script>
 
-{#if _options && _config}
-  <div class="main" dir="auto" {style}>
+{#if $options}
+  <div class="main" style={style(dark)}>
     {#if params.get("message") == "disabled"}
       <div>
-        <h1>You disabled redirections for this service</h1>
+        <h1>{browser.i18n.getMessage("mv3RulesDisabled")}</h1>
         <Button
-          on:click={async () => {
-            const { service } = await servicesHelper.computeServiceFrontend(oldUrl)
-            _options[service].enabled = true
-            options.set(_options)
+          onclick={async () => {
+            if (!oldUrl || !$options) return
+            const selection = await servicesHelper.computeServiceFrontend(oldUrl)
+            if (!selection) return
+            await options.save(selection.service, true, "enabled")
             await redirectUrl()
           }}
         >
@@ -82,11 +64,14 @@
       </div>
     {:else if params.get("message") == "no_instance"}
       <div>
-        <h1>You have no instance selected for this frontend</h1>
+        {#if error}
+          <p role="status">{error}</p>
+        {/if}
+        <h1>{browser.i18n.getMessage("noSelectedInstances")}</h1>
         <Button
-          on:click={async () => {
-            await autoPick()
-            await redirectUrl()
+          onclick={async () => {
+            if (await autoPick()) await redirectUrl()
+            else error = browser.i18n.getMessage("autoPickFailed")
           }}
           disabled={autoPicking}
         >
@@ -96,31 +81,30 @@
       </div>
     {/if}
   </div>
+{:else if $settingsError}
+  <p role="alert">{browser.i18n.getMessage("settingsLoadFailed")}</p>
 {:else}
-  <p>Loading...</p>
+  <p>{browser.i18n.getMessage("loading")}</p>
 {/if}
 
 <style>
   :global(body) {
-    width: 100vw;
-    height: 100vh;
     margin: 0;
-    padding: 0;
   }
 
   div.main {
-    height: 100%;
+    min-block-size: 100dvh;
     display: grid;
-    grid-template-columns: 800px;
-    margin: 0;
-    padding-top: 50px;
+    grid-template-columns: minmax(0, 800px);
+    align-content: start;
+    padding: clamp(16px, 5vw, 50px);
     justify-content: center;
     font-family: "Inter", sans-serif;
     box-sizing: border-box;
     font-size: 16px;
     background-color: var(--bg-main);
     color: var(--text);
-    overflow: scroll;
+    overflow-wrap: anywhere;
   }
 
   :global(.margin) {

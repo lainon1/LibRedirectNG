@@ -6,7 +6,7 @@
         "message": "Kunin ang mga publikong instansya"
     },
     "searchHint": {
-        "message": "Itakda ang LibRedirect bilang Default na Search Engine. Para sa kung paano gawin sa mga Chromium browser, mag-click <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>dito</a>."
+        "message": "Itakda ang LibRedirectNG bilang Default na Search Engine. Para sa kung paano gawin sa mga Chromium browser, mag-click <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>dito</a>."
     },
     "unsupportedIframesHandling": {
         "message": "Pag-handle sa mga hindi sinusuportahang embed"
@@ -18,7 +18,7 @@
         "message": "Serbisyo"
     },
     "extensionName": {
-        "message": "LibRedirect"
+        "message": "LibRedirectNG"
     },
     "light": {
         "message": "Maliwanag"
@@ -30,7 +30,7 @@
         "message": "Mga Setting"
     },
     "general": {
-        "message": "General"
+        "message": "Pangkalahatan"
     },
     "theme": {
         "message": "Tema"
@@ -117,7 +117,7 @@
         "message": "Awtomatikong piliin ang Instansya"
     },
     "redirectGoogle": {
-        "message": "I-redirect ang Google"
+        "message": "I-redirect ang Google at Bing"
     },
     "search_frontend": {
         "message": "Frontend ng Paghahanap"
@@ -133,5 +133,280 @@
     },
     "redirectLink": {
         "message": "Subukang mag-redirect"
+    },
+    "settingsAppearance": {
+        "message": "Hitsura"
+    },
+    "settingsRedirectBehavior": {
+        "message": "Gawi ng pagre-redirect"
+    },
+    "settingsBackup": {
+        "message": "Pag-back up at pag-restore"
+    },
+    "settingsResetConfirmation": {
+        "message": "Papalitan ng mga default ang mga setting ng serbisyo, napiling instansya, at eksepsyon."
+    },
+    "settingsResetFailed": {
+        "message": "Hindi na-reset ng LibRedirectNG ang mga setting. Subukan muli."
+    },
+    "cancel": {
+        "message": "Kanselahin"
+    },
+    "serviceInstances": {
+        "message": "Mga instansya"
+    },
+    "frontendWebsite": {
+        "message": "Website ng proyekto"
+    },
+    "mv3RulesDisabled": {
+        "message": "Naka-off ang mga awtomatikong pag-redirect para sa serbisyong ito."
+    },
+    "selectedInstances": {
+        "message": "Mga napiling instansya"
+    },
+    "publicInstances": {
+        "message": "Mga publikong instansya"
+    },
+    "clearSelectedInstances": {
+        "message": "Alisin ang mga napiling instansya"
+    },
+    "newInstanceUrl": {
+        "message": "URL ng bagong instansya"
+    },
+    "addInstance": {
+        "message": "Magdagdag ng instansya"
+    },
+    "removeInstance": {
+        "message": "Mag-alis ng instansya"
+    },
+    "addAllInstances": {
+        "message": "Idagdag ang lahat ng instansya"
+    },
+    "noSelectedInstances": {
+        "message": "Walang napiling instansya."
+    },
+    "publicInstancesDisabled": {
+        "message": "Naka-off sa pangkalahatang setting ang pagkuha ng mga publikong instansya."
+    },
+    "noPublicInstances": {
+        "message": "Walang nakalistang publikong instansya para sa frontend na ito."
+    },
+    "instanceSelected": {
+        "message": "Napili"
+    },
+    "instanceCustom": {
+        "message": "Custom"
+    },
+    "popupActionFailed": {
+        "message": "Hindi nakumpleto ang aksyon. Buksan muli ang LibRedirectNG at subukan ulit."
+    },
+    "mv3SearchHint": {
+        "message": "I-type ang $keyword$ sa address bar at pindutin ang Tab para maghanap gamit ang LibRedirectNG.",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "Naka-install ang mga panuntunan sa awtomatikong pag-redirect."
+    },
+    "mv3RulesPartial": {
+        "message": "Hindi na-install ang ilan sa mga panuntunan sa awtomatikong pag-redirect."
+    },
+    "mv3RulesUnavailable": {
+        "message": "Walang naka-install na panuntunan sa awtomatikong pag-redirect para sa serbisyong ito."
+    },
+    "mv3RulesIncognito": {
+        "message": "Para lang sa mga incognito na tab ang awtomatikong pag-redirect."
+    },
+    "mv3RulesError": {
+        "message": "Hindi na-update ng browser ang mga panuntunan sa awtomatikong pag-redirect."
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "Hindi nasuri ang mga panuntunan sa awtomatikong pag-redirect."
+    },
+    "mv3RulesChecking": {
+        "message": "Sinusuri ang mga panuntunan sa awtomatikong pag-redirect…"
+    },
+    "autoPickFailed": {
+        "message": "Walang available na instansya na matagumpay na tumugon."
+    },
+    "invalidExceptionUrl": {
+        "message": "Maglagay ng wastong HTTP o HTTPS na URL."
+    },
+    "invalidExceptionRegex": {
+        "message": "Maglagay ng wastong regular expression."
+    },
+    "remove": {
+        "message": "Alisin"
+    },
+    "disableTwimg": {
+        "message": "Huwag i-redirect ang twimg.com"
+    },
+    "settingsSaveFailed": {
+        "message": "Hindi na-save ang mga setting."
+    },
+    "settingsLoadFailed": {
+        "message": "Hindi na-load ang mga setting."
+    },
+    "loading": {
+        "message": "Nilo-load…"
+    },
+    "tryAgain": {
+        "message": "Subukan muli"
+    },
+    "loadingPublicInstances": {
+        "message": "Nilo-load ang mga publikong instansya…"
+    },
+    "publicInstancesUnavailable": {
+        "message": "Hindi available ang mga publikong instansya. Maaari ka pa ring manu-manong magdagdag ng instansya."
+    },
+    "redirecting": {
+        "message": "Nagre-redirect…"
+    },
+    "openDestination": {
+        "message": "Buksan ang patutunguhan"
+    },
+    "redirectBlocked": {
+        "message": "Na-block ng LibRedirectNG."
+    },
+    "redirectFailed": {
+        "message": "Hindi nakumpleto ng LibRedirectNG ang pag-redirect."
+    },
+    "addException": {
+        "message": "Magdagdag ng eksepsyon"
+    },
+    "exceptionValue": {
+        "message": "URL o pattern ng eksepsyon"
+    },
+    "regex": {
+        "message": "Regular expression"
+    },
+    "removeItem": {
+        "message": "Alisin ang $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "Idagdag ang $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "I-enable ang $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "Na-export ang mga setting na ito mula sa ibang bersyon. Suriin ang mga ito pagkatapos i-import."
+    },
+    "settingsImportFailed": {
+        "message": "Hindi na-import ang mga setting."
+    },
+    "settingsSyncExported": {
+        "message": "Na-export ang mga setting sa Sync."
+    },
+    "settingsSyncExportFailed": {
+        "message": "Hindi na-export ang mga setting sa Sync."
+    },
+    "settingsSyncImported": {
+        "message": "Na-import ang mga setting mula sa Sync."
+    },
+    "settingsSyncImportFailed": {
+        "message": "Hindi na-import ang mga setting mula sa Sync."
+    },
+    "noSyncedSettings": {
+        "message": "Walang nakitang naka-sync na mga setting."
+    },
+    "redirectInNewTab": {
+        "message": "I-redirect sa bagong tab"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "I-redirect sa orihinal sa bagong tab"
+    },
+    "bypassInNewTab": {
+        "message": "I-bypass sa bagong tab"
+    },
+    "noSelectOptions": {
+        "message": "Walang pagpipilian"
+    },
+    "selectOptionSelected": {
+        "message": "Napili: $option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "Naka-focus: $option$. Mga resulta: $count$.",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "Mag-type upang salain ang mga pagpipilian o pindutin ang pababang arrow para buksan ang listahan."
+    },
+    "serviceNameSearch": {
+        "message": "Paghahanap"
+    },
+    "serviceNameTranslate": {
+        "message": "Pagsasalin"
+    },
+    "serviceNameMeet": {
+        "message": "Mga pulong"
+    },
+    "serviceNameSendFiles": {
+        "message": "Magpadala ng file"
+    },
+    "serviceNamePasteText": {
+        "message": "Mag-paste ng teksto"
+    },
+    "serviceNameOffice": {
+        "message": "Mga kasangkapang pang-opisina"
+    },
+    "invalidInstanceUrl": {
+        "message": "Ilagay ang HTTP o HTTPS na URL o host ng instansya."
+    },
+    "settingsSyncTooLarge": {
+        "message": "Masyadong malaki ang backup para sa Sync ng browser. I-export ito sa file."
+    },
+    "settingsSyncIncomplete": {
+        "message": "Hindi kumpleto ang naka-sync na backup. Subukan muli maya-maya."
+    },
+    "settingsSyncLastExport": {
+        "message": "Huling pag-export sa Sync: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "Huling pag-import mula sa Sync: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "popupCurrentService": {
+        "message": "Kasalukuyang serbisyo"
     }
 }

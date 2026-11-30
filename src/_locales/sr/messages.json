@@ -1,6 +1,6 @@
 {
     "extensionName": {
-        "message": "LibRedirect",
+        "message": "LibRedirectNG",
         "description": "name of the extension"
     },
     "extensionDescription": {
@@ -32,7 +32,7 @@
         "description": "used in the settings page"
     },
     "auto": {
-        "message": "Auto",
+        "message": "Аутоматски",
         "description": "used in the settings page"
     },
     "excludeFromRedirecting": {
@@ -137,7 +137,7 @@
         "message": "Блокирајте"
     },
     "searchHint": {
-        "message": "Поставите ЛибРедирецт као стандардни тражионик. <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>Овде</a> погледајте како се то ради у Кромијум мрежном прегледнику."
+        "message": "Поставите LibRedirectNG као стандардни тражионик. <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>Овде</a> погледајте како се то ради у Кромијум мрежном прегледнику."
     },
     "redirect": {
         "message": "Преусмерите"
@@ -146,7 +146,7 @@
         "message": "Одаберите аутоматски инстанцу"
     },
     "redirectGoogle": {
-        "message": "Преусмерите Google"
+        "message": "Преусмери Google и Bing"
     },
     "search_frontend": {
         "message": "Тражите сучеље"
@@ -156,5 +156,280 @@
     },
     "searchService": {
         "message": "Тражите услужник"
+    },
+    "settingsAppearance": {
+        "message": "Изглед"
+    },
+    "settingsRedirectBehavior": {
+        "message": "Понашање преусмеравања"
+    },
+    "settingsBackup": {
+        "message": "Резервна копија и враћање"
+    },
+    "settingsResetConfirmation": {
+        "message": "Подешавања услуга, изабране инстанце и изузеци биће замењени подразумеваним вредностима."
+    },
+    "settingsResetFailed": {
+        "message": "LibRedirectNG није могао да врати подразумевана подешавања. Покушајте поново."
+    },
+    "cancel": {
+        "message": "Откажи"
+    },
+    "serviceInstances": {
+        "message": "Инстанце"
+    },
+    "frontendWebsite": {
+        "message": "Веб-сајт пројекта"
+    },
+    "mv3RulesDisabled": {
+        "message": "Аутоматска преусмеравања су искључена за ову услугу."
+    },
+    "selectedInstances": {
+        "message": "Изабране инстанце"
+    },
+    "publicInstances": {
+        "message": "Јавне инстанце"
+    },
+    "clearSelectedInstances": {
+        "message": "Уклони изабране инстанце"
+    },
+    "newInstanceUrl": {
+        "message": "URL нове инстанце"
+    },
+    "addInstance": {
+        "message": "Додај инстанцу"
+    },
+    "removeInstance": {
+        "message": "Уклони инстанцу"
+    },
+    "addAllInstances": {
+        "message": "Додај све инстанце"
+    },
+    "noSelectedInstances": {
+        "message": "Није изабрана ниједна инстанца."
+    },
+    "publicInstancesDisabled": {
+        "message": "Преузимање јавних инстанци искључено је у општим подешавањима."
+    },
+    "noPublicInstances": {
+        "message": "За овај интерфејс нема јавних инстанци на списку."
+    },
+    "instanceSelected": {
+        "message": "Изабрана"
+    },
+    "instanceCustom": {
+        "message": "Прилагођена"
+    },
+    "popupActionFailed": {
+        "message": "Није било могуће довршити радњу. Поново отворите LibRedirectNG и покушајте још једном."
+    },
+    "mv3SearchHint": {
+        "message": "Унесите $keyword$ у траку за адресу и притисните Tab да бисте претраживали помоћу LibRedirectNG-а.",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "Правила аутоматског преусмеравања су инсталирана."
+    },
+    "mv3RulesPartial": {
+        "message": "Нека правила аутоматског преусмеравања није било могуће инсталирати."
+    },
+    "mv3RulesUnavailable": {
+        "message": "За ову услугу нису инсталирана правила аутоматског преусмеравања."
+    },
+    "mv3RulesIncognito": {
+        "message": "Аутоматска преусмеравања су подешена само за картице без архивирања."
+    },
+    "mv3RulesError": {
+        "message": "Прегледач није могао да ажурира правила аутоматског преусмеравања."
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "Правила аутоматског преусмеравања није било могуће проверити."
+    },
+    "mv3RulesChecking": {
+        "message": "Провера правила аутоматског преусмеравања…"
+    },
+    "autoPickFailed": {
+        "message": "Ниједна доступна инстанца није успешно одговорила."
+    },
+    "invalidExceptionUrl": {
+        "message": "Унесите важећи HTTP или HTTPS URL."
+    },
+    "invalidExceptionRegex": {
+        "message": "Унесите важећи регуларни израз."
+    },
+    "remove": {
+        "message": "Уклони"
+    },
+    "disableTwimg": {
+        "message": "Не преусмеравај twimg.com"
+    },
+    "settingsSaveFailed": {
+        "message": "Није било могуће сачувати подешавања."
+    },
+    "settingsLoadFailed": {
+        "message": "Није било могуће учитати подешавања."
+    },
+    "loading": {
+        "message": "Учитавање…"
+    },
+    "tryAgain": {
+        "message": "Покушај поново"
+    },
+    "loadingPublicInstances": {
+        "message": "Учитавање јавних инстанци…"
+    },
+    "publicInstancesUnavailable": {
+        "message": "Јавне инстанце нису доступне. И даље можете ручно да додате инстанцу."
+    },
+    "redirecting": {
+        "message": "Преусмеравање…"
+    },
+    "openDestination": {
+        "message": "Отвори одредиште"
+    },
+    "redirectBlocked": {
+        "message": "Блокирано помоћу LibRedirectNG-а."
+    },
+    "redirectFailed": {
+        "message": "LibRedirectNG није могао да доврши преусмеравање."
+    },
+    "addException": {
+        "message": "Додај изузетак"
+    },
+    "exceptionValue": {
+        "message": "URL или образац изузетка"
+    },
+    "regex": {
+        "message": "Регуларни израз"
+    },
+    "removeItem": {
+        "message": "Уклони $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "Додај $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "Омогући $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "Ова подешавања су извезена из друге верзије. Проверите их после увоза."
+    },
+    "settingsImportFailed": {
+        "message": "Није било могуће увести подешавања."
+    },
+    "settingsSyncExported": {
+        "message": "Подешавања су извезена у синхронизацију."
+    },
+    "settingsSyncExportFailed": {
+        "message": "Није било могуће извести подешавања у синхронизацију."
+    },
+    "settingsSyncImported": {
+        "message": "Подешавања су увезена из синхронизације."
+    },
+    "settingsSyncImportFailed": {
+        "message": "Није било могуће увести подешавања из синхронизације."
+    },
+    "noSyncedSettings": {
+        "message": "Нису пронађена синхронизована подешавања."
+    },
+    "redirectInNewTab": {
+        "message": "Преусмери у новој картици"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "Преусмери на извор у новој картици"
+    },
+    "bypassInNewTab": {
+        "message": "Заобиђи у новој картици"
+    },
+    "noSelectOptions": {
+        "message": "Нема опција"
+    },
+    "selectOptionSelected": {
+        "message": "Изабрано: $option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "У фокусу: $option$. Резултати: $count$.",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "Унесите текст да бисте филтрирали опције или притисните стрелицу надоле да отворите списак."
+    },
+    "serviceNameSearch": {
+        "message": "Претрага"
+    },
+    "serviceNameTranslate": {
+        "message": "Превођење"
+    },
+    "serviceNameMeet": {
+        "message": "Састанци"
+    },
+    "serviceNameSendFiles": {
+        "message": "Слање датотека"
+    },
+    "serviceNamePasteText": {
+        "message": "Лепљење текста"
+    },
+    "serviceNameOffice": {
+        "message": "Канцеларија"
+    },
+    "invalidInstanceUrl": {
+        "message": "Унесите HTTP или HTTPS URL или назив хоста инстанце."
+    },
+    "settingsSyncTooLarge": {
+        "message": "Резервна копија је превелика за синхронизацију. Извезите је у датотеку."
+    },
+    "settingsSyncIncomplete": {
+        "message": "Синхронизована резервна копија није потпуна. Покушајте поново за који тренутак."
+    },
+    "settingsSyncLastExport": {
+        "message": "Последњи извоз у синхронизацију: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "Последњи увоз из синхронизације: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "popupCurrentService": {
+        "message": "Тренутна услуга"
     }
 }

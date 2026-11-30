@@ -1,6 +1,6 @@
 {
     "extensionName": {
-        "message": "LibRedirect",
+        "message": "LibRedirectNG",
         "description": "name of the extension"
     },
     "extensionDescription": {
@@ -32,7 +32,7 @@
         "description": "used in the settings page"
     },
     "auto": {
-        "message": "Auto",
+        "message": "Автоматично",
         "description": "used in the settings page"
     },
     "excludeFromRedirecting": {
@@ -134,10 +134,10 @@
         "message": "Обхід"
     },
     "block": {
-        "message": "Block"
+        "message": "Заблокувати"
     },
     "searchHint": {
-        "message": "Установити LibRedirect усталеним засобом пошуку. Як це зробити у браузерах на основі chromium, читайте <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>тут</a>."
+        "message": "Установити LibRedirectNG усталеним засобом пошуку. Як це зробити у браузерах на основі chromium, читайте <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>тут</a>."
     },
     "redirect": {
         "message": "Переспрямувати"
@@ -146,7 +146,7 @@
         "message": "Автопідбір сервера"
     },
     "redirectGoogle": {
-        "message": "Переспрямування Google"
+        "message": "Переспрямовувати Google і Bing"
     },
     "searchService": {
         "message": "Служба пошуку"
@@ -156,5 +156,280 @@
     },
     "embedFrontend": {
         "message": "Вбудований інтерфейс"
+    },
+    "settingsAppearance": {
+        "message": "Вигляд"
+    },
+    "settingsRedirectBehavior": {
+        "message": "Поведінка переспрямувань"
+    },
+    "settingsBackup": {
+        "message": "Резервне копіювання та відновлення"
+    },
+    "settingsResetConfirmation": {
+        "message": "Налаштування служб, вибрані екземпляри та винятки буде замінено типовими значеннями."
+    },
+    "settingsResetFailed": {
+        "message": "LibRedirectNG не вдалося скинути налаштування. Спробуйте ще раз."
+    },
+    "cancel": {
+        "message": "Скасувати"
+    },
+    "serviceInstances": {
+        "message": "Екземпляри"
+    },
+    "frontendWebsite": {
+        "message": "Сайт проєкту"
+    },
+    "mv3RulesDisabled": {
+        "message": "Автоматичне переспрямування для цієї служби вимкнено."
+    },
+    "selectedInstances": {
+        "message": "Вибрані екземпляри"
+    },
+    "publicInstances": {
+        "message": "Публічні екземпляри"
+    },
+    "clearSelectedInstances": {
+        "message": "Вилучити вибрані екземпляри"
+    },
+    "newInstanceUrl": {
+        "message": "URL нового екземпляра"
+    },
+    "addInstance": {
+        "message": "Додати екземпляр"
+    },
+    "removeInstance": {
+        "message": "Вилучити екземпляр"
+    },
+    "addAllInstances": {
+        "message": "Додати всі екземпляри"
+    },
+    "noSelectedInstances": {
+        "message": "Не вибрано жодного екземпляра."
+    },
+    "publicInstancesDisabled": {
+        "message": "Отримання публічних екземплярів вимкнено в загальних налаштуваннях."
+    },
+    "noPublicInstances": {
+        "message": "Для цього інтерфейсу немає публічних екземплярів у списку."
+    },
+    "instanceSelected": {
+        "message": "Вибраний"
+    },
+    "instanceCustom": {
+        "message": "Власний"
+    },
+    "popupActionFailed": {
+        "message": "Не вдалося виконати дію. Відкрийте LibRedirectNG знову й повторіть спробу."
+    },
+    "mv3SearchHint": {
+        "message": "Введіть $keyword$ в адресному рядку й натисніть Tab, щоб шукати за допомогою LibRedirectNG.",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "Правила автоматичного переспрямування встановлено."
+    },
+    "mv3RulesPartial": {
+        "message": "Деякі правила автоматичного переспрямування не вдалося встановити."
+    },
+    "mv3RulesUnavailable": {
+        "message": "Для цієї служби не встановлено правил автоматичного переспрямування."
+    },
+    "mv3RulesIncognito": {
+        "message": "Автоматичне переспрямування налаштовано лише для вкладок анонімного режиму."
+    },
+    "mv3RulesError": {
+        "message": "Браузер не зміг оновити правила автоматичного переспрямування."
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "Не вдалося перевірити правила автоматичного переспрямування."
+    },
+    "mv3RulesChecking": {
+        "message": "Перевірка правил автоматичного переспрямування…"
+    },
+    "autoPickFailed": {
+        "message": "Жоден доступний екземпляр не відповів успішно."
+    },
+    "invalidExceptionUrl": {
+        "message": "Введіть дійсну URL-адресу HTTP або HTTPS."
+    },
+    "invalidExceptionRegex": {
+        "message": "Введіть дійсний регулярний вираз."
+    },
+    "remove": {
+        "message": "Вилучити"
+    },
+    "disableTwimg": {
+        "message": "Не переспрямовувати twimg.com"
+    },
+    "settingsSaveFailed": {
+        "message": "Не вдалося зберегти налаштування."
+    },
+    "settingsLoadFailed": {
+        "message": "Не вдалося завантажити налаштування."
+    },
+    "loading": {
+        "message": "Завантаження…"
+    },
+    "tryAgain": {
+        "message": "Спробувати ще раз"
+    },
+    "loadingPublicInstances": {
+        "message": "Завантаження публічних екземплярів…"
+    },
+    "publicInstancesUnavailable": {
+        "message": "Публічні екземпляри недоступні. Ви можете додати екземпляр вручну."
+    },
+    "redirecting": {
+        "message": "Переспрямування…"
+    },
+    "openDestination": {
+        "message": "Відкрити цільову сторінку"
+    },
+    "redirectBlocked": {
+        "message": "Заблоковано LibRedirectNG."
+    },
+    "redirectFailed": {
+        "message": "LibRedirectNG не вдалося завершити переспрямування."
+    },
+    "addException": {
+        "message": "Додати виняток"
+    },
+    "exceptionValue": {
+        "message": "URL-адреса або шаблон винятку"
+    },
+    "regex": {
+        "message": "Регулярний вираз"
+    },
+    "removeItem": {
+        "message": "Вилучити $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "Додати $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "Увімкнути $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "Ці налаштування експортовано з іншої версії. Перевірте їх після імпорту."
+    },
+    "settingsImportFailed": {
+        "message": "Не вдалося імпортувати налаштування."
+    },
+    "settingsSyncExported": {
+        "message": "Налаштування експортовано до сховища синхронізації."
+    },
+    "settingsSyncExportFailed": {
+        "message": "Не вдалося експортувати налаштування до сховища синхронізації."
+    },
+    "settingsSyncImported": {
+        "message": "Налаштування імпортовано зі сховища синхронізації."
+    },
+    "settingsSyncImportFailed": {
+        "message": "Не вдалося імпортувати налаштування зі сховища синхронізації."
+    },
+    "noSyncedSettings": {
+        "message": "Синхронізованих налаштувань не знайдено."
+    },
+    "redirectInNewTab": {
+        "message": "Переспрямувати в новій вкладці"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "Переспрямувати на оригінал у новій вкладці"
+    },
+    "bypassInNewTab": {
+        "message": "Пропустити в новій вкладці"
+    },
+    "noSelectOptions": {
+        "message": "Немає варіантів"
+    },
+    "selectOptionSelected": {
+        "message": "Вибрано: $option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "Поточний варіант: $option$. Результати: $count$.",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "Введіть текст, щоб відфільтрувати варіанти, або натисніть стрілку вниз, щоб відкрити список."
+    },
+    "serviceNameSearch": {
+        "message": "Пошук"
+    },
+    "serviceNameTranslate": {
+        "message": "Переклад"
+    },
+    "serviceNameMeet": {
+        "message": "Зустрічі"
+    },
+    "serviceNameSendFiles": {
+        "message": "Надсилання файлів"
+    },
+    "serviceNamePasteText": {
+        "message": "Вставлення тексту"
+    },
+    "serviceNameOffice": {
+        "message": "Офіс"
+    },
+    "invalidInstanceUrl": {
+        "message": "Введіть HTTP- або HTTPS-адресу чи назву хоста екземпляра."
+    },
+    "settingsSyncTooLarge": {
+        "message": "Резервна копія завелика для синхронізації браузера. Експортуйте її до файлу."
+    },
+    "settingsSyncIncomplete": {
+        "message": "Синхронізована резервна копія неповна. Спробуйте трохи згодом."
+    },
+    "settingsSyncLastExport": {
+        "message": "Останній експорт до сховища синхронізації: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "Останній імпорт зі сховища синхронізації: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "popupCurrentService": {
+        "message": "Поточна служба"
     }
 }

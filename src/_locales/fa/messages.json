@@ -6,7 +6,7 @@
         "message": "خروجی گرفتن از تنظیمات"
     },
     "extensionName": {
-        "message": "LibRedirect"
+        "message": "LibRedirectNG"
     },
     "settings": {
         "message": "تنظیمات"
@@ -108,7 +108,7 @@
         "message": "گزینش خودکار نمونه"
     },
     "redirectGoogle": {
-        "message": "هدایت کردن گوگل"
+        "message": "تغییر مسیر Google و Bing"
     },
     "search_frontend": {
         "message": "جستجو پیشگاه"
@@ -132,6 +132,281 @@
         "message": "دریافت نمونه‌های عمومی"
     },
     "searchHint": {
-        "message": "LIBREDIRECT را به عنوان موتور جستجوی پیش‌فرض تنظیم کنید. برای نحوه انجام در مرورگرهای کروم ، روی <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>اینجا</a> ضربه بزنید."
+        "message": "LibRedirectNG را به عنوان موتور جستجوی پیش‌فرض تنظیم کنید. برای نحوه انجام در مرورگرهای کروم ، روی <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>اینجا</a> ضربه بزنید."
+    },
+    "settingsAppearance": {
+        "message": "ظاهر"
+    },
+    "settingsRedirectBehavior": {
+        "message": "رفتار تغییر مسیر"
+    },
+    "settingsBackup": {
+        "message": "پشتیبان‌گیری و بازیابی"
+    },
+    "settingsResetConfirmation": {
+        "message": "تنظیمات سرویس‌ها، نمونه‌های انتخاب‌شده و استثناها با مقادیر پیش‌فرض جایگزین می‌شوند."
+    },
+    "settingsResetFailed": {
+        "message": "LibRedirectNG نتوانست تنظیمات را بازنشانی کند. دوباره تلاش کنید."
+    },
+    "cancel": {
+        "message": "لغو"
+    },
+    "serviceInstances": {
+        "message": "نمونه‌ها"
+    },
+    "frontendWebsite": {
+        "message": "وب‌سایت پروژه"
+    },
+    "mv3RulesDisabled": {
+        "message": "تغییر مسیر خودکار برای این سرویس خاموش است."
+    },
+    "selectedInstances": {
+        "message": "نمونه‌های انتخاب‌شده"
+    },
+    "publicInstances": {
+        "message": "نمونه‌های عمومی"
+    },
+    "clearSelectedInstances": {
+        "message": "پاک کردن نمونه‌های انتخاب‌شده"
+    },
+    "newInstanceUrl": {
+        "message": "نشانی نمونهٔ جدید"
+    },
+    "addInstance": {
+        "message": "افزودن نمونه"
+    },
+    "removeInstance": {
+        "message": "حذف نمونه"
+    },
+    "addAllInstances": {
+        "message": "افزودن همهٔ نمونه‌ها"
+    },
+    "noSelectedInstances": {
+        "message": "هیچ نمونه‌ای انتخاب نشده است."
+    },
+    "publicInstancesDisabled": {
+        "message": "دریافت نمونه‌های عمومی در تنظیمات عمومی غیرفعال است."
+    },
+    "noPublicInstances": {
+        "message": "هیچ نمونهٔ عمومی برای این رابط در فهرست نیست."
+    },
+    "instanceSelected": {
+        "message": "انتخاب‌شده"
+    },
+    "instanceCustom": {
+        "message": "سفارشی"
+    },
+    "popupActionFailed": {
+        "message": "عملیات کامل نشد. LibRedirectNG را دوباره باز کنید و تلاش کنید."
+    },
+    "mv3SearchHint": {
+        "message": "برای جست‌وجو با LibRedirectNG، در نوار نشانی $keyword$ را بنویسید و کلید Tab را بزنید.",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "قواعد تغییر مسیر خودکار نصب شده‌اند."
+    },
+    "mv3RulesPartial": {
+        "message": "نصب برخی از قواعد تغییر مسیر خودکار ممکن نشد."
+    },
+    "mv3RulesUnavailable": {
+        "message": "هیچ قاعدهٔ تغییر مسیر خودکاری برای این سرویس نصب نشده است."
+    },
+    "mv3RulesIncognito": {
+        "message": "تغییر مسیر خودکار فقط برای زبانه‌های ناشناس تنظیم شده است."
+    },
+    "mv3RulesError": {
+        "message": "مرورگر نتوانست قواعد تغییر مسیر خودکار را به‌روزرسانی کند."
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "بررسی قواعد تغییر مسیر خودکار ممکن نشد."
+    },
+    "mv3RulesChecking": {
+        "message": "در حال بررسی قواعد تغییر مسیر خودکار…"
+    },
+    "autoPickFailed": {
+        "message": "هیچ‌یک از نمونه‌های در دسترس پاسخ موفقی ندادند."
+    },
+    "invalidExceptionUrl": {
+        "message": "یک نشانی معتبر HTTP یا HTTPS وارد کنید."
+    },
+    "invalidExceptionRegex": {
+        "message": "یک عبارت منظم معتبر وارد کنید."
+    },
+    "remove": {
+        "message": "حذف"
+    },
+    "disableTwimg": {
+        "message": "تغییر مسیر ندادن twimg.com"
+    },
+    "settingsSaveFailed": {
+        "message": "ذخیرهٔ تنظیمات ممکن نشد."
+    },
+    "settingsLoadFailed": {
+        "message": "بارگیری تنظیمات ممکن نشد."
+    },
+    "loading": {
+        "message": "در حال بارگیری…"
+    },
+    "tryAgain": {
+        "message": "تلاش دوباره"
+    },
+    "loadingPublicInstances": {
+        "message": "در حال بارگیری نمونه‌های عمومی…"
+    },
+    "publicInstancesUnavailable": {
+        "message": "نمونه‌های عمومی در دسترس نیستند. همچنان می‌توانید نمونه‌ای را دستی اضافه کنید."
+    },
+    "redirecting": {
+        "message": "در حال تغییر مسیر…"
+    },
+    "openDestination": {
+        "message": "باز کردن مقصد"
+    },
+    "redirectBlocked": {
+        "message": "LibRedirectNG آن را مسدود کرد."
+    },
+    "redirectFailed": {
+        "message": "LibRedirectNG نتوانست این تغییر مسیر را کامل کند."
+    },
+    "addException": {
+        "message": "افزودن استثنا"
+    },
+    "exceptionValue": {
+        "message": "نشانی یا الگوی استثنا"
+    },
+    "regex": {
+        "message": "عبارت منظم"
+    },
+    "removeItem": {
+        "message": "حذف $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "افزودن $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "فعال کردن $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "این تنظیمات از نسخهٔ دیگری صادر شده‌اند. پس از درون‌ریزی آن‌ها را بررسی کنید."
+    },
+    "settingsImportFailed": {
+        "message": "درون‌ریزی تنظیمات ممکن نشد."
+    },
+    "settingsSyncExported": {
+        "message": "تنظیمات به فضای همگام‌سازی صادر شدند."
+    },
+    "settingsSyncExportFailed": {
+        "message": "صدور تنظیمات به فضای همگام‌سازی ممکن نشد."
+    },
+    "settingsSyncImported": {
+        "message": "تنظیمات از فضای همگام‌سازی درون‌ریزی شدند."
+    },
+    "settingsSyncImportFailed": {
+        "message": "درون‌ریزی تنظیمات از فضای همگام‌سازی ممکن نشد."
+    },
+    "noSyncedSettings": {
+        "message": "تنظیمات همگام‌شده‌ای یافت نشد."
+    },
+    "redirectInNewTab": {
+        "message": "تغییر مسیر در زبانهٔ جدید"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "تغییر مسیر به نشانی اصلی در زبانهٔ جدید"
+    },
+    "bypassInNewTab": {
+        "message": "عبور بدون تغییر مسیر در زبانهٔ جدید"
+    },
+    "noSelectOptions": {
+        "message": "گزینه‌ای وجود ندارد"
+    },
+    "selectOptionSelected": {
+        "message": "انتخاب‌شده: $option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "گزینهٔ فعلی: $option$. تعداد نتایج: $count$.",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "برای پالایش گزینه‌ها تایپ کنید یا برای باز کردن فهرست کلید پیکان پایین را بزنید."
+    },
+    "serviceNameSearch": {
+        "message": "جست‌وجو"
+    },
+    "serviceNameTranslate": {
+        "message": "ترجمه"
+    },
+    "serviceNameMeet": {
+        "message": "جلسه‌ها"
+    },
+    "serviceNameSendFiles": {
+        "message": "ارسال پرونده"
+    },
+    "serviceNamePasteText": {
+        "message": "چسباندن متن"
+    },
+    "serviceNameOffice": {
+        "message": "ابزارهای اداری"
+    },
+    "invalidInstanceUrl": {
+        "message": "نشانی HTTP یا HTTPS یا نام میزبان نمونه را وارد کنید."
+    },
+    "settingsSyncTooLarge": {
+        "message": "این نسخهٔ پشتیبان برای همگام‌سازی مرورگر بیش از حد بزرگ است. آن را به یک پرونده صادر کنید."
+    },
+    "settingsSyncIncomplete": {
+        "message": "نسخهٔ پشتیبان همگام‌شده کامل نیست. کمی بعد دوباره تلاش کنید."
+    },
+    "settingsSyncLastExport": {
+        "message": "آخرین صدور به همگام‌سازی: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "آخرین درون‌ریزی از همگام‌سازی: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "popupCurrentService": {
+        "message": "سرویس فعلی"
     }
 }

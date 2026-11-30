@@ -1,110 +1,173 @@
-<script>
-  const browser = window.browser || window.chrome
+<script lang="ts">
+  import type { Settings } from "../../../assets/javascripts/types.ts"
+  const browser = globalThis.chrome
 
-  import Row from "../../components/Row.svelte"
   import Select from "../../components/Select.svelte"
   import AddIcon from "../../icons/AddIcon.svelte"
   import CloseIcon from "../../icons/CloseIcon.svelte"
   import Input from "../../components/Input.svelte"
-  import Label from "../../components/Label.svelte"
-  import { options, config } from "../stores"
-  import { onDestroy } from "svelte"
+  import { options, validateRuleBudget } from "../stores"
+  import { exceptionUrl } from "../../../assets/javascripts/targets.ts"
 
-  let _options
-  let _config
+  let { settings }: { settings: Settings } = $props()
+  const exceptionFields = ["url", "regex"] as const
+  let inputType = $state("url")
+  let inputValue = $state("")
+  let inputError = $state("")
+  let saving = $state(false)
 
-  const unsubscribeOptions = options.subscribe(val => (_options = val))
-  const unsubscribeConfig = config.subscribe(val => (_config = val))
-  onDestroy(() => {
-    unsubscribeOptions()
-    unsubscribeConfig()
-  })
-  let inputType = "url"
-  let inputValue = ""
+  let inputPlaceholder = $derived(inputType === "url" ? "https://www.google.com" : "https?://(www.|)youtube.com/")
 
-  $: inputPlaceholder = inputType == "url" ? "https://www.google.com" : "https?://(www.|)youtube.com/"
-
-  function removeException(exception) {
-    let index
-    index = _options.exceptions.url.indexOf(exception)
-    if (index > -1) {
-      _options.exceptions.url.splice(index, 1)
-    } else {
-      index = _options.exceptions.regex.indexOf(exception)
-      if (index > -1) _options.exceptions.regex.splice(index, 1)
-    }
-    options.set(_options)
+  function removeException(field: "url" | "regex", exception: string) {
+    void options.save(
+      "exceptions",
+      settings.exceptions[field].filter(value => value !== exception),
+      field
+    )
   }
 
-  function addException() {
-    let valid = false
-    if (inputType == "url" && /^(ftp|http|https):\/\/[^ "]+$/.test(inputValue)) {
-      valid = true
-      if (!_options.exceptions.url.includes(inputValue)) {
-        _options.exceptions.url.push(inputValue)
+  async function addException() {
+    if (saving) return
+    const field = inputType === "regex" ? "regex" : "url"
+    inputError = ""
+    const typed = inputValue
+    let value = field === "url" ? typed.trim() : typed
+    if (!value) return
+    if (field === "url") {
+      const normalized = exceptionUrl(value)
+      if (!normalized) {
+        inputError = browser.i18n.getMessage("invalidExceptionUrl")
+        return
       }
-    } else if (inputType == "regex") {
-      valid = true
-      if (!_options.exceptions.regex.includes(inputValue)) {
-        _options.exceptions.regex.push(inputValue)
+      value = normalized.href
+    } else {
+      try {
+        new RegExp(value)
+      } catch {
+        inputError = browser.i18n.getMessage("invalidExceptionRegex")
+        return
       }
     }
-    if (valid) {
-      options.set(_options)
-      inputValue = ""
+    if (!settings.exceptions[field].includes(value)) {
+      const entries = [...settings.exceptions[field], value]
+      saving = true
+      try {
+        await validateRuleBudget({ ...settings, exceptions: { ...settings.exceptions, [field]: entries } })
+        await options.save("exceptions", entries, field)
+      } catch (error) {
+        inputError = error instanceof Error ? error.message : String(error)
+        return
+      } finally {
+        saving = false
+      }
     }
+    if (inputValue === typed) inputValue = ""
   }
 </script>
 
-<Row>
-  <Label>{browser.i18n.getMessage("excludeFromRedirecting") || "Excluded from redirecting"}</Label>
-</Row>
-<div dir="ltr">
-  <Row>
-    <div>
-      <Input
-        placeholder={inputPlaceholder}
-        aria-label="Add url exception input"
-        bind:value={inputValue}
-        on:keydown={e => {
-          if (e.key === "Enter") addException()
-        }}
-      />
-      <Select
-        bind:value={inputType}
-        values={[
-          { value: "url", name: "URL" },
-          { value: "regex", name: "Regex" },
-        ]}
-      />
-    </div>
-    <button class="add" on:click={addException} aria-label="Add the url exception">
+<div>
+  <form
+    class="exception-form"
+    onsubmit={event => {
+      event.preventDefault()
+      void addException()
+    }}
+  >
+    <Input
+      class="exception-value"
+      dir="ltr"
+      placeholder={inputPlaceholder}
+      aria-label={browser.i18n.getMessage("exceptionValue")}
+      inputmode={inputType === "url" ? "url" : "text"}
+      bind:value={inputValue}
+    />
+    <Select
+      class="exception-type"
+      aria-label={browser.i18n.getMessage("exceptionType")}
+      bind:value={inputType}
+      values={[
+        { value: "url", name: "URL" },
+        { value: "regex", name: browser.i18n.getMessage("regex") },
+      ]}
+    />
+    <button type="submit" class="add" disabled={saving} aria-label={browser.i18n.getMessage("addException")}>
       <AddIcon />
     </button>
-  </Row>
-  <hr />
-  <div class="checklist">
-    {#each [..._options.exceptions.url, ..._options.exceptions.regex] as exception}
-      <Row>
-        {exception}
-        <button class="add" on:click={() => removeException(exception)}>
+  </form>
+  {#if inputError}
+    <p role="status">{inputError}</p>
+  {/if}
+  {#each exceptionFields as field (field)}
+    {#each [...new Set(settings.exceptions[field])] as exception (exception)}
+      <div class="exception-entry">
+        <span dir="ltr">{exception}</span>
+        <button
+          type="button"
+          class="add"
+          disabled={saving}
+          onclick={() => removeException(field, exception)}
+          aria-label={browser.i18n.getMessage("removeItem", exception)}
+        >
           <CloseIcon />
         </button>
-      </Row>
-      <hr />
+      </div>
     {/each}
-  </div>
+  {/each}
 </div>
 
 <style>
+  .exception-form,
+  .exception-entry {
+    display: grid;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .exception-form {
+    grid-template-columns: minmax(0, 1fr) fit-content(45%) auto;
+    margin-block: 12px;
+  }
+
+  .exception-form :global(.exception-value) {
+    inline-size: 100%;
+  }
+
+  .exception-entry {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: 4px;
+    border-block-start: 1px solid var(--border-color);
+  }
+
   .add {
+    display: grid;
+    place-items: center;
     background-color: transparent;
-    border: none;
+    border: 1px solid transparent;
+    border-radius: 8px;
     color: var(--text);
     padding: 0;
-    margin: 0;
-    text-decoration: none;
-    display: inline-block;
     cursor: pointer;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+
+  .exception-form .add,
+  .add:hover:enabled {
+    background-color: var(--bg-secondary);
+    border-color: var(--border-color);
+  }
+
+  @media (max-width: 32rem) {
+    .exception-form {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .exception-form :global(.exception-value) {
+      grid-column: 1 / -1;
+    }
+
+    .exception-form :global(.exception-type) {
+      justify-self: start;
+    }
   }
 </style>

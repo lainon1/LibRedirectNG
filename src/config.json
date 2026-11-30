@@ -33,30 +33,21 @@
           "url": "https://materialio.us/"
         },
         "piped": {
-          "excludeTargets": [
-            2,
-            3
-          ],
+          "excludeTargets": [2, 3],
           "name": "Piped",
           "embeddable": true,
           "instanceList": true,
           "url": "https://github.com/TeamPiped/Piped"
         },
         "pipedMaterial": {
-          "excludeTargets": [
-            2,
-            3
-          ],
+          "excludeTargets": [2, 3],
           "name": "Piped-Material",
           "embeddable": false,
           "instanceList": true,
           "url": "https://github.com/mmjee/Piped-Material"
         },
         "poketube": {
-          "excludeTargets": [
-            2,
-            3
-          ],
+          "excludeTargets": [2, 3],
           "name": "Poke",
           "embeddable": true,
           "instanceList": true,
@@ -67,10 +58,7 @@
           "embeddable": false,
           "instanceList": true,
           "url": "https://sr.ht/~cadence/tube",
-          "excludeTargets": [
-            2,
-            3
-          ]
+          "excludeTargets": [2, 3]
         },
         "lightTube": {
           "name": "LightTube",
@@ -83,16 +71,10 @@
           "embeddable": false,
           "instanceList": true,
           "url": "https://github.com/migalmoreno/tubo",
-          "excludeTargets": [
-            2,
-            3
-          ]
+          "excludeTargets": [2, 3]
         },
         "freetube": {
-          "excludeTargets": [
-            2,
-            3
-          ],
+          "excludeTargets": [2, 3],
           "name": "FreeTube",
           "embeddable": false,
           "desktopApp": true,
@@ -100,10 +82,7 @@
           "url": "https://github.com/FreeTubeApp/FreeTube"
         },
         "opentubex": {
-          "excludeTargets": [
-            2,
-            3
-          ],
+          "excludeTargets": [2, 3],
           "name": "OpenTubeX",
           "embeddable": false,
           "desktopApp": true,
@@ -111,10 +90,7 @@
           "url": "https://github.com/OpenTubeX/OpenTubeX"
         },
         "yattee": {
-          "excludeTargets": [
-            2,
-            3
-          ],
+          "excludeTargets": [2, 3],
           "name": "Yattee",
           "embeddable": false,
           "desktopApp": true,
@@ -122,10 +98,7 @@
           "url": "https://github.com/yattee/yattee"
         },
         "freetubePwa": {
-          "excludeTargets": [
-            2,
-            3
-          ],
+          "excludeTargets": [2, 3],
           "name": "FreeTube PWA",
           "embeddable": false,
           "instanceList": false,
@@ -142,13 +115,30 @@
           "embeddable": false,
           "instanceList": true,
           "url": "https://github.com/n-ce/ytify/"
+        },
+        "vivid": {
+          "name": "Vivid",
+          "embeddable": true,
+          "instanceList": true,
+          "excludeTargets": [1, 2],
+          "url": "https://github.com/TeamVivid/Vivid"
+        },
+        "typetype": {
+          "name": "TypeType",
+          "embeddable": false,
+          "instanceList": true,
+          "excludeTargets": [1, 2],
+          "url": "https://github.com/TypeType-Video/TypeType"
         }
       },
       "targets": [
-        "^https?:\\/{2}(www\\.|m\\.)?youtube.com(\\/|$)(?!iframe_api\\/|redirect\\/)",
-        "^https?:\\/{2}img\\.youtube.com\\/vi\\/.*\\/..*",
-        "^https?:\\/{2}(i|s)\\.ytimg.com\\/vi\\/.*\\/..*",
-        "^https?:\\/{2}(www\\.)?youtube.com\\/watch?v=..*",
+        {
+          "pattern": "^https?://(?:www\\.|m\\.)?youtube\\.com/",
+          "excludeUrls": ["^https?://(?:www\\.|m\\.)?youtube\\.com/(?:redirect|iframe_api)(?:[/?#]|$)"]
+        },
+        "^https?://img\\.youtube\\.com/vi/[^?#]*/[^/?#]",
+        "^https?://[is]\\.ytimg\\.com/vi/[^?#]*/[^/?#]",
+        "^https?://(?:www\\.)?youtube\\.com/watch\\?v=..*",
         "^https?:\\/{2}(www\\.)?youtu\\.be\\/..*",
         "^https?:\\/{2}(www\\.)?(youtube|youtube-nocookie)\\.com\\/embed\\/..*"
       ],
@@ -190,11 +180,15 @@
           "desktopApp": true,
           "instanceList": false,
           "url": "https://github.com/FreeTubeApp/FreeTube"
+        },
+        "typetypeMusic": {
+          "name": "TypeType",
+          "embeddable": false,
+          "instanceList": true,
+          "url": "https://github.com/TypeType-Video/TypeType"
         }
       },
-      "targets": [
-        "^https?:\\/{2}music\\.youtube\\.com\\/"
-      ],
+      "targets": ["^https?:\\/{2}music\\.youtube\\.com\\/"],
       "name": "YT Music",
       "options": {
         "enabled": false,
@@ -230,7 +224,7 @@
         "^https?:\\/{2}platform\\.twitter\\.com/embed\\/",
         "^https?:\\/{2}t\\.co\\/"
       ],
-      "name": "Twitter",
+      "name": "𝕏",
       "options": {
         "enabled": false,
         "redirectType": "main_frame",
@@ -239,9 +233,9 @@
         "instance": "public",
         "redirectOnlyInIncognito": false
       },
-      "imageType": "svg",
+      "imageType": "svgMono",
       "embeddable": true,
-      "url": "https://twitter.com"
+      "url": "https://x.com"
     },
     "chatGpt": {
       "frontends": {
@@ -256,7 +250,7 @@
           "url": "https://lumo.proton.me/"
         }
       },
-      "targets": ["^https?:\\/{2}chatgpt\\.com"],
+      "targets": ["^https?:\\/{2}chatgpt\\.com\\/"],
       "name": "ChatGPT",
       "options": {
         "enabled": false,
@@ -280,9 +274,7 @@
           "url": "https://codeberg.org/bg443/skylib-backend"
         }
       },
-      "targets": [
-        "^https?:\\/{2}bsky\\.app\\/"
-      ],
+      "targets": ["^https?:\\/{2}bsky\\.app\\/"],
       "name": "Bluesky",
       "options": {
         "enabled": false,
@@ -324,11 +316,24 @@
           "instanceList": false,
           "url": "https://github.com/burhan-syed/troddit",
           "localhost": false
+        },
+        "kddit": {
+          "name": "kddit",
+          "instanceList": true,
+          "url": "https://github.com/kzarist/kddit"
         }
       },
       "targets": [
-        "^https?:\\/{2}(www\\.|old\\.|np\\.|new\\.|amp\\.)?(reddit|reddittorjg6rue252oqsxryoxengawnmo46qy4kyii5wtqnwfj4ooad)\\.(com|onion)(?=\\/u(ser)?\\/|\\/r\\/|\\/search|\\/new|\\/comments\\/|\\/?$)",
-        "^https?:\\/{2}((i|(external-)?preview)\\.)?redd\\.it"
+        {
+          "pattern": "^https?://(?:(?:www|old|np|new|amp)\\.)?[a-z0-9]+\\.(?:com|onion)(?:/u(?:ser)?/|/r/|/search|/new|/comments/|/?$)",
+          "includeDomains": [
+            "reddit.com",
+            "reddit.onion",
+            "reddittorjg6rue252oqsxryoxengawnmo46qy4kyii5wtqnwfj4ooad.com",
+            "reddittorjg6rue252oqsxryoxengawnmo46qy4kyii5wtqnwfj4ooad.onion"
+          ]
+        },
+        "^https?:\\/{2}((i|(external-)?preview)\\.)?redd\\.it\\/"
       ],
       "name": "Reddit",
       "options": {
@@ -356,10 +361,7 @@
           "url": "https://codeberg.org/jessienyan/booruview"
         }
       },
-      "targets": [
-        "^https?:\\/{2}(www\\.)?gelbooru\\.com\\/",
-        "^https?:\\/{2}img[0-9]+\\.gelbooru\\.com\\/"
-      ],
+      "targets": ["^https?:\\/{2}(www\\.)?gelbooru\\.com\\/", "^https?:\\/{2}img[0-9]+\\.gelbooru\\.com\\/"],
       "name": "Gelbooru",
       "options": {
         "enabled": false,
@@ -386,7 +388,7 @@
       "targets": [
         "^https?:\\/{2}(media\\.|assets\\.|static\\.)?tumblr\\.com\\/",
         "^https?:\\/{2}[0-9]+\\.media\\.tumblr\\.com\\/",
-        "^https?:\\/{2}(www\\.)?(.*)\\.tumblr.com\\/"
+        "^https?://(?:[a-zA-Z0-9-]+\\.)+tumblr\\.com/"
       ],
       "name": "Tumblr",
       "options": {
@@ -418,9 +420,7 @@
           "localhost": false
         }
       },
-      "targets": [
-        "^https?:\\/{2}(www\\.|clips\\.)?twitch\\.(tv|com)\\/"
-      ],
+      "targets": ["^https?:\\/{2}(www\\.|clips\\.)?twitch\\.(tv|com)\\/"],
       "name": "Twitch",
       "options": {
         "enabled": false,
@@ -449,9 +449,7 @@
           "localhost": false
         }
       },
-      "targets": [
-        "^https?:\\/{2}(www\\.)?tiktok\\.com\\/"
-      ],
+      "targets": ["^https?:\\/{2}(www\\.)?tiktok\\.com\\/"],
       "name": "TikTok",
       "options": {
         "enabled": false,
@@ -478,9 +476,7 @@
           "localhost": false
         }
       },
-      "targets": [
-        "^https?:\\/{2}(www\\.)?instagram\\.com"
-      ],
+      "targets": ["^https?:\\/{2}(www\\.)?instagram\\.com\\/"],
       "name": "Instagram",
       "options": {
         "enabled": false,
@@ -502,9 +498,7 @@
           "localhost": true
         }
       },
-      "targets": [
-        "^https?:\\/{2}(www\\.|m\\.)?imdb\\.com"
-      ],
+      "targets": ["^https?:\\/{2}(www\\.|m\\.)?imdb\\.com\\/"],
       "name": "IMDb",
       "options": {
         "enabled": false,
@@ -524,10 +518,7 @@
           "url": "https://0xacab.org/johnxina/mikuinvidious"
         }
       },
-      "targets": [
-        "^https?:\\/{2}(www\\.|space\\.)?bilibili\\.com\\/",
-        "^https?:\\/{2}b23\\.tv\\/"
-      ],
+      "targets": ["^https?:\\/{2}(www\\.|space\\.)?bilibili\\.com\\/", "^https?:\\/{2}b23\\.tv\\/"],
       "name": "Bilibili",
       "options": {
         "enabled": false,
@@ -562,9 +553,7 @@
           "url": "https://github.com/asadahimeka/pixiv-viewer"
         }
       },
-      "targets": [
-        "^https?:\\/{2}(www\\.)?pixiv\\.net\\/"
-      ],
+      "targets": ["^https?:\\/{2}(www\\.)?pixiv\\.net\\/"],
       "options": {
         "enabled": false,
         "unsupportedUrls": "bypass",
@@ -587,9 +576,7 @@
           "url": "https://codeberg.org/phantom-org/phantom"
         }
       },
-      "targets": [
-        "^https?:\\/{2}([a-zA-Z0-9-]+\\.)?(fandom|wikia)\\.com(?=\\/wiki|\\/?$)"
-      ],
+      "targets": ["^https?:\\/{2}([a-zA-Z0-9-]+\\.)?(fandom|wikia)\\.com(?:\\/wiki|\\/?$)"],
       "name": "Fandom",
       "options": {
         "enabled": false,
@@ -611,9 +598,7 @@
           "embeddable": true
         }
       },
-      "targets": [
-        "^https?:\\/{2}([im]\\.)?(stack\\.)?imgur\\.(com|io)\\/"
-      ],
+      "targets": ["^https?:\\/{2}([im]\\.)?(stack\\.)?imgur\\.(com|io)\\/"],
       "name": "Imgur",
       "options": {
         "enabled": false,
@@ -650,8 +635,11 @@
         }
       },
       "targets": [
-        "^https?:\\/{2}i\\.pinimg\\.com",
-        "^https?:\\/{2}((?!api\\.)[a-zA-Z]+\\.)?pinterest\\.com"
+        "^https?:\\/{2}i\\.pinimg\\.com\\/",
+        {
+          "pattern": "^https?:\\/{2}([a-zA-Z]+\\.)?pinterest\\.com\\/",
+          "excludeDomains": ["api.pinterest.com"]
+        }
       ],
       "options": {
         "enabled": false,
@@ -679,9 +667,7 @@
           "url": "https://git.maid.zone/stuff/soundcloak"
         }
       },
-      "targets": [
-        "^https?:\\/{2}soundcloud\\.com"
-      ],
+      "targets": ["^https?:\\/{2}soundcloud\\.com\\/"],
       "name": "SoundCloud",
       "options": {
         "enabled": false,
@@ -702,10 +688,7 @@
           "url": "https://forgejo.sny.sh/sun/Tent"
         }
       },
-      "targets": [
-        "^https?:\\/{2}(.*\\.)?bandcamp\\.com\\/",
-        "^https?:\\/{2}(f4|t4)\\.bcbits\\.com\\/"
-      ],
+      "targets": ["^https?://(?:[a-zA-Z0-9-]+\\.)*bandcamp\\.com/", "^https?:\\/{2}(f4|t4)\\.bcbits\\.com\\/"],
       "name": "Bandcamp",
       "options": {
         "enabled": false,
@@ -724,9 +707,7 @@
           "url": "https://github.com/Davilarek/TekstoLibre"
         }
       },
-      "targets": [
-        "^https?:\\/{2}(www\\.)?tekstowo\\.pl\\/"
-      ],
+      "targets": ["^https?:\\/{2}(www\\.)?tekstowo\\.pl\\/"],
       "name": "Tekstowo.pl",
       "options": {
         "enabled": false,
@@ -752,9 +733,7 @@
           "localhost": false
         }
       },
-      "targets": [
-        "^https?:\\/{2}(www\\.)?genius\\.com\\/"
-      ],
+      "targets": ["^https?:\\/{2}(www\\.)?genius\\.com\\/"],
       "name": "Genius",
       "options": {
         "enabled": false,
@@ -790,7 +769,7 @@
         }
       },
       "targets": [
-        "^https:\\/{2}([a-zA-Z0-9-]+\\.)?medium\\.com",
+        "^https:\\/{2}([a-zA-Z0-9-]+\\.)?medium\\.com\\/",
         "^https?:\\/{2}towardsdatascience\\.com\\/",
         "^https?:\\/{2}uxdesign\\.cc\\/",
         "^https?:\\/{2}uxplanet\\.org\\/",
@@ -830,9 +809,7 @@
           "localhost": true
         }
       },
-      "targets": [
-        "^https?:\\/{2}([a-zA-Z0-9-]+\\.)*quora\\.com\\/"
-      ],
+      "targets": ["^https?:\\/{2}([a-zA-Z0-9-]+\\.)*quora\\.com\\/"],
       "name": "Quora",
       "options": {
         "enabled": false,
@@ -878,7 +855,17 @@
       },
       "targets": [
         "^https?:\\/{2}(www\\.)?([a-zA-Z]+\\.)?stackoverflow\\.com\\/",
-        "^https?:\\/{2}((?!(api|data|blog)\\.)[a-zA-Z0-9-]+\\.(meta\\.)?)?stackexchange\\.com\\/",
+        {
+          "pattern": "^https?:\\/{2}([a-zA-Z0-9-]+\\.(meta\\.)?)?stackexchange\\.com\\/",
+          "excludeDomains": [
+            "api.stackexchange.com",
+            "api.meta.stackexchange.com",
+            "data.stackexchange.com",
+            "data.meta.stackexchange.com",
+            "blog.stackexchange.com",
+            "blog.meta.stackexchange.com"
+          ]
+        },
         "^https?:\\/{2}(www\\.)?([a-zA-Z]+\\.)?(askubuntu\\.com|mathoverflow\\.net|serverfault\\.com|stackapps\\.com|superuser\\.com)\\/"
       ],
       "name": "Stack Overflow",
@@ -900,9 +887,7 @@
           "url": "https://github.com/HookedBehemoth/neuters"
         }
       },
-      "targets": [
-        "^https?:\\/{2}(www\\.)?reuters\\.com\\/"
-      ],
+      "targets": ["^https?:\\/{2}(www\\.)?reuters\\.com\\/"],
       "name": "Reuters",
       "options": {
         "enabled": false,
@@ -921,9 +906,7 @@
           "url": "https://codeberg.org/cobra/Suds"
         }
       },
-      "targets": [
-        "^https?:\\/{2}(www\\.)?snopes\\.com\\/"
-      ],
+      "targets": ["^https?:\\/{2}(www\\.)?snopes\\.com\\/"],
       "name": "Snopes",
       "options": {
         "enabled": false,
@@ -942,9 +925,7 @@
           "url": "https://codeberg.org/cobra/UNfunny"
         }
       },
-      "targets": [
-        "^https?:\\/{2}(www\\.)?ifunny\\.co\\/"
-      ],
+      "targets": ["^https?:\\/{2}(www\\.)?ifunny\\.co\\/"],
       "name": "iFunny",
       "options": {
         "enabled": false,
@@ -968,9 +949,7 @@
           "url": "https://gitfield.org/fsky/mezzo"
         }
       },
-      "targets": [
-        "^https?:\\/{2}(www\\.)?tenor\\.com\\/"
-      ],
+      "targets": ["^https?:\\/{2}(www\\.)?tenor\\.com\\/", "^https?://media(?:1)?\\.tenor\\.com/"],
       "name": "Tenor",
       "options": {
         "enabled": false,
@@ -989,9 +968,7 @@
           "url": "https://codeberg.org/cobra/MeMe"
         }
       },
-      "targets": [
-        "^https?:\\/{2}(www\\.)?knowyourmeme\\.com\\/"
-      ],
+      "targets": ["^https?:\\/{2}(www\\.)?knowyourmeme\\.com\\/"],
       "name": "KnowYourMeme",
       "options": {
         "enabled": false,
@@ -1010,9 +987,7 @@
           "url": "https://codeberg.org/cobra/rural-dict"
         }
       },
-      "targets": [
-        "^https?:\\/{2}(www\\.)?urbandictionary\\.com\\/"
-      ],
+      "targets": ["^https?:\\/{2}(www\\.)?urbandictionary\\.com\\/"],
       "name": "Urban Dictionary",
       "options": {
         "enabled": false,
@@ -1023,6 +998,24 @@
       "imageType": "svg",
       "url": "https://urbandictionary.com"
     },
+    "spanishDict": {
+      "frontends": {
+        "sdict": {
+          "name": "sdict",
+          "instanceList": true,
+          "url": "https://github.com/sloria/sdict"
+        }
+      },
+      "targets": ["^https?://(?:www\\.)?spanishdict\\.com/(?:[?#]|$|(?:translate|examples)/[^/?#]+/?(?:[?#]|$))"],
+      "name": "SpanishDict",
+      "options": {
+        "enabled": false,
+        "frontend": "sdict",
+        "unsupportedUrls": "bypass",
+        "redirectOnlyInIncognito": false
+      },
+      "url": "https://www.spanishdict.com"
+    },
     "goodreads": {
       "frontends": {
         "biblioReads": {
@@ -1032,9 +1025,7 @@
           "localhost": true
         }
       },
-      "targets": [
-        "^https?:\\/{2}(www\\.)?goodreads\\.com\\/"
-      ],
+      "targets": ["^https?:\\/{2}(www\\.)?goodreads\\.com\\/"],
       "name": "Goodreads",
       "options": {
         "enabled": false,
@@ -1065,9 +1056,7 @@
           "url": "https://indestructables.codeberg.page"
         }
       },
-      "targets": [
-        "^https?:\\/{2}(www\\.)?instructables\\.com\\/"
-      ],
+      "targets": ["^https?:\\/{2}(www\\.)?instructables\\.com\\/"],
       "options": {
         "enabled": false,
         "unsupportedUrls": "bypass",
@@ -1095,9 +1084,7 @@
           "url": "codeberg.org/bnyro/wikiviewer"
         }
       },
-      "targets": [
-        "^https?:\\/{2}([a-z]+\\.)*wikipedia\\.org\\/?"
-      ],
+      "targets": ["^https?:\\/{2}([a-z]+\\.)*wikipedia\\.org\\/"],
       "name": "Wikipedia",
       "options": {
         "enabled": false,
@@ -1116,9 +1103,7 @@
           "url": "https://github.com/ticky/wayback-classic"
         }
       },
-      "targets": [
-        "^https?:\\/{2}web\\.archive\\.org\\/"
-      ],
+      "targets": ["^https?:\\/{2}web\\.archive\\.org\\/"],
       "name": "Wayback Machine",
       "options": {
         "enabled": false,
@@ -1137,9 +1122,7 @@
           "url": "https://github.com/Dragynfruit/pasted"
         }
       },
-      "targets": [
-        "^https?:\\/{2}pastebin\\.com\\/"
-      ],
+      "targets": ["^https?:\\/{2}pastebin\\.com\\/"],
       "name": "Pastebin",
       "options": {
         "enabled": false,
@@ -1159,64 +1142,50 @@
           "instanceList": true,
           "url": "https://github.com/searxng/searxng",
           "localhost": true,
-          "excludeTargets": [
-            2,
-            3
-          ]
+          "excludeTargets": [2, 3]
         },
         "whoogle": {
           "name": "Whoogle",
           "instanceList": true,
           "url": "https://benbusby.com/projects/whoogle-search/",
-          "excludeTargets": [
-            2,
-            3
-          ]
+          "excludeTargets": [2, 3]
         },
         "librey": {
           "name": "LibreY",
           "instanceList": true,
           "url": "https://github.com/Ahwxorg/librey/",
-          "excludeTargets": [
-            2,
-            3
-          ]
+          "excludeTargets": [2, 3]
         },
         "4get": {
           "name": "4get",
           "instanceList": true,
           "url": "https://git.lolcat.ca/lolcat/4get",
-          "excludeTargets": [
-            2,
-            3
-          ]
+          "excludeTargets": [2, 3]
         },
         "websurfx": {
           "name": "Websurfx",
           "instanceList": true,
           "url": "https://github.com/neon-mmd/websurfx",
-          "excludeTargets": [
-            2,
-            3
-          ]
+          "excludeTargets": [2, 3]
         },
         "degoog": {
           "name": "Degoog",
           "instanceList": true,
           "url": "https://github.com/degoog-org/degoog",
-          "excludeTargets": [
-            2,
-            3
-          ]
+          "excludeTargets": [2, 3]
         }
       },
       "targets": [
-        "^https?:\\/{2}search\\.libredirect\\.invalid",
+        "^https?:\\/{2}search\\.libredirect\\.invalid\\/",
         "^https?:\\/{2}libredirect\\.github\\.io\\/\\?q",
-        "^https?:\\/{2}(www\\.)?google\\.com\\/search\\?(?!([^#]*&)?vsrid=)",
+        {
+          "pattern": "^https?://(?:www\\.)?google\\.com/search\\?",
+          "excludeUrls": ["^https?://(?:www\\.)?google\\.com/search\\?(?:[^#]*&)?vsrid="]
+        },
         "^https?:\\/{2}(www\\.)?bing\\.com\\/search\\?"
       ],
       "name": "Search",
+      "nameMessage": "serviceNameSearch",
       "options": {
         "enabled": false,
         "frontend": "searxng",
@@ -1256,9 +1225,10 @@
       },
       "targets": [
         "^https?:\\/{2}translate\\.google(\\.[a-z]{2,3}){1,2}\\/",
-        "^https?:\\/{2}translate\\.libredirect\\.invalid"
+        "^https?:\\/{2}translate\\.libredirect\\.invalid\\/"
       ],
       "name": "Translate",
+      "nameMessage": "serviceNameTranslate",
       "options": {
         "enabled": false,
         "frontend": "simplyTranslate",
@@ -1279,7 +1249,7 @@
       },
       "targets": [
         "^https?:\\/{2}lens\\.google(\\.[a-z]{2,3}){1,2}\\/",
-        "^https?:\\/{2}googlelens\\.libredirect\\.invalid"
+        "^https?:\\/{2}googlelens\\.libredirect\\.invalid\\/"
       ],
       "name": "Google Lens",
       "options": {
@@ -1308,10 +1278,10 @@
         }
       },
       "targets": [
-        "^https?:\\/{2}maps\\.libredirect\\.invalid",
+        "^https?:\\/{2}maps\\.libredirect\\.invalid\\/",
         "^https?:\\/{2}(www\\.)?maps\\.google(\\.[a-z]{2,3}){1,2}\\/",
-        "^https?:\\/{2}(www\\.)?google(\\.[a-z]{2,3}){1,2}\\/maps\\/?",
-        "^https?:\\/{2}consent\\.google\\.com.*maps\\.google"
+        "^https?:\\/{2}(www\\.)?google(\\.[a-z]{2,3}){1,2}\\/maps(?:[/?#]|$)",
+        "^https?://consent\\.google\\.com/.*maps\\.google"
       ],
       "name": "Google Maps",
       "options": {
@@ -1326,6 +1296,7 @@
     },
     "meet": {
       "name": "Meet",
+      "nameMessage": "serviceNameMeet",
       "frontends": {
         "jitsi": {
           "name": "Jitsi",
@@ -1333,9 +1304,7 @@
           "url": "https://jitsi.org"
         }
       },
-      "targets": [
-        "^https?:\\/{2}meet\\.libredirect\\.invalid\\/"
-      ],
+      "targets": ["^https?:\\/{2}meet\\.libredirect\\.invalid\\/"],
       "options": {
         "enabled": false,
         "unsupportedUrls": "bypass",
@@ -1354,11 +1323,12 @@
         }
       },
       "targets": [
-        "^https?:\\/{2}send\\.libredirect\\.invalid",
+        "^https?:\\/{2}send\\.libredirect\\.invalid\\/",
         "^https?:\\/{2}send\\.firefox\\.com\\/?$",
         "^https?:\\/{2}sendfiles\\.online\\/?$"
       ],
       "name": "Send Files",
+      "nameMessage": "serviceNameSendFiles",
       "options": {
         "enabled": false,
         "unsupportedUrls": "bypass",
@@ -1386,10 +1356,9 @@
           "url": "https://github.com/lus/pasty"
         }
       },
-      "targets": [
-        "^https?:\\/{2}paste\\.libredirect\\.invalid"
-      ],
+      "targets": ["^https?:\\/{2}paste\\.libredirect\\.invalid\\/"],
       "name": "Paste Text",
+      "nameMessage": "serviceNamePasteText",
       "options": {
         "enabled": false,
         "unsupportedUrls": "bypass",
@@ -1407,8 +1376,9 @@
           "url": "https://cryptpad.org"
         }
       },
-      "targets": ["^https?:\\/{2}office\\.libredirect\\.invalid"],
+      "targets": ["^https?:\\/{2}office\\.libredirect\\.invalid\\/"],
       "name": "Office",
+      "nameMessage": "serviceNameOffice",
       "options": {
         "enabled": false,
         "unsupportedUrls": "bypass",
@@ -1431,9 +1401,7 @@
           "url": "https://github.com/BenoitBellegarde/UltimateTab"
         }
       },
-      "targets": [
-        "^https?:\\/{2}(tabs\\.|www\\.)?ultimate-guitar\\.com"
-      ],
+      "targets": ["^https?:\\/{2}(tabs\\.|www\\.)?ultimate-guitar\\.com\\/"],
       "name": "Ultimate Guitar",
       "options": {
         "enabled": false,
@@ -1452,9 +1420,7 @@
           "url": "https://0xacab.org/johnxina/rat"
         }
       },
-      "targets": [
-        "^https?:\\/{2}tieba\\.baidu\\.com"
-      ],
+      "targets": ["^https?:\\/{2}tieba\\.baidu\\.com\\/"],
       "name": "Baidu Tieba",
       "options": {
         "enabled": false,
@@ -1473,9 +1439,7 @@
           "url": "https://git.sr.ht/~nixgoat/shoelace"
         }
       },
-      "targets": [
-        "^https?:\\/{2}(www\\.)?threads\\.(net|com)"
-      ],
+      "targets": ["^https?:\\/{2}(www\\.)?threads\\.(net|com)\\/"],
       "name": "Threads",
       "options": {
         "enabled": false,
@@ -1494,9 +1458,7 @@
           "url": "https://codeberg.org/skunky/skunkyart"
         }
       },
-      "targets": [
-        "^https?:\\/{2}(www\\.)?deviantart\\.com"
-      ],
+      "targets": ["^https?:\\/{2}(www\\.)?deviantart\\.com\\/"],
       "name": "DeviantArt",
       "options": {
         "enabled": false,
@@ -1520,9 +1482,7 @@
           "url": "https://git.private.coffee/PrivateCoffee/ducksforducks"
         }
       },
-      "targets": [
-        "^https?:\\/{2}(www\\.)?geeksforgeeks\\.org"
-      ],
+      "targets": ["^https?:\\/{2}(www\\.)?geeksforgeeks\\.org\\/"],
       "name": "GeeksforGeeks",
       "options": {
         "enabled": false,
@@ -1541,9 +1501,7 @@
           "url": "https://git.bloat.cat/gospodin/koub"
         }
       },
-      "targets": [
-        "^https?:\\/{2}(www\\.)?coub\\.com"
-      ],
+      "targets": ["^https?:\\/{2}(www\\.)?coub\\.com\\/"],
       "name": "Coub",
       "options": {
         "enabled": false,
@@ -1562,9 +1520,7 @@
           "url": "https://github.com/NoUmlautsAllowed/gocook"
         }
       },
-      "targets": [
-        "^https?:\\/{2}(www\\.)?chefkoch\\.de"
-      ],
+      "targets": ["^https?:\\/{2}(www\\.)?chefkoch\\.de\\/"],
       "name": "Chefkoch",
       "options": {
         "enabled": false,

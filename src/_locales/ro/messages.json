@@ -1,10 +1,10 @@
 {
     "extensionName": {
-        "message": "LibRedirect",
+        "message": "LibRedirectNG",
         "description": "name of the extension"
     },
     "extensionDescription": {
-        "message": "O extensie web care redirecționează site-urile populare către frontend-uri și backend-uri alternative prietenoase cu confidențialitatea",
+        "message": "Extensie care redirecționează site-urile populare către interfețe și servicii care respectă confidențialitatea",
         "description": "description of the extension"
     },
     "switchInstance": {
@@ -16,7 +16,7 @@
         "description": "used in the popup"
     },
     "general": {
-        "message": "General",
+        "message": "Generale",
         "description": "used in the settings page"
     },
     "theme": {
@@ -32,11 +32,11 @@
         "description": "used in the settings page"
     },
     "auto": {
-        "message": "Auto",
+        "message": "Automat",
         "description": "used in the settings page"
     },
     "excludeFromRedirecting": {
-        "message": "Excluded from redirecting",
+        "message": "Exclude de la redirecționare",
         "description": "used in the settings page"
     },
     "importSettings": {
@@ -56,11 +56,11 @@
         "description": "used in the settings page"
     },
     "showInPopup": {
-        "message": "Show in popup",
+        "message": "Afișează în fereastra extensiei",
         "description": "used in the settings page"
     },
     "frontend": {
-        "message": "Frontend",
+        "message": "Interfață",
         "description": "used in the settings page"
     },
     "redirectType": {
@@ -80,17 +80,17 @@
         "description": "used in the settings page"
     },
     "addYourFavoriteInstances": {
-        "message": "Add your favorite instances",
+        "message": "Adaugă instanțele preferate",
         "description": "used in the settings page"
     },
     "copyOriginal": {
-        "message": "Copy Original"
+        "message": "Copiază linkul original"
     },
     "copied": {
         "message": "Copiat"
     },
     "redirectToOriginal": {
-        "message": "Redirect to original",
+        "message": "Redirecționează la original",
         "description": "Used in context menus when right clicking on a page/tab"
     },
     "redirectLink": {
@@ -98,7 +98,7 @@
         "description": "Used in context menus when right clicking on a hyperlink"
     },
     "about": {
-        "message": "About"
+        "message": "Despre"
     },
     "unsupportedIframesHandling": {
         "message": "Manipulare embeds neacceptată"
@@ -110,40 +110,40 @@
         "message": "Dezactivează"
     },
     "pingInstances": {
-        "message": "Ping Instances"
+        "message": "Verifică răspunsul instanțelor"
     },
     "exportSettingsToSync": {
-        "message": "Export Settings to Sync"
+        "message": "Exportă setările în spațiul de sincronizare"
     },
     "importSettingsFromSync": {
-        "message": "Import Settings from Sync"
+        "message": "Importă setările din spațiul de sincronizare"
     },
     "services": {
-        "message": "Services"
+        "message": "Servicii"
     },
     "service": {
-        "message": "Service"
+        "message": "Serviciu"
     },
     "bookmarksMenu": {
-        "message": "Bookmarks menu"
+        "message": "Meniu de marcaje"
     },
     "redirectOnlyInIncognito": {
-        "message": "Redirect Only in Incognito"
+        "message": "Redirecționează numai în modul incognito"
     },
     "bypass": {
-        "message": "Bypass"
+        "message": "Ocolește"
     },
     "block": {
-        "message": "Block"
+        "message": "Blochează"
     },
     "searchHint": {
-        "message": "Set LibRedirect as Default Search Engine. For how to do in chromium browsers, click <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>here</a>."
+        "message": "Setează LibRedirectNG ca motor de căutare implicit. Pentru instrucțiuni în browserele Chromium, apasă <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>aici</a>."
     },
     "redirect": {
-        "message": "Redirect"
+        "message": "Redirecționează"
     },
     "redirectGoogle": {
-        "message": "Redirectare Google"
+        "message": "Redirecționează Google și Bing"
     },
     "search_frontend": {
         "message": "Căutare Frontend"
@@ -152,6 +152,284 @@
         "message": "Servicii Căutare"
     },
     "embedFrontend": {
-        "message": "Embed Frontend"
+        "message": "Interfață pentru încorporare"
+    },
+    "settingsAppearance": {
+        "message": "Aspect"
+    },
+    "settingsRedirectBehavior": {
+        "message": "Comportamentul redirecționărilor"
+    },
+    "settingsBackup": {
+        "message": "Copie de rezervă și restaurare"
+    },
+    "settingsResetConfirmation": {
+        "message": "Setările serviciilor, instanțele selectate și excepțiile vor fi înlocuite cu valorile implicite."
+    },
+    "settingsResetFailed": {
+        "message": "LibRedirectNG nu a putut reseta setările. Încearcă din nou."
+    },
+    "cancel": {
+        "message": "Anulează"
+    },
+    "serviceInstances": {
+        "message": "Instanțe"
+    },
+    "frontendWebsite": {
+        "message": "Site-ul proiectului"
+    },
+    "mv3RulesDisabled": {
+        "message": "Redirecționările automate sunt dezactivate pentru acest serviciu."
+    },
+    "selectedInstances": {
+        "message": "Instanțe selectate"
+    },
+    "publicInstances": {
+        "message": "Instanțe publice"
+    },
+    "clearSelectedInstances": {
+        "message": "Elimină instanțele selectate"
+    },
+    "newInstanceUrl": {
+        "message": "Adresa URL a noii instanțe"
+    },
+    "addInstance": {
+        "message": "Adaugă o instanță"
+    },
+    "removeInstance": {
+        "message": "Elimină instanța"
+    },
+    "addAllInstances": {
+        "message": "Adaugă toate instanțele"
+    },
+    "noSelectedInstances": {
+        "message": "Nicio instanță selectată."
+    },
+    "publicInstancesDisabled": {
+        "message": "Preluarea instanțelor publice este dezactivată în setările generale."
+    },
+    "noPublicInstances": {
+        "message": "Nicio instanță publică nu este listată pentru această interfață."
+    },
+    "instanceSelected": {
+        "message": "Selectată"
+    },
+    "instanceCustom": {
+        "message": "Personalizată"
+    },
+    "popupActionFailed": {
+        "message": "Acțiunea nu a putut fi finalizată. Redeschide LibRedirectNG și încearcă din nou."
+    },
+    "mv3SearchHint": {
+        "message": "Tastează $keyword$ în bara de adrese și apasă Tab pentru a căuta cu LibRedirectNG.",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "Regulile de redirecționare automată sunt instalate."
+    },
+    "mv3RulesPartial": {
+        "message": "Unele reguli de redirecționare automată nu au putut fi instalate."
+    },
+    "mv3RulesUnavailable": {
+        "message": "Nu sunt instalate reguli de redirecționare automată pentru acest serviciu."
+    },
+    "mv3RulesIncognito": {
+        "message": "Redirecționările automate sunt configurate numai pentru filele incognito."
+    },
+    "mv3RulesError": {
+        "message": "Browserul nu a putut actualiza regulile de redirecționare automată."
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "Regulile de redirecționare automată nu au putut fi verificate."
+    },
+    "mv3RulesChecking": {
+        "message": "Se verifică regulile de redirecționare automată…"
+    },
+    "autoPickFailed": {
+        "message": "Nicio instanță disponibilă nu a răspuns cu succes."
+    },
+    "invalidExceptionUrl": {
+        "message": "Introdu o adresă URL HTTP sau HTTPS validă."
+    },
+    "invalidExceptionRegex": {
+        "message": "Introdu o expresie regulată validă."
+    },
+    "remove": {
+        "message": "Elimină"
+    },
+    "disableTwimg": {
+        "message": "Nu redirecționa twimg.com"
+    },
+    "settingsSaveFailed": {
+        "message": "Setările nu au putut fi salvate."
+    },
+    "settingsLoadFailed": {
+        "message": "Setările nu au putut fi încărcate."
+    },
+    "loading": {
+        "message": "Se încarcă…"
+    },
+    "tryAgain": {
+        "message": "Încearcă din nou"
+    },
+    "loadingPublicInstances": {
+        "message": "Se încarcă instanțele publice…"
+    },
+    "publicInstancesUnavailable": {
+        "message": "Instanțele publice nu sunt disponibile. Poți totuși adăuga manual o instanță."
+    },
+    "redirecting": {
+        "message": "Se redirecționează…"
+    },
+    "openDestination": {
+        "message": "Deschide destinația"
+    },
+    "redirectBlocked": {
+        "message": "Blocat de LibRedirectNG."
+    },
+    "redirectFailed": {
+        "message": "LibRedirectNG nu a putut finaliza această redirecționare."
+    },
+    "addException": {
+        "message": "Adaugă o excepție"
+    },
+    "exceptionValue": {
+        "message": "Adresa URL sau tiparul excepției"
+    },
+    "regex": {
+        "message": "Expresie regulată"
+    },
+    "removeItem": {
+        "message": "Elimină $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "Adaugă $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "Activează $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "Aceste setări au fost exportate din altă versiune. Verifică-le după import."
+    },
+    "settingsImportFailed": {
+        "message": "Setările nu au putut fi importate."
+    },
+    "settingsSyncExported": {
+        "message": "Setările au fost exportate în spațiul de sincronizare."
+    },
+    "settingsSyncExportFailed": {
+        "message": "Setările nu au putut fi exportate în spațiul de sincronizare."
+    },
+    "settingsSyncImported": {
+        "message": "Setările au fost importate din spațiul de sincronizare."
+    },
+    "settingsSyncImportFailed": {
+        "message": "Setările nu au putut fi importate din spațiul de sincronizare."
+    },
+    "noSyncedSettings": {
+        "message": "Nu s-au găsit setări sincronizate."
+    },
+    "redirectInNewTab": {
+        "message": "Redirecționează într-o filă nouă"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "Redirecționează la original într-o filă nouă"
+    },
+    "bypassInNewTab": {
+        "message": "Ocolește într-o filă nouă"
+    },
+    "noSelectOptions": {
+        "message": "Nicio opțiune"
+    },
+    "selectOptionSelected": {
+        "message": "Selectat: $option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "Opțiune focalizată: $option$. Rezultate: $count$.",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "Tastează pentru a filtra opțiunile sau apasă săgeata în jos pentru a deschide lista."
+    },
+    "autoPickInstance": {
+        "message": "Alege automat o instanță"
+    },
+    "serviceNameSearch": {
+        "message": "Căutare"
+    },
+    "serviceNameTranslate": {
+        "message": "Traducere"
+    },
+    "serviceNameMeet": {
+        "message": "Întâlniri"
+    },
+    "serviceNameSendFiles": {
+        "message": "Trimite fișiere"
+    },
+    "serviceNamePasteText": {
+        "message": "Lipește text"
+    },
+    "serviceNameOffice": {
+        "message": "Aplicații de birou"
+    },
+    "invalidInstanceUrl": {
+        "message": "Introdu o adresă HTTP sau HTTPS ori numele gazdei instanței."
+    },
+    "settingsSyncTooLarge": {
+        "message": "Copia de rezervă este prea mare pentru sincronizarea browserului. Export-o într-un fișier."
+    },
+    "settingsSyncIncomplete": {
+        "message": "Copia de rezervă sincronizată este incompletă. Încearcă din nou peste câteva clipe."
+    },
+    "settingsSyncLastExport": {
+        "message": "Ultimul export în spațiul de sincronizare: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "Ultimul import din spațiul de sincronizare: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "popupCurrentService": {
+        "message": "Serviciul curent"
     }
 }

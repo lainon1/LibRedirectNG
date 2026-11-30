@@ -1,12 +1,16 @@
-<script>
-  export let values
-  export let value
-  export let onChange
-  export let ariaLabel
+<script lang="ts">
+  import type { HTMLSelectAttributes } from "svelte/elements"
+
+  interface Props extends Omit<HTMLSelectAttributes, "value" | "multiple"> {
+    values: { value: string; name: string }[]
+    value?: string
+  }
+
+  let { values, value = $bindable(), ...attributes }: Props = $props()
 </script>
 
-<select bind:value on:change={onChange} aria-label={ariaLabel} on:change on:contextmenu on:input>
-  {#each values as option}
+<select {...attributes} bind:value>
+  {#each values as option (option.value)}
     <option value={option.value}>{option.name}</option>
   {/each}
 </select>
@@ -15,20 +19,24 @@
   select {
     font-weight: bold;
     box-sizing: border-box;
-    border-style: solid;
-    border-color: #767676;
     color: var(--text);
     font-size: 16px;
     padding: 8px;
     background-color: var(--bg-secondary);
-    border: none;
+    border: 1px solid var(--border-color);
     margin: 0;
-    max-width: 500px;
-    border-radius: 3px;
+    max-inline-size: min(500px, 100%);
+    border-radius: 8px;
   }
 
   select:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+  }
+
+  @media (pointer: coarse) {
+    select {
+      min-block-size: 44px;
+    }
   }
 </style>

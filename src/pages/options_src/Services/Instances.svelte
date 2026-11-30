@@ -1,133 +1,175 @@
-<script>
-  const browser = window.browser || window.chrome
+<script lang="ts">
+  import type {
+    Settings,
+    ServiceDefinition,
+    InstanceLists,
+    InstanceBlacklist,
+    PingCache,
+    PingResult,
+  } from "../../../assets/javascripts/types.ts"
+  import { configuredInstances } from "../../../assets/javascripts/types.ts"
+  const browser = globalThis.chrome
 
   import Button from "../../components/Button.svelte"
   import AddIcon from "../../icons/AddIcon.svelte"
-  import { options, config } from "../stores"
+  import { options } from "../stores"
   import PingIcon from "../../icons/PingIcon.svelte"
   import AutoPickIcon from "../../icons/AutoPickIcon.svelte"
   import Row from "../../components/Row.svelte"
   import Input from "../../components/Input.svelte"
-  import Label from "../../components/Label.svelte"
   import CloseIcon from "../../icons/CloseIcon.svelte"
-  import { onDestroy, onMount } from "svelte"
-  import utils from "../../../assets/javascripts/utils"
+  import { getAbortSignal, onMount } from "svelte"
+  import utils, { bundledConfig, instanceInputUrl } from "../../../assets/javascripts/utils.ts"
 
-  export let selectedService
-  export let selectedFrontend
+  let {
+    serviceConf,
+    selectedFrontend,
+    settings,
+  }: {
+    serviceConf: ServiceDefinition
+    selectedFrontend: string
+    settings: Settings
+  } = $props()
 
-  let _options
-  let _config
-
-  const unsubscribeOptions = options.subscribe(val => (_options = val))
-  const unsubscribeConfig = config.subscribe(val => (_config = val))
-  onDestroy(() => {
-    unsubscribeOptions()
-    unsubscribeConfig()
+  let blacklist = $state.raw<InstanceBlacklist>()
+  let redirects = $state.raw<InstanceLists>()
+  let selectedInstances = $derived([...new Set(configuredInstances(settings, selectedFrontend) ?? [])])
+  let selectedSet = $derived(new Set(selectedInstances))
+  let publicInstanceSet = $derived.by(() => {
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- Rebuilt when the public lists change.
+    const instances = new Set<string>()
+    for (const group of Object.values(redirects?.[selectedFrontend] ?? {})) {
+      for (const url of group) instances.add(url)
+    }
+    return instances
   })
+  let cloudflareInstances = $derived(new Set(Array.isArray(blacklist?.cloudflare) ? blacklist.cloudflare : []))
+  let allInstances = $derived([...new Set([...selectedInstances, ...(redirects?.[selectedFrontend]?.clearnet ?? [])])])
+  let pingCache = $state<PingCache>()
+  let publicNetworks = $derived(
+    Object.entries(bundledConfig.networks).flatMap(([id, network]) => {
+      const urls = redirects?.[selectedFrontend]?.[id]
+      return urls?.length ? [{ id, name: network.name, urls }] : []
+    })
+  )
 
-  let blacklist
-  let redirects
-
-  $: serviceConf = _config.services[selectedService]
-
-  let allInstances = []
-
-  $: {
-    allInstances = []
-    if (_options[selectedFrontend]) allInstances.push(..._options[selectedFrontend])
-    if (redirects && redirects[selectedFrontend]) {
-      allInstances.push(...redirects[selectedFrontend]["clearnet"])
-    }
-    allInstances = [...new Set(allInstances)]
-  }
-
-  let pingCache
-  $: {
-    if (pingCache) browser.storage.local.set({ pingCache })
-  }
-
-  function isCustomInstance(instance) {
-    if (redirects && redirects[selectedFrontend]) {
-      for (const network in redirects[selectedFrontend]) {
-        if (redirects[selectedFrontend][network].includes(instance)) return false
-      }
-    }
-    return true
-  }
-
-  function colorTime(time) {
+  function colorTime(time: number): PingResult {
     let value
     let color
     if (time < 5000) {
       value = `${time}ms`
-      if (time <= 1000) color = "green"
-      else if (time <= 2000) color = "orange"
+      if (time <= 1000) color = "var(--success)"
+      else if (time <= 2000) color = "var(--active)"
     } else if (time >= 5000) {
-      color = "red"
+      color = "var(--danger)"
       if (time == 5000) value = "5000ms+"
       if (time > 5000) value = `Error: ${time - 5000}`
     } else {
-      color = "red"
+      color = "var(--danger)"
       value = "Server not found"
     }
     return { color, value }
   }
 
   onMount(async () => {
-    blacklist = await utils.getBlacklist(_options)
-    redirects = await utils.getList(_options)
-    pingCache = await utils.getPingCache()
+    const cachedPings = await utils.getPingCache()
+    pingCache ??= cachedPings
   })
 
-  let addInstanceValue
-  function addInstance() {
-    const instance = utils.protocolHost(new URL(addInstanceValue))
-    if (!_options[selectedFrontend].includes(instance)) {
-      _options[selectedFrontend].push(instance)
-      addInstanceValue = ""
-      options.set(_options)
-    }
+  let loadingInstances = $state(false)
+  let instanceError = $state(false)
+  let instanceSource = $derived(settings.fetchInstances)
+  $effect(() => {
+    void loadPublicInstances(instanceSource, getAbortSignal())
+  })
+
+  async function loadPublicInstances(source: string, signal: AbortSignal) {
+    loadingInstances = source !== "disable"
+    instanceError = false
+    redirects = undefined
+    blacklist = undefined
+    if (source === "disable") return
+
+    const request = { fetchInstances: source }
+    void utils.getBlacklist(request, signal).then(blocked => {
+      if (!signal.aborted) blacklist = blocked === "disabled" ? undefined : blocked
+    })
+    const list = await utils.getList(request, signal)
+    if (signal.aborted) return
+    redirects = list === "disabled" ? undefined : list
+    instanceError = !redirects
+    loadingInstances = false
   }
 
-  let autoPicking = false
-  let pinging = false
+  let addInstanceValue = $state("")
+  let invalidInstance = $state(false)
+  async function addInstance() {
+    const url = instanceInputUrl(addInstanceValue)
+    invalidInstance = !url
+    if (!url) return
+    const instance = utils.protocolHost(url)
+    if (!selectedInstances.includes(instance)) {
+      await options.save(selectedFrontend, [...selectedInstances, instance])
+    }
+    addInstanceValue = ""
+  }
+
+  function removeInstance(instance: string) {
+    void options.save(
+      selectedFrontend,
+      selectedInstances.filter(value => value !== instance)
+    )
+  }
+
+  let autoPicking = $state(false)
+  let failedFrontend = $state<string>()
+  let pinging = $state(false)
+  async function pingInstances() {
+    pinging = true
+    const instances = allInstances
+    pingCache = {}
+    const results = pingCache
+    let next = 0
+    async function pingBatch() {
+      while (next < instances.length) {
+        const instance = instances[next++]
+        results[instance] = { color: "lightblue", value: "pinging..." }
+        results[instance] = colorTime(await utils.ping(instance))
+      }
+    }
+    try {
+      await Promise.all(Array.from({ length: Math.min(8, instances.length) }, pingBatch))
+      await browser.storage.local.set({ pingCache: $state.snapshot(results) })
+    } finally {
+      pinging = false
+    }
+  }
 </script>
 
 {#if serviceConf.frontends[selectedFrontend].instanceList}
-  <hr />
-
-  <div>
-    <Button
-      on:click={async () => {
-        pinging = true
-        pingCache = {}
-        await Promise.allSettled(
-          allInstances.map(async (instance) => {
-            pingCache[instance] = { color: "lightblue", value: "pinging..." }
-            const time = await utils.ping(instance)
-            pingCache[instance] = colorTime(time)
-          })
-        )
-        pinging = false
-      }}
-      disabled={pinging}
-    >
+  <div class="instance-actions">
+    <Button onclick={pingInstances} disabled={pinging}>
       <PingIcon class="margin margin_{document.body.dir}" />
       {browser.i18n.getMessage("pingInstances") || "Ping Instances"}
     </Button>
     <Button
-      on:click={async () => {
+      onclick={async () => {
         autoPicking = true
-        const clearnet = redirects[selectedFrontend]["clearnet"]
-        for (const instance of _options[selectedFrontend]) {
-          const i = clearnet.indexOf(instance)
-          if (i >= 0) clearnet.splice(i, 1)
+        failedFrontend = undefined
+        const frontend = selectedFrontend
+        try {
+          const selected = new Set(selectedInstances)
+          const clearnet = (redirects?.[frontend]?.clearnet ?? []).filter(instance => !selected.has(instance))
+          const instance = await utils.autoPickInstance(clearnet)
+          if (instance) {
+            const latest = configuredInstances(settings, frontend) ?? []
+            if (!latest.includes(instance)) await options.save(frontend, [...latest, instance])
+          } else if (selectedFrontend === frontend) {
+            failedFrontend = frontend
+          }
+        } finally {
+          autoPicking = false
         }
-        const instance = await utils.autoPickInstance(clearnet)
-        _options[selectedFrontend].push(instance)
-        options.set(_options)
-        autoPicking = false
       }}
       disabled={autoPicking || !redirects || !redirects[selectedFrontend]}
     >
@@ -135,149 +177,145 @@
       {browser.i18n.getMessage("autoPickInstance") || "Auto Pick Instance"}
     </Button>
   </div>
+  {#if failedFrontend === selectedFrontend}
+    <p role="status">{browser.i18n.getMessage("autoPickFailed")}</p>
+  {/if}
 
-  <Row>
-    <Label>{browser.i18n.getMessage("addYourFavoriteInstances") || "Add your favorite instances"}</Label>
+  <div class="list-heading">
+    <h3>{browser.i18n.getMessage("selectedInstances")}</h3>
     <button
-      on:click={() => {
-        if (_options[selectedFrontend]) {
-          _options[selectedFrontend] = []
-          options.set(_options)
-        }
-      }}
+      onclick={() => options.save(selectedFrontend, [])}
       class="add"
-      title="Remove All Instances"
+      disabled={selectedInstances.length === 0}
+      aria-label={browser.i18n.getMessage("clearSelectedInstances")}
+      title={browser.i18n.getMessage("clearSelectedInstances")}
     >
       <CloseIcon style="color: var(--active);" />
     </button>
-  </Row>
-  <div dir="ltr">
-    <Row>
+  </div>
+  <div>
+    <div class="instance-row">
       <Input
         bind:value={addInstanceValue}
-        type="url"
+        dir="ltr"
+        type="text"
+        inputmode="url"
         placeholder="https://instance.com"
-        title="Add instance input"
-        on:keydown={e => e.key === "Enter" && addInstance()}
+        aria-label={browser.i18n.getMessage("newInstanceUrl")}
+        aria-invalid={invalidInstance}
+        aria-describedby={invalidInstance ? "instance-url-error" : undefined}
+        oninput={() => (invalidInstance = false)}
+        onkeydown={e => e.key === "Enter" && addInstance()}
       />
-      <button on:click={addInstance} class="add" title="Add the instance">
+      <button
+        onclick={addInstance}
+        class="add"
+        aria-label={browser.i18n.getMessage("addInstance")}
+        title={browser.i18n.getMessage("addInstance")}
+      >
         <AddIcon />
       </button>
-    </Row>
+    </div>
+    {#if invalidInstance}
+      <p id="instance-url-error" role="alert">{browser.i18n.getMessage("invalidInstanceUrl")}</p>
+    {/if}
 
-    {#each _options[selectedFrontend] as instance}
-      <Row>
-        <span>
-          <a href={instance} target="_blank" rel="noopener noreferrer">{instance}</a>
-          {#if isCustomInstance(instance)}
-            <span style="color:grey">custom</span>
-          {/if}
-          {#if pingCache && pingCache[instance]}
-            <span style="color:{pingCache[instance].color}">{pingCache[instance].value}</span>
-          {/if}
-        </span>
-        <button
-          class="add"
-          title="Remove Instance"
-          on:click={() => {
-            const index = _options[selectedFrontend].indexOf(instance)
-            if (index > -1) {
-              _options[selectedFrontend].splice(index, 1)
-              options.set(_options)
-            }
-          }}
-        >
-          <CloseIcon />
-        </button>
-      </Row>
-      <hr />
-    {/each}
-
-    {#if redirects && blacklist && redirects !== "disabled" && blacklist !== "disabled"}
-      {#if redirects[selectedFrontend] && redirects[selectedFrontend]["clearnet"]}
-        {#each Object.entries(_config.networks) as [networkName, network]}
-          {#if redirects[selectedFrontend] && redirects[selectedFrontend][networkName] && redirects[selectedFrontend][networkName].length > 0}
-            <Row></Row>
-            <Row>
-              <Label>{network.name}</Label>
-              <button
-                on:click={() => {
-                  if (_options[selectedFrontend]) {
-                    for (const instance of redirects[selectedFrontend][networkName]) {
-                      if (!_options[selectedFrontend].includes(instance)) _options[selectedFrontend].push(instance)
-                    }
-                    options.set(_options)
-                  }
-                }}
-                class="add"
-                title="Add All Instances"
-              >
-                <AddIcon style="color: var(--active);" />
-              </button>
-            </Row>
-            <hr />
-            {#each redirects[selectedFrontend][networkName] as instance}
-              <Row>
-                <span>
-                  <a href={instance} target="_blank" rel="noopener noreferrer">{instance}</a>
-                  {#if blacklist.cloudflare.includes(instance)}
-                    <a
-                      href="https://libredirect.manerakai.com/docs.html#instances"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style="color:red;"
-                    >
-                      cloudflare
-                    </a>
-                  {/if}
-                  {#if _options[selectedFrontend].includes(instance)}
-                    <span style="color:grey">chosen</span>
-                  {/if}
-                  {#if pingCache && pingCache[instance]}
-                    <span style="color:{pingCache[instance].color}">{pingCache[instance].value}</span>
-                  {/if}
-                </span>
-                {#if !_options[selectedFrontend].includes(instance)}
-                  <button
-                    class="add"
-                    title="Add instance"
-                    on:click={() => {
-                      if (_options[selectedFrontend]) {
-                        _options[selectedFrontend].push(instance)
-                        options.set(_options)
-                      }
-                    }}
-                  >
-                    <AddIcon />
-                  </button>
-                {:else}
-                  <button
-                    class="add"
-                    title="Remove Instance"
-                    on:click={() => {
-                      const index = _options[selectedFrontend].indexOf(instance)
-                      if (index > -1) {
-                        _options[selectedFrontend].splice(index, 1)
-                        options.set(_options)
-                      }
-                    }}
-                  >
-                    <CloseIcon />
-                  </button>
-                {/if}
-              </Row>
-              <hr />
-            {/each}
-          {/if}
-        {/each}
+    <div class="instance-list">
+      {#each selectedInstances as instance (instance)}
+        {@render instanceRow(instance, false)}
       {:else}
-        <Row><Label>No instances found.</Label></Row>
-      {/if}
+        <p class="hint">{browser.i18n.getMessage("noSelectedInstances")}</p>
+      {/each}
+    </div>
+
+    <h3 class="public-heading">{browser.i18n.getMessage("publicInstances")}</h3>
+    {#if loadingInstances}
+      <p role="status">{browser.i18n.getMessage("loadingPublicInstances")}</p>
+    {:else if instanceSource === "disable"}
+      <p class="hint">{browser.i18n.getMessage("publicInstancesDisabled")}</p>
+    {:else if instanceError}
+      <p role="status">{browser.i18n.getMessage("publicInstancesUnavailable")}</p>
+    {:else if redirects}
+      {#each publicNetworks as network (network.id)}
+        <details open={network.id === "clearnet"}>
+          <summary>
+            <bdi>{network.name} <span class="hint">({network.urls.length})</span></bdi>
+          </summary>
+          <Row>
+            <Button
+              disabled={network.urls.every(instance => selectedSet.has(instance))}
+              onclick={() => options.save(selectedFrontend, [...new Set([...selectedInstances, ...network.urls])])}
+              >{browser.i18n.getMessage("addAllInstances")}</Button
+            >
+          </Row>
+          <div class="instance-list">
+            {#each network.urls as instance (instance)}
+              {@render instanceRow(instance, true)}
+            {/each}
+          </div>
+        </details>
+      {:else}
+        <p class="hint">{browser.i18n.getMessage("noPublicInstances")}</p>
+      {/each}
     {/if}
   </div>
 {/if}
 
+{#snippet instanceRow(instance: string, publicList: boolean)}
+  {@const selected = selectedSet.has(instance)}
+  {@const action = browser.i18n.getMessage(selected ? "removeInstance" : "addInstance")}
+  <div class="instance-row">
+    <span>
+      <a href={instance} dir="ltr" target="_blank" rel="noopener noreferrer">{instance}</a>
+      {#if publicList && cloudflareInstances.has(instance)}
+        <a
+          class="warning"
+          href="https://libredirect.manerakai.com/docs.html#instances"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Cloudflare</a
+        >
+      {/if}
+      {#if publicList && selected}
+        <span class="hint">{browser.i18n.getMessage("instanceSelected")}</span>
+      {:else if !publicList && !publicInstanceSet.has(instance)}
+        <span class="hint">{browser.i18n.getMessage("instanceCustom")}</span>
+      {/if}
+      {#if pingCache?.[instance]}
+        <span style:color={pingCache[instance].color}>{pingCache[instance].value}</span>
+      {/if}
+    </span>
+    <button
+      type="button"
+      class="add"
+      aria-label={browser.i18n.getMessage(selected ? "removeItem" : "addItem", instance)}
+      title={action}
+      onclick={() =>
+        selected ? removeInstance(instance) : options.save(selectedFrontend, [...selectedInstances, instance])}
+    >
+      {#if selected}
+        <CloseIcon />
+      {:else}
+        <AddIcon />
+      {/if}
+    </button>
+  </div>
+{/snippet}
+
 <style>
+  .instance-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    margin-block: 6px;
+  }
+
+  .instance-row :global(input) {
+    inline-size: 100%;
+    max-inline-size: 400px;
+  }
+
   .add {
     background-color: transparent;
     border: none;
@@ -287,6 +325,10 @@
     text-decoration: none;
     display: inline-block;
     cursor: pointer;
+    min-inline-size: 36px;
+    min-block-size: 36px;
+    border-radius: 8px;
+    flex-shrink: 0;
   }
 
   a {
@@ -299,12 +341,71 @@
     text-decoration: underline;
   }
 
-  :global(.margin) {
-    margin-right: 10px;
-    margin-left: 0;
+  .instance-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
   }
-  :global(.margin_rtl) {
-    margin-right: 0;
-    margin-left: 10px;
+
+  .instance-actions :global(.margin) {
+    margin-inline-end: 8px;
+  }
+
+  .list-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-start: 12px;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 0.925rem;
+  }
+
+  .public-heading {
+    margin-block: 18px 8px;
+  }
+
+  .instance-list {
+    border-block-start: 1px solid var(--border-color);
+  }
+
+  .hint {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .warning {
+    color: var(--danger);
+  }
+
+  details {
+    margin-block: 6px;
+    padding: 8px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+  }
+
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .add:hover:enabled {
+    background: var(--bg-secondary);
+    color: var(--active);
+  }
+
+  .add:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  @media (pointer: coarse) {
+    .add {
+      min-inline-size: 44px;
+      min-block-size: 44px;
+    }
   }
 </style>

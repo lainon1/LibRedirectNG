@@ -1,22 +1,22 @@
 {
     "extensionName": {
-        "message": "LibRedirect",
+        "message": "LibRedirectNG",
         "description": "name of the extension"
     },
     "extensionDescription": {
-        "message": "A web extension that redirects popular sites to alternative privacy-friendly frontends and backends",
+        "message": "Ekstènsi panlusur sing ngalihaké situs populer menyang antarmuka lan layanan mburi alternatif sing ngurmati privasi",
         "description": "description of the extension"
     },
     "switchInstance": {
-        "message": "Switch Instance",
+        "message": "Ganti instans",
         "description": "used in manifest.json as shortcut description"
     },
     "settings": {
-        "message": "Settings",
+        "message": "Setelan",
         "description": "used in the popup"
     },
     "general": {
-        "message": "General",
+        "message": "Umum",
         "description": "used in the settings page"
     },
     "theme": {
@@ -32,114 +32,404 @@
         "description": "used in the settings page"
     },
     "auto": {
-        "message": "Auto",
+        "message": "Otomatis",
         "description": "used in the settings page"
     },
     "excludeFromRedirecting": {
-        "message": "Excluded from redirecting",
+        "message": "Kecualèkaké saka pangalihan",
         "description": "used in the settings page"
     },
     "importSettings": {
-        "message": "Import Settings",
+        "message": "Impor setelan",
         "description": "used in the settings page"
     },
     "exportSettings": {
-        "message": "Export Settings",
+        "message": "Ekspor setelan",
         "description": "used in the settings page"
     },
     "resetSettings": {
-        "message": "Reset Settings",
+        "message": "Balèkaké setelan gawan",
         "description": "used in the settings page"
     },
     "enable": {
-        "message": "Enable",
+        "message": "Uripaké",
         "description": "used in the settings page"
     },
     "showInPopup": {
-        "message": "Show in popup",
+        "message": "Tampilaké ing popup",
         "description": "used in the settings page"
     },
     "frontend": {
-        "message": "Frontend",
+        "message": "Antarmuka",
         "description": "used in the settings page"
     },
     "redirectType": {
-        "message": "Redirect Type",
+        "message": "Jinis pangalihan",
         "description": "used in the settings page"
     },
     "both": {
-        "message": "both",
+        "message": "loro-loroné",
         "description": "used in the settings page"
     },
     "onlyEmbedded": {
-        "message": "only embedded",
+        "message": "mung sing disemataké",
         "description": "used in the settings page"
     },
     "onlyNotEmbedded": {
-        "message": "only not embedded",
+        "message": "mung sing ora disemataké",
         "description": "used in the settings page"
     },
     "addYourFavoriteInstances": {
-        "message": "Add your favorite instances",
+        "message": "Tambah instans favoritmu",
         "description": "used in the settings page"
     },
     "copyOriginal": {
-        "message": "Copy Original"
+        "message": "Salin alamat asli"
     },
     "copied": {
-        "message": "Copied"
+        "message": "Wis disalin"
     },
     "redirectToOriginal": {
-        "message": "Redirect to original",
+        "message": "Alihaké menyang alamat asli",
         "description": "Used in context menus when right clicking on a page/tab"
     },
     "redirectLink": {
-        "message": "Attempt to redirect",
+        "message": "Coba ngalihaké",
         "description": "Used in context menus when right clicking on a hyperlink"
     },
     "about": {
-        "message": "About"
+        "message": "Babagan"
     },
     "unsupportedIframesHandling": {
-        "message": "Unsupported embeds handling"
+        "message": "Tumindak kanggo sematan sing ora didhukung"
     },
     "fetchPublicInstances": {
-        "message": "Fetch public instances"
+        "message": "Jupuk instans umum"
     },
     "disable": {
-        "message": "Disable"
+        "message": "Patèni"
     },
     "pingInstances": {
-        "message": "Ping Instances"
+        "message": "Priksa sambungan instans"
     },
     "exportSettingsToSync": {
-        "message": "Export Settings to Sync"
+        "message": "Ekspor setelan menyang sinkronisasi"
     },
     "importSettingsFromSync": {
-        "message": "Import Settings from Sync"
+        "message": "Impor setelan saka sinkronisasi"
     },
     "services": {
-        "message": "Services"
+        "message": "Layanan-layanan"
     },
     "service": {
-        "message": "Service"
+        "message": "Layanan"
     },
     "bookmarksMenu": {
-        "message": "Bookmarks menu"
+        "message": "Mènu tetenger"
     },
     "redirectOnlyInIncognito": {
-        "message": "Redirect Only in Incognito"
+        "message": "Alihaké mung ing mode samaran"
     },
     "bypass": {
-        "message": "Bypass"
+        "message": "Liwati pangalihan"
     },
     "block": {
-        "message": "Block"
+        "message": "Blokir"
     },
     "searchHint": {
-        "message": "Set LibRedirect as Default Search Engine. For how to do in chromium browsers, click <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>here</a>."
+        "message": "Setel LibRedirectNG dadi mesin telusur gawan. Kanggo pandhuan ing panlusur Chromium, klik <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>kéné</a>."
     },
     "redirect": {
-        "message": "Redirect"
+        "message": "Alihaké"
+    },
+    "settingsAppearance": {
+        "message": "Tampilan"
+    },
+    "settingsRedirectBehavior": {
+        "message": "Tumindaké pangalihan"
+    },
+    "settingsBackup": {
+        "message": "Gawe serep lan pulihaké"
+    },
+    "settingsResetConfirmation": {
+        "message": "Setelan layanan, instans sing dipilih, lan pangecualian bakal diganti nganggo nilai gawan."
+    },
+    "settingsResetFailed": {
+        "message": "LibRedirectNG ora bisa mbalèkaké setelan menyang nilai gawan. Coba manèh."
+    },
+    "cancel": {
+        "message": "Batal"
+    },
+    "serviceInstances": {
+        "message": "Instans"
+    },
+    "frontendWebsite": {
+        "message": "Situs wèb proyèk"
+    },
+    "mv3RulesDisabled": {
+        "message": "Pangalihan otomatis dipatèni kanggo layanan iki."
+    },
+    "selectedInstances": {
+        "message": "Instans sing dipilih"
+    },
+    "publicInstances": {
+        "message": "Instans umum"
+    },
+    "clearSelectedInstances": {
+        "message": "Busak instans sing dipilih"
+    },
+    "newInstanceUrl": {
+        "message": "URL instans anyar"
+    },
+    "addInstance": {
+        "message": "Tambah instans"
+    },
+    "removeInstance": {
+        "message": "Busak instans"
+    },
+    "addAllInstances": {
+        "message": "Tambah kabèh instans"
+    },
+    "noSelectedInstances": {
+        "message": "Ora ana instans sing dipilih."
+    },
+    "publicInstancesDisabled": {
+        "message": "Pangundhuhan instans umum dipatèni ing setelan umum."
+    },
+    "noPublicInstances": {
+        "message": "Ora ana instans umum sing kadhaptar kanggo antarmuka iki."
+    },
+    "instanceSelected": {
+        "message": "Dipilih"
+    },
+    "instanceCustom": {
+        "message": "Kustom"
+    },
+    "popupActionFailed": {
+        "message": "Tumindak ora bisa dirampungaké. Bukak LibRedirectNG manèh lan coba manèh."
+    },
+    "mv3SearchHint": {
+        "message": "Ketik $keyword$ ing bilah alamat banjur pencèt Tab kanggo nggoleki nganggo LibRedirectNG.",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "Aturan pangalihan otomatis wis dipasang."
+    },
+    "mv3RulesPartial": {
+        "message": "Sawetara aturan pangalihan otomatis ora bisa dipasang."
+    },
+    "mv3RulesUnavailable": {
+        "message": "Ora ana aturan pangalihan otomatis sing dipasang kanggo layanan iki."
+    },
+    "mv3RulesIncognito": {
+        "message": "Pangalihan otomatis mung disetel kanggo tab samaran."
+    },
+    "mv3RulesError": {
+        "message": "Panlusur ora bisa nganyari aturan pangalihan otomatis."
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "Aturan pangalihan otomatis ora bisa dipriksa."
+    },
+    "mv3RulesChecking": {
+        "message": "Mriksa aturan pangalihan otomatis…"
+    },
+    "autoPickFailed": {
+        "message": "Ora ana instans sing kasedhiya sing bisa nanggapi kanthi becik."
+    },
+    "invalidExceptionUrl": {
+        "message": "Lebokaké URL HTTP utawa HTTPS sing sah."
+    },
+    "invalidExceptionRegex": {
+        "message": "Lebokaké ekspresi reguler sing sah."
+    },
+    "remove": {
+        "message": "Busak"
+    },
+    "disableTwimg": {
+        "message": "Aja ngalihaké twimg.com"
+    },
+    "settingsSaveFailed": {
+        "message": "Setelan ora bisa disimpen."
+    },
+    "settingsLoadFailed": {
+        "message": "Setelan ora bisa dimuat."
+    },
+    "loading": {
+        "message": "Ngemot…"
+    },
+    "tryAgain": {
+        "message": "Coba manèh"
+    },
+    "loadingPublicInstances": {
+        "message": "Ngemot instans umum…"
+    },
+    "publicInstancesUnavailable": {
+        "message": "Instans umum ora kasedhiya. Sampeyan isih bisa nambah instans kanthi manual."
+    },
+    "redirecting": {
+        "message": "Ngalihaké…"
+    },
+    "openDestination": {
+        "message": "Bukak tujuan"
+    },
+    "redirectBlocked": {
+        "message": "Diblokir déning LibRedirectNG."
+    },
+    "redirectFailed": {
+        "message": "LibRedirectNG ora bisa ngrampungaké pangalihan iki."
+    },
+    "addException": {
+        "message": "Tambah pangecualian"
+    },
+    "exceptionValue": {
+        "message": "URL utawa pola pangecualian"
+    },
+    "regex": {
+        "message": "Ekspresi reguler"
+    },
+    "removeItem": {
+        "message": "Busak $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "Tambah $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "Uripaké $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "Setelan iki diekspor saka versi liya. Priksa sawisé ngimpor."
+    },
+    "settingsImportFailed": {
+        "message": "Setelan ora bisa diimpor."
+    },
+    "settingsSyncExported": {
+        "message": "Setelan wis diekspor menyang panyimpenan sinkronisasi."
+    },
+    "settingsSyncExportFailed": {
+        "message": "Setelan ora bisa diekspor menyang panyimpenan sinkronisasi."
+    },
+    "settingsSyncImported": {
+        "message": "Setelan wis diimpor saka panyimpenan sinkronisasi."
+    },
+    "settingsSyncImportFailed": {
+        "message": "Setelan ora bisa diimpor saka panyimpenan sinkronisasi."
+    },
+    "noSyncedSettings": {
+        "message": "Ora nemu setelan sing disinkronaké."
+    },
+    "redirectInNewTab": {
+        "message": "Alihaké ing tab anyar"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "Alihaké menyang alamat asli ing tab anyar"
+    },
+    "bypassInNewTab": {
+        "message": "Liwati pangalihan ing tab anyar"
+    },
+    "noSelectOptions": {
+        "message": "Ora ana pilihan"
+    },
+    "selectOptionSelected": {
+        "message": "Dipilih: $option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "Pilihan saiki: $option$. Asil: $count$.",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "Ketik kanggo nyaring pilihan utawa pencèt panah mudhun kanggo mbukak dhaptar."
+    },
+    "autoPickInstance": {
+        "message": "Pilih instans kanthi otomatis"
+    },
+    "redirectGoogle": {
+        "message": "Alihaké Google lan Bing"
+    },
+    "search_frontend": {
+        "message": "Golèki antarmuka"
+    },
+    "searchService": {
+        "message": "Golèki layanan"
+    },
+    "embedFrontend": {
+        "message": "Antarmuka kanggo sematan"
+    },
+    "serviceNameSearch": {
+        "message": "Panelusuran"
+    },
+    "serviceNameTranslate": {
+        "message": "Terjemahan"
+    },
+    "serviceNameMeet": {
+        "message": "Patemon"
+    },
+    "serviceNameSendFiles": {
+        "message": "Kirim berkas"
+    },
+    "serviceNamePasteText": {
+        "message": "Tèmpèl tèks"
+    },
+    "serviceNameOffice": {
+        "message": "Piranti kantor"
+    },
+    "invalidInstanceUrl": {
+        "message": "Lebokaké URL HTTP utawa HTTPS utawa jeneng host instans."
+    },
+    "settingsSyncTooLarge": {
+        "message": "Serep iki kegedhèn kanggo sinkronisasi panlusur. Ekspor menyang berkas."
+    },
+    "settingsSyncIncomplete": {
+        "message": "Serep sing disinkronaké durung lengkap. Coba manèh sedhéla mengko."
+    },
+    "settingsSyncLastExport": {
+        "message": "Ekspor pungkasan menyang sinkronisasi: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "Impor pungkasan saka sinkronisasi: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "popupCurrentService": {
+        "message": "Layanan saiki"
     }
 }

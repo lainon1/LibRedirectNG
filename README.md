@@ -1,107 +1,56 @@
-<img src="./assets/libredirect_full.svg" height="50" />
+# LibRedirectNG
 
-A browser extension that redirects YouTube, Twitter, TikTok, and other requests
+A browser extension that redirects YouTube, 𝕏, TikTok, and other requests
 to alternative privacy-friendly frontends.
 
-<a href="https://addons.mozilla.org/firefox/addon/libredirect/">
-  <img src="./assets/badge-amo.svg" height="60">
-</a>
-&nbsp;
-<a href="https://libredirect.manerakai.com/docs.html#chromium-install">
-  <img src="./assets/badge-chromium.png" height="60">
-</a>
+This Chromium Manifest V3 port is based on [LibRedirect 3.5.1](https://github.com/libredirect/browser_extension/tree/22bc3ac9dad0d7cd297c6994da24f8a1fcadc406). The extension has its own signing key and identity. To move settings from upstream LibRedirect, export the settings file there and import it here.
 
-## Donate
+## Install
 
-<a class="badge_medium" href="https://opencollective.com/libredirect">
-  <img src="./assets/open-collective.svg" alt="Open Collective badge" height="50">
-</a>
-&nbsp;
-<a class="badge_medium" href="https://patreon.com/libredirect">
-  <img src="./assets/patreon.svg" alt="Patreon badge" height="50">
-</a>
-&nbsp;
-<a class="badge_medium" href="https://github.com/sponsors/libredirect">
-  <img src="./assets/github.svg" alt="GitHub badge" height="50">
-</a>
+Use Chromium 130 or newer. Open `chrome://extensions`, enable **Developer mode**, and select **Load unpacked** → `dist/libredirect-mv3`. If your browser accepts locally signed extensions, you can install `dist/libredirect-mv3.crx` instead. Sideloading rules vary by browser and platform. [Chrome’s distribution documentation](https://developer.chrome.com/docs/extensions/how-to/distribute/host-on-linux)
 
-<br/>
-<br/>
+Use the browser's extension details page to enable **Allow in Incognito** if you want redirects there.
 
-BCH (Bitcoin Cash): `qqz5vfnrngk0tjy73q2688qzw4wnllnuzqfndflhl8`\
-ETH (Ethereum): `0x896e5796da76e49a400a9186e1c459cd2c64b4e8`\
-XMR (Monero): `4AM5CVfaGsnEXQQjZSzJvaWufe7pT86ubcZPr83fCjb2Hn3iwcForTWFy2Z3ugXcufUwHaGcucfPMFgPXBFSYGFvNrmV5XR`
+## Build and test
 
-If you wish to donate via BTC, please swap it and send it to our BCH address instead. We recommend [fixedfloat.com](https://fixedfloat.com/) to swap your crypto.
+Install [Bun](https://bun.sh/) and `zip` to build the TypeScript source and package the extension.
 
-## Translate
-
-<a href="https://hosted.weblate.org/projects/libredirect/extension">
-  <img src="./assets/weblate.svg">
-</a>
-
-## Development
-
-Install [Node.js](https://nodejs.org) and [pnpm](https://pnpm.io).
-
-> [!NOTE]
->
-> Do not test in your work environment. Create a new profile for testing or
-> download a separate browser.
-
-```bash
-git clone https://github.com/libredirect/browser_extension && cd browser_extension
-pnpm install
-# Generates HTML using Pug
-pnpm run html
+```sh
+bun install --frozen-lockfile
+bun run check
+bun run build
+bun test
+bun run pack
 ```
 
-### Firefox
+The pack command writes `dist/libredirect-mv3.crx` and creates a local `.libredirect-mv3.pem` key on the first run. Keep the key private and reuse it to preserve the extension ID. Set `LIBREDIRECT_PACK_KEY` to use a different RSA private key. See [TEST.md](./TEST.md) for manual browser cases.
 
-```bash
-# Run Firefox with the extension
-pnpm run start
+Run `bun run test:rules` to check the bundled rule configurations against
+Chromium's 2 KiB regex budget. This check uses a C++ compiler and the RE2
+development library.
 
-# Build a zip package for Firefox
-pnpm run build
-```
+Run `bun run format` to format the source with Biome, or `bun run format:check` to check it.
+Run `bun run lint:svelte` for rsvelte's Svelte lint checks and `bun run check:ts` for a quick
+tsrs check of the TypeScript files. `bun run check` also type-checks Svelte templates.
 
-#### Install the zip package on Firefox (temporarily)
+## Chromium behavior
 
-1. Type `about:debugging#/runtime/this-firefox` in the address bar.
-2. Click **Load Temporary Add-on...**.
-3. Select `libredirect-VERSION.zip` from the `web-ext-artifacts/` folder.
-
-#### Install the zip package on Firefox ESR, Developer Edition, Nightly
-
-1. Type `about:config` in the address bar.
-2. Set `xpinstall.signatures.required` to `false`.
-3. Type `about:addons` in the address bar.
-4. Click the gear-shaped settings button and select **Install Add-on From
-   File...**.
-5. Select `libredirect-VERSION.zip` from the `web-ext-artifacts/` folder.
-
-### Chromium
-
-1. Open `chrome://extensions`.
-2. Enable **Developer mode**.
-3. Click **Load unpacked**.
-4. Select the `src/` folder.
-
-### Test
-
-See [TEST.md](./TEST.md).
+- Supported GET navigations, including iframe navigations, are intercepted by Chromium rules and resolved through a local extension page using the upstream URL transformations. The intermediate page can affect navigation history, referrers, and which embeds are accepted by a site’s Content Security Policy.
+- Persisted navigation rules cover incognito-only services when a new private tab opens. The extension checks the tab's profile before choosing a destination. Regular tabs can bypass the local page once their tab rules are ready. Incognito-only image rules use the tab's session rules.
+- Image redirects use declarative rules for supported URL patterns and a single configured instance. Some image transformations require JavaScript, such as percent-encoding a complete source URL into a proxy query, and remain unavailable. RE2-compatible exceptions can apply to these rules, while the navigation engine supports the original JavaScript regex syntax.
+- Non-GET navigation is passed through so form submissions retain their methods and bodies. Chromium may require a click to open a desktop frontend via its external protocol handler.
+- The address bar uses the `@libredirect` keyword. The upstream Chromium build’s default service and instance choices are preserved.
 
 ## Privacy Policy
 
-- Nothing is collected.
-- All URL redirections work locally, except for OpenStreetMap reverse geocoding,
-  which is done via the
-  [OSM Nominatim API](https://nominatim.org/release-docs/develop/api/Overview).
+- LibRedirectNG does not collect telemetry.
+- Redirects are resolved locally. For Maps redirects, latitude and longitude
+  pairs are parsed locally without a geocoding request. If a Maps redirect needs
+  coordinates for an address or place name, the search text is sent to
+  [OpenStreetMap Nominatim](https://nominatim.org/release-docs/latest/api/Search/).
 - By default, the list of instances is fetched from GitHub. Alternatively, it
   may be fetched from Codeberg or not at all.
 
 ## Notes
 
-Forked from
-[Privacy Redirect](https://github.com/SimonBrazell/privacy-redirect).
+Forked from LibRedirect

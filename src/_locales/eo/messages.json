@@ -1,6 +1,6 @@
 {
     "extensionName": {
-        "message": "LibRedirect",
+        "message": "LibRedirectNG",
         "description": "name of the extension"
     },
     "extensionDescription": {
@@ -137,7 +137,7 @@
         "message": "Bloki"
     },
     "searchHint": {
-        "message": "Agordu LibRedirect kiel vian defaŭltan sercilon. Por lerni fari tion en Chromium-bazitaj retumiloj, <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>alklaku ĉi tien (angle)</a>."
+        "message": "Agordu LibRedirectNG kiel vian defaŭltan sercilon. Por lerni fari tion en Chromium-bazitaj retumiloj, <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>alklaku ĉi tien (angle)</a>."
     },
     "redirect": {
         "message": "Alidirekti"
@@ -146,7 +146,7 @@
         "message": "Aŭtomate elekti servilon"
     },
     "redirectGoogle": {
-        "message": "Alidirekti Google"
+        "message": "Alidirekti Google kaj Bing"
     },
     "search_frontend": {
         "message": "Serĉi fasadon"
@@ -156,5 +156,280 @@
     },
     "embedFrontend": {
         "message": "Fasado de enigita paĝo"
+    },
+    "settingsAppearance": {
+        "message": "Aspekto"
+    },
+    "settingsRedirectBehavior": {
+        "message": "Alidirekta konduto"
+    },
+    "settingsBackup": {
+        "message": "Sekurkopio kaj restarigo"
+    },
+    "settingsResetConfirmation": {
+        "message": "La agordoj de servoj, elektitaj nodoj kaj esceptoj estos anstataŭigitaj per la aprioraj valoroj."
+    },
+    "settingsResetFailed": {
+        "message": "LibRedirectNG ne povis restarigi la agordojn. Reprovu."
+    },
+    "cancel": {
+        "message": "Nuligi"
+    },
+    "serviceInstances": {
+        "message": "Nodoj"
+    },
+    "frontendWebsite": {
+        "message": "Retejo de la projekto"
+    },
+    "mv3RulesDisabled": {
+        "message": "Aŭtomataj alidirektoj estas malŝaltitaj por ĉi tiu servo."
+    },
+    "selectedInstances": {
+        "message": "Elektitaj nodoj"
+    },
+    "publicInstances": {
+        "message": "Publikaj nodoj"
+    },
+    "clearSelectedInstances": {
+        "message": "Forigi la elektitajn nodojn"
+    },
+    "newInstanceUrl": {
+        "message": "Retadreso de nova nodo"
+    },
+    "addInstance": {
+        "message": "Aldoni nodon"
+    },
+    "removeInstance": {
+        "message": "Forigi nodon"
+    },
+    "addAllInstances": {
+        "message": "Aldoni ĉiujn nodojn"
+    },
+    "noSelectedInstances": {
+        "message": "Neniu nodo elektita."
+    },
+    "publicInstancesDisabled": {
+        "message": "Elŝutado de publikaj nodoj estas malŝaltita en la ĝeneralaj agordoj."
+    },
+    "noPublicInstances": {
+        "message": "Neniu publika nodo estas listigita por ĉi tiu fasado."
+    },
+    "instanceSelected": {
+        "message": "Elektita"
+    },
+    "instanceCustom": {
+        "message": "Propra"
+    },
+    "popupActionFailed": {
+        "message": "Ne eblis plenumi la agon. Remalfermu LibRedirectNG kaj reprovu."
+    },
+    "mv3SearchHint": {
+        "message": "Tajpu $keyword$ en la adresbreto kaj premu Tab por serĉi per LibRedirectNG.",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "La reguloj por aŭtomata alidirekto estas instalitaj."
+    },
+    "mv3RulesPartial": {
+        "message": "Ne eblis instali iujn regulojn por aŭtomata alidirekto."
+    },
+    "mv3RulesUnavailable": {
+        "message": "Neniu regulo por aŭtomata alidirekto estas instalita por ĉi tiu servo."
+    },
+    "mv3RulesIncognito": {
+        "message": "Aŭtomataj alidirektoj estas agorditaj nur por privataj langetoj."
+    },
+    "mv3RulesError": {
+        "message": "La retumilo ne povis ĝisdatigi la regulojn por aŭtomata alidirekto."
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "Ne eblis kontroli la regulojn por aŭtomata alidirekto."
+    },
+    "mv3RulesChecking": {
+        "message": "Kontrolante la regulojn por aŭtomata alidirekto…"
+    },
+    "autoPickFailed": {
+        "message": "Neniu disponebla nodo sukcese respondis."
+    },
+    "invalidExceptionUrl": {
+        "message": "Enigu validan retadreson HTTP aŭ HTTPS."
+    },
+    "invalidExceptionRegex": {
+        "message": "Enigu validan regulan esprimon."
+    },
+    "remove": {
+        "message": "Forigi"
+    },
+    "disableTwimg": {
+        "message": "Ne alidirekti twimg.com"
+    },
+    "settingsSaveFailed": {
+        "message": "Ne eblis konservi la agordojn."
+    },
+    "settingsLoadFailed": {
+        "message": "Ne eblis ŝargi la agordojn."
+    },
+    "loading": {
+        "message": "Ŝargante…"
+    },
+    "tryAgain": {
+        "message": "Reprovi"
+    },
+    "loadingPublicInstances": {
+        "message": "Ŝargante publikajn nodojn…"
+    },
+    "publicInstancesUnavailable": {
+        "message": "Publikaj nodoj ne disponeblas. Vi ankoraŭ povas aldoni nodon permane."
+    },
+    "redirecting": {
+        "message": "Alidirektante…"
+    },
+    "openDestination": {
+        "message": "Malfermi celon"
+    },
+    "redirectBlocked": {
+        "message": "Blokita de LibRedirectNG."
+    },
+    "redirectFailed": {
+        "message": "LibRedirectNG ne povis fini ĉi tiun alidirekton."
+    },
+    "addException": {
+        "message": "Aldoni escepton"
+    },
+    "exceptionValue": {
+        "message": "Retadreso aŭ ŝablono de escepto"
+    },
+    "regex": {
+        "message": "Regula esprimo"
+    },
+    "removeItem": {
+        "message": "Forigi $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "Aldoni $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "Ŝalti $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "Ĉi tiuj agordoj estis eksportitaj el alia versio. Kontrolu ilin post importo."
+    },
+    "settingsImportFailed": {
+        "message": "Ne eblis importi la agordojn."
+    },
+    "settingsSyncExported": {
+        "message": "Agordoj eksportitaj al la sinkronigo."
+    },
+    "settingsSyncExportFailed": {
+        "message": "Ne eblis eksporti la agordojn al la sinkronigo."
+    },
+    "settingsSyncImported": {
+        "message": "Agordoj importitaj el la sinkronigo."
+    },
+    "settingsSyncImportFailed": {
+        "message": "Ne eblis importi la agordojn el la sinkronigo."
+    },
+    "noSyncedSettings": {
+        "message": "Neniuj sinkronigitaj agordoj trovitaj."
+    },
+    "redirectInNewTab": {
+        "message": "Alidirekti en nova langeto"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "Alidirekti al la originalo en nova langeto"
+    },
+    "bypassInNewTab": {
+        "message": "Preterpasi en nova langeto"
+    },
+    "noSelectOptions": {
+        "message": "Neniuj opcioj"
+    },
+    "selectOptionSelected": {
+        "message": "Elektita: $option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "Fokuso: $option$. Rezultoj: $count$.",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "Tajpu por filtri la opciojn aŭ premu la malsupran sagoklavon por malfermi la liston."
+    },
+    "serviceNameSearch": {
+        "message": "Serĉado"
+    },
+    "serviceNameTranslate": {
+        "message": "Tradukado"
+    },
+    "serviceNameMeet": {
+        "message": "Kunvenoj"
+    },
+    "serviceNameSendFiles": {
+        "message": "Sendi dosierojn"
+    },
+    "serviceNamePasteText": {
+        "message": "Alglui tekston"
+    },
+    "serviceNameOffice": {
+        "message": "Oficejo"
+    },
+    "invalidInstanceUrl": {
+        "message": "Enigu retadreson HTTP aŭ HTTPS aŭ la gastigantonomon de la nodo."
+    },
+    "settingsSyncTooLarge": {
+        "message": "Ĉi tiu sekurkopio estas tro granda por la retumila sinkronigo. Eksportu ĝin al dosiero."
+    },
+    "settingsSyncIncomplete": {
+        "message": "La sinkronigita sekurkopio ne estas kompleta. Reprovu post momento."
+    },
+    "settingsSyncLastExport": {
+        "message": "Lasta eksporto al sinkronigo: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "Lasta importo el sinkronigo: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "popupCurrentService": {
+        "message": "Nuna servo"
     }
 }

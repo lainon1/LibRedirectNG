@@ -1,0 +1,102 @@
+export type FrameType = "main_frame" | "sub_frame"
+export type RedirectType = FrameType | "both"
+export type RequestType = FrameType | "image"
+export type UnsupportedUrls = "bypass" | "block"
+
+export interface ServiceSettings {
+  enabled: boolean
+  frontend: string
+  redirectType?: RedirectType
+  embedFrontend?: string
+  unsupportedUrls?: UnsupportedUrls
+  redirectOnlyInIncognito?: boolean
+  redirectGoogle?: boolean
+  disableTwimg?: boolean
+  instance?: string
+}
+
+export interface FrontendDefinition {
+  name: string
+  url: string
+  instanceList?: boolean
+  embeddable?: boolean
+  desktopApp?: boolean
+  localhost?: boolean
+  excludeTargets?: number[]
+  imageType?: string
+}
+
+export interface RouteTarget {
+  pattern: string
+  includeDomains?: string[]
+  excludeDomains?: string[]
+  excludeUrls?: string[]
+}
+
+export interface ServiceDefinition {
+  name: string
+  nameMessage?: string
+  url: string
+  imageType?: string
+  embeddable?: boolean
+  targets: (string | RouteTarget)[]
+  frontends: Record<string, FrontendDefinition>
+  options: ServiceSettings
+}
+
+export interface Config {
+  services: Record<string, ServiceDefinition>
+  networks: Record<string, { name: string; tld: string }>
+}
+
+// Storage and settings exports use a flat object keyed by service and frontend.
+export interface Settings extends Record<string, unknown> {
+  exceptions: { url: string[]; regex: string[] }
+  theme: string
+  popupServices: string[]
+  fetchInstances: string
+  redirectOnlyInIncognito: boolean
+}
+
+export type InstanceLists = Record<string, Record<string, string[]>>
+export type InstanceBlacklist = Record<string, string[]>
+export interface PingResult {
+  color?: string
+  value?: string
+}
+export type PingCache = Record<string, PingResult>
+
+export function serviceSettings(settings: Settings, service: string): ServiceSettings {
+  return settings[service] as ServiceSettings
+}
+
+export function configuredInstances(settings: Settings, frontend: string): string[] | undefined {
+  const instances = settings[frontend]
+  return Array.isArray(instances) ? instances : undefined
+}
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value)
+}
+
+export interface NavigationResponse {
+  url?: string
+  blocked?: boolean
+}
+
+export type RuleStatus = "active" | "partial" | "unavailable" | "incognito" | "error"
+export type RuleStatuses = Partial<Record<string, RuleStatus>>
+export const ruleStatusKey = "dynamicRuleStatuses"
+
+export interface InstanceSwitchRequest {
+  service?: string
+  frontend?: string
+  previousInstance?: string
+}
+
+export type NavigationMessage =
+  | { message: "resolveNavigation" }
+  | { message: "getRuleStatus" }
+  | { message: "validateRuleBudget"; settings: Settings }
+  | { message: "reverse" | "redirect"; tabId: number; expectedUrl: string }
+  | ({ message: "switchInstance"; tabId: number; expectedUrl: string } & InstanceSwitchRequest)

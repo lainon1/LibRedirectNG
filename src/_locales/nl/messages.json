@@ -1,6 +1,6 @@
 {
     "extensionName": {
-        "message": "LibRedirect",
+        "message": "LibRedirectNG",
         "description": "name of the extension"
     },
     "extensionDescription": {
@@ -137,7 +137,7 @@
         "message": "Blokkeren"
     },
     "searchHint": {
-        "message": "Stel LibRedirect in als de standaard zoekmachine. Hoe je dit doet in op Chromium gebaseerde browsers, lees je <a href='https://libredirect.github.iomanerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>hier</a>."
+        "message": "Stel LibRedirectNG in als de standaard zoekmachine. Hoe je dit doet in op Chromium gebaseerde browsers, lees je <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>hier</a>."
     },
     "redirect": {
         "message": "Doorverwijzen"
@@ -146,7 +146,7 @@
         "message": "Automatisch instantie kiezen"
     },
     "redirectGoogle": {
-        "message": "Google doorverwijzen"
+        "message": "Google en Bing doorverwijzen"
     },
     "searchService": {
         "message": "Zoeken naar dienst"
@@ -156,5 +156,280 @@
     },
     "embedFrontend": {
         "message": "Front-end insluiten"
+    },
+    "settingsAppearance": {
+        "message": "Uiterlijk"
+    },
+    "settingsRedirectBehavior": {
+        "message": "Omleidingsgedrag"
+    },
+    "settingsBackup": {
+        "message": "Back-up maken en herstellen"
+    },
+    "settingsResetConfirmation": {
+        "message": "Je service-instellingen, geselecteerde instanties en uitzonderingen worden vervangen door de standaardwaarden."
+    },
+    "settingsResetFailed": {
+        "message": "LibRedirectNG kon de instellingen niet herstellen. Probeer het opnieuw."
+    },
+    "cancel": {
+        "message": "Annuleren"
+    },
+    "serviceInstances": {
+        "message": "Instanties"
+    },
+    "frontendWebsite": {
+        "message": "Projectwebsite"
+    },
+    "mv3RulesDisabled": {
+        "message": "Automatische omleidingen zijn uitgeschakeld voor deze dienst."
+    },
+    "selectedInstances": {
+        "message": "Geselecteerde instanties"
+    },
+    "publicInstances": {
+        "message": "Openbare instanties"
+    },
+    "clearSelectedInstances": {
+        "message": "Geselecteerde instanties verwijderen"
+    },
+    "newInstanceUrl": {
+        "message": "URL van de nieuwe instantie"
+    },
+    "addInstance": {
+        "message": "Instantie toevoegen"
+    },
+    "removeInstance": {
+        "message": "Instantie verwijderen"
+    },
+    "addAllInstances": {
+        "message": "Alle instanties toevoegen"
+    },
+    "noSelectedInstances": {
+        "message": "Geen instanties geselecteerd."
+    },
+    "publicInstancesDisabled": {
+        "message": "Het ophalen van openbare instanties staat uit in de algemene instellingen."
+    },
+    "noPublicInstances": {
+        "message": "Voor deze frontend staan geen openbare instanties in de lijst."
+    },
+    "instanceSelected": {
+        "message": "Geselecteerd"
+    },
+    "instanceCustom": {
+        "message": "Aangepast"
+    },
+    "popupActionFailed": {
+        "message": "De actie kon niet worden voltooid. Open LibRedirectNG opnieuw en probeer het nog eens."
+    },
+    "mv3SearchHint": {
+        "message": "Typ $keyword$ in de adresbalk en druk op Tab om met LibRedirectNG te zoeken.",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "De regels voor automatische omleiding zijn geïnstalleerd."
+    },
+    "mv3RulesPartial": {
+        "message": "Sommige regels voor automatische omleiding konden niet worden geïnstalleerd."
+    },
+    "mv3RulesUnavailable": {
+        "message": "Voor deze dienst zijn geen regels voor automatische omleiding geïnstalleerd."
+    },
+    "mv3RulesIncognito": {
+        "message": "Automatische omleidingen zijn alleen ingesteld voor incognitotabbladen."
+    },
+    "mv3RulesError": {
+        "message": "De browser kon de regels voor automatische omleiding niet bijwerken."
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "De regels voor automatische omleiding konden niet worden gecontroleerd."
+    },
+    "mv3RulesChecking": {
+        "message": "Regels voor automatische omleiding controleren…"
+    },
+    "autoPickFailed": {
+        "message": "Geen van de beschikbare instanties heeft met succes geantwoord."
+    },
+    "invalidExceptionUrl": {
+        "message": "Voer een geldige HTTP- of HTTPS-URL in."
+    },
+    "invalidExceptionRegex": {
+        "message": "Voer een geldige reguliere expressie in."
+    },
+    "remove": {
+        "message": "Verwijderen"
+    },
+    "disableTwimg": {
+        "message": "twimg.com niet omleiden"
+    },
+    "settingsSaveFailed": {
+        "message": "De instellingen konden niet worden opgeslagen."
+    },
+    "settingsLoadFailed": {
+        "message": "De instellingen konden niet worden geladen."
+    },
+    "loading": {
+        "message": "Laden…"
+    },
+    "tryAgain": {
+        "message": "Opnieuw proberen"
+    },
+    "loadingPublicInstances": {
+        "message": "Openbare instanties laden…"
+    },
+    "publicInstancesUnavailable": {
+        "message": "Openbare instanties zijn niet beschikbaar. Je kunt nog wel handmatig een instantie toevoegen."
+    },
+    "redirecting": {
+        "message": "Omleiden…"
+    },
+    "openDestination": {
+        "message": "Bestemming openen"
+    },
+    "redirectBlocked": {
+        "message": "Geblokkeerd door LibRedirectNG."
+    },
+    "redirectFailed": {
+        "message": "LibRedirectNG kon deze omleiding niet voltooien."
+    },
+    "addException": {
+        "message": "Uitzondering toevoegen"
+    },
+    "exceptionValue": {
+        "message": "URL of patroon voor de uitzondering"
+    },
+    "regex": {
+        "message": "Reguliere expressie"
+    },
+    "removeItem": {
+        "message": "$item$ verwijderen",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "$item$ toevoegen",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "$service$ inschakelen",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "Deze instellingen zijn geëxporteerd vanuit een andere versie. Controleer ze na het importeren."
+    },
+    "settingsImportFailed": {
+        "message": "De instellingen konden niet worden geïmporteerd."
+    },
+    "settingsSyncExported": {
+        "message": "Instellingen geëxporteerd naar synchronisatie."
+    },
+    "settingsSyncExportFailed": {
+        "message": "De instellingen konden niet worden geëxporteerd naar synchronisatie."
+    },
+    "settingsSyncImported": {
+        "message": "Instellingen geïmporteerd uit synchronisatie."
+    },
+    "settingsSyncImportFailed": {
+        "message": "De instellingen konden niet worden geïmporteerd uit synchronisatie."
+    },
+    "noSyncedSettings": {
+        "message": "Geen gesynchroniseerde instellingen gevonden."
+    },
+    "redirectInNewTab": {
+        "message": "Omleiden in een nieuw tabblad"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "Omleiden naar het origineel in een nieuw tabblad"
+    },
+    "bypassInNewTab": {
+        "message": "Overslaan in een nieuw tabblad"
+    },
+    "noSelectOptions": {
+        "message": "Geen opties"
+    },
+    "selectOptionSelected": {
+        "message": "Geselecteerd: $option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "Focus: $option$. Resultaten: $count$.",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "Typ om opties te filteren of druk op Pijl-omlaag om de lijst te openen."
+    },
+    "serviceNameSearch": {
+        "message": "Zoeken"
+    },
+    "serviceNameTranslate": {
+        "message": "Vertalen"
+    },
+    "serviceNameMeet": {
+        "message": "Vergaderingen"
+    },
+    "serviceNameSendFiles": {
+        "message": "Bestanden verzenden"
+    },
+    "serviceNamePasteText": {
+        "message": "Tekst plakken"
+    },
+    "serviceNameOffice": {
+        "message": "Kantoor"
+    },
+    "invalidInstanceUrl": {
+        "message": "Voer een HTTP- of HTTPS-URL of hostnaam van de instantie in."
+    },
+    "settingsSyncTooLarge": {
+        "message": "Deze back-up is te groot voor browsersynchronisatie. Exporteer de back-up naar een bestand."
+    },
+    "settingsSyncIncomplete": {
+        "message": "De gesynchroniseerde back-up is onvolledig. Probeer het zo opnieuw."
+    },
+    "settingsSyncLastExport": {
+        "message": "Laatst geëxporteerd naar synchronisatie: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "Laatst geïmporteerd uit synchronisatie: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "popupCurrentService": {
+        "message": "Huidige dienst"
     }
 }

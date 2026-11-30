@@ -1,6 +1,6 @@
 {
     "extensionName": {
-        "message": "LibRedirect",
+        "message": "LibRedirectNG",
         "description": "name of the extension"
     },
     "extensionDescription": {
@@ -134,16 +134,16 @@
         "message": "Обход"
     },
     "block": {
-        "message": "Block"
+        "message": "Блокировать"
     },
     "searchHint": {
-        "message": "Установить LibRedirect в качестве поисковой системы по умолчанию. Подробности о том, как это сделать в браузерах на Chromium, доступны <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>здесь</a>."
+        "message": "Установить LibRedirectNG в качестве поисковой системы по умолчанию. Подробности о том, как это сделать в браузерах на Chromium, доступны <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>здесь</a>."
     },
     "redirect": {
         "message": "Перенаправить"
     },
     "redirectGoogle": {
-        "message": "Перенаправление Google"
+        "message": "Перенаправлять Google и Bing"
     },
     "autoPickInstance": {
         "message": "Выбрать сервер автоматически"
@@ -156,5 +156,280 @@
     },
     "embedFrontend": {
         "message": "Встроить интерфейс"
+    },
+    "settingsAppearance": {
+        "message": "Внешний вид"
+    },
+    "settingsRedirectBehavior": {
+        "message": "Поведение перенаправлений"
+    },
+    "settingsBackup": {
+        "message": "Резервное копирование и восстановление"
+    },
+    "settingsResetConfirmation": {
+        "message": "Настройки сервисов, выбранные экземпляры и исключения будут заменены значениями по умолчанию."
+    },
+    "settingsResetFailed": {
+        "message": "LibRedirectNG не смог сбросить настройки. Попробуйте ещё раз."
+    },
+    "cancel": {
+        "message": "Отмена"
+    },
+    "serviceInstances": {
+        "message": "Экземпляры"
+    },
+    "frontendWebsite": {
+        "message": "Сайт проекта"
+    },
+    "mv3RulesDisabled": {
+        "message": "Автоматическое перенаправление для этого сервиса отключено."
+    },
+    "selectedInstances": {
+        "message": "Выбранные экземпляры"
+    },
+    "publicInstances": {
+        "message": "Публичные экземпляры"
+    },
+    "clearSelectedInstances": {
+        "message": "Удалить выбранные экземпляры"
+    },
+    "newInstanceUrl": {
+        "message": "URL нового экземпляра"
+    },
+    "addInstance": {
+        "message": "Добавить экземпляр"
+    },
+    "removeInstance": {
+        "message": "Удалить экземпляр"
+    },
+    "addAllInstances": {
+        "message": "Добавить все экземпляры"
+    },
+    "noSelectedInstances": {
+        "message": "Нет выбранных экземпляров."
+    },
+    "publicInstancesDisabled": {
+        "message": "Загрузка публичных экземпляров отключена в общих настройках."
+    },
+    "noPublicInstances": {
+        "message": "В списке этого интерфейса нет публичных экземпляров."
+    },
+    "instanceSelected": {
+        "message": "Выбранный"
+    },
+    "instanceCustom": {
+        "message": "Пользовательский"
+    },
+    "popupActionFailed": {
+        "message": "Не удалось выполнить действие. Снова откройте LibRedirectNG и повторите попытку."
+    },
+    "mv3SearchHint": {
+        "message": "Введите $keyword$ в адресной строке и нажмите Tab, чтобы выполнить поиск через LibRedirectNG.",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "Правила автоматического перенаправления установлены."
+    },
+    "mv3RulesPartial": {
+        "message": "Не удалось установить некоторые правила автоматического перенаправления."
+    },
+    "mv3RulesUnavailable": {
+        "message": "Для этого сервиса не установлены правила автоматического перенаправления."
+    },
+    "mv3RulesIncognito": {
+        "message": "Автоматическое перенаправление настроено только для вкладок инкогнито."
+    },
+    "mv3RulesError": {
+        "message": "Браузер не смог обновить правила автоматического перенаправления."
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "Не удалось проверить правила автоматического перенаправления."
+    },
+    "mv3RulesChecking": {
+        "message": "Проверка правил автоматического перенаправления…"
+    },
+    "autoPickFailed": {
+        "message": "Ни один доступный экземпляр не ответил успешно."
+    },
+    "invalidExceptionUrl": {
+        "message": "Введите действительный URL с протоколом HTTP или HTTPS."
+    },
+    "invalidExceptionRegex": {
+        "message": "Введите действительное регулярное выражение."
+    },
+    "remove": {
+        "message": "Удалить"
+    },
+    "disableTwimg": {
+        "message": "Не перенаправлять twimg.com"
+    },
+    "settingsSaveFailed": {
+        "message": "Не удалось сохранить настройки."
+    },
+    "settingsLoadFailed": {
+        "message": "Не удалось загрузить настройки."
+    },
+    "loading": {
+        "message": "Загрузка…"
+    },
+    "tryAgain": {
+        "message": "Повторить попытку"
+    },
+    "loadingPublicInstances": {
+        "message": "Загрузка публичных экземпляров…"
+    },
+    "publicInstancesUnavailable": {
+        "message": "Публичные экземпляры недоступны. Вы всё ещё можете добавить экземпляр вручную."
+    },
+    "redirecting": {
+        "message": "Перенаправление…"
+    },
+    "openDestination": {
+        "message": "Открыть целевую страницу"
+    },
+    "redirectBlocked": {
+        "message": "Заблокировано расширением LibRedirectNG."
+    },
+    "redirectFailed": {
+        "message": "LibRedirectNG не смог завершить это перенаправление."
+    },
+    "addException": {
+        "message": "Добавить исключение"
+    },
+    "exceptionValue": {
+        "message": "URL или шаблон исключения"
+    },
+    "regex": {
+        "message": "Регулярное выражение"
+    },
+    "removeItem": {
+        "message": "Удалить $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "Добавить $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "Включить $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "Эти настройки экспортированы из другой версии. Проверьте их после импорта."
+    },
+    "settingsImportFailed": {
+        "message": "Не удалось импортировать настройки."
+    },
+    "settingsSyncExported": {
+        "message": "Настройки экспортированы в хранилище синхронизации."
+    },
+    "settingsSyncExportFailed": {
+        "message": "Не удалось экспортировать настройки в хранилище синхронизации."
+    },
+    "settingsSyncImported": {
+        "message": "Настройки импортированы из хранилища синхронизации."
+    },
+    "settingsSyncImportFailed": {
+        "message": "Не удалось импортировать настройки из хранилища синхронизации."
+    },
+    "noSyncedSettings": {
+        "message": "Синхронизированные настройки не найдены."
+    },
+    "redirectInNewTab": {
+        "message": "Перенаправить в новой вкладке"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "Перенаправить на оригинал в новой вкладке"
+    },
+    "bypassInNewTab": {
+        "message": "Обойти в новой вкладке"
+    },
+    "noSelectOptions": {
+        "message": "Нет вариантов"
+    },
+    "selectOptionSelected": {
+        "message": "Выбрано: $option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "Текущий вариант: $option$. Результаты: $count$.",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "Введите текст, чтобы отфильтровать варианты, или нажмите стрелку вниз, чтобы открыть список."
+    },
+    "serviceNameSearch": {
+        "message": "Поиск"
+    },
+    "serviceNameTranslate": {
+        "message": "Перевод"
+    },
+    "serviceNameMeet": {
+        "message": "Встречи"
+    },
+    "serviceNameSendFiles": {
+        "message": "Отправка файлов"
+    },
+    "serviceNamePasteText": {
+        "message": "Вставка текста"
+    },
+    "serviceNameOffice": {
+        "message": "Офис"
+    },
+    "invalidInstanceUrl": {
+        "message": "Введите HTTP- или HTTPS-адрес либо имя хоста экземпляра."
+    },
+    "settingsSyncTooLarge": {
+        "message": "Резервная копия слишком велика для синхронизации браузера. Экспортируйте её в файл."
+    },
+    "settingsSyncIncomplete": {
+        "message": "Синхронизированная резервная копия неполная. Повторите попытку чуть позже."
+    },
+    "settingsSyncLastExport": {
+        "message": "Последний экспорт в хранилище синхронизации: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "Последний импорт из хранилища синхронизации: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "popupCurrentService": {
+        "message": "Текущий сервис"
     }
 }

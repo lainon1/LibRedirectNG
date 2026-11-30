@@ -114,24 +114,299 @@
         "message": "Példány automatikus kiválasztása"
     },
     "redirectGoogle": {
-        "message": "Google átirányítása"
+        "message": "A Google és a Bing átirányítása"
     },
     "search_frontend": {
         "message": "Előtétprogram keresése"
     },
     "extensionName": {
-        "message": "LibRedirect"
+        "message": "LibRedirectNG"
     },
     "bypass": {
         "message": "Megkerülés"
     },
     "searchHint": {
-        "message": "LibRedirect beállítása alapértelmezett keresőmotornak. A Chromium böngészőkben történő művelethez kattintson <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>ide</a>."
+        "message": "LibRedirectNG beállítása alapértelmezett keresőmotornak. A Chromium böngészőkben történő művelethez kattintson <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>ide</a>."
     },
     "searchService": {
         "message": "Szolgáltatás keresése"
     },
     "embedFrontend": {
         "message": "Beágyazott előtétprogram"
+    },
+    "settingsAppearance": {
+        "message": "Megjelenés"
+    },
+    "settingsRedirectBehavior": {
+        "message": "Átirányítási beállítások"
+    },
+    "settingsBackup": {
+        "message": "Biztonsági mentés és visszaállítás"
+    },
+    "settingsResetConfirmation": {
+        "message": "A szolgáltatásbeállítások, a kiválasztott példányok és a kivételek helyébe az alapértelmezett értékek lépnek."
+    },
+    "settingsResetFailed": {
+        "message": "A LibRedirectNG nem tudta visszaállítani a beállításokat. Próbálja újra."
+    },
+    "cancel": {
+        "message": "Mégse"
+    },
+    "serviceInstances": {
+        "message": "Példányok"
+    },
+    "frontendWebsite": {
+        "message": "A projekt webhelye"
+    },
+    "mv3RulesDisabled": {
+        "message": "Az automatikus átirányítások ennél a szolgáltatásnál ki vannak kapcsolva."
+    },
+    "selectedInstances": {
+        "message": "Kiválasztott példányok"
+    },
+    "publicInstances": {
+        "message": "Nyilvános példányok"
+    },
+    "clearSelectedInstances": {
+        "message": "Kiválasztott példányok eltávolítása"
+    },
+    "newInstanceUrl": {
+        "message": "Az új példány URL-je"
+    },
+    "addInstance": {
+        "message": "Példány hozzáadása"
+    },
+    "removeInstance": {
+        "message": "Példány eltávolítása"
+    },
+    "addAllInstances": {
+        "message": "Az összes példány hozzáadása"
+    },
+    "noSelectedInstances": {
+        "message": "Nincs kiválasztott példány."
+    },
+    "publicInstancesDisabled": {
+        "message": "A nyilvános példányok lekérése ki van kapcsolva az általános beállításokban."
+    },
+    "noPublicInstances": {
+        "message": "Ehhez a felülethez nincs nyilvános példány a listán."
+    },
+    "instanceSelected": {
+        "message": "Kiválasztva"
+    },
+    "instanceCustom": {
+        "message": "Egyéni"
+    },
+    "popupActionFailed": {
+        "message": "A művelet nem fejezhető be. Nyissa meg újra a LibRedirectNG-t, és próbálja meg ismét."
+    },
+    "mv3SearchHint": {
+        "message": "A LibRedirectNG-vel való kereséshez írja be a címsávba: $keyword$, majd nyomja meg a Tab billentyűt.",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "Az automatikus átirányítási szabályok telepítve vannak."
+    },
+    "mv3RulesPartial": {
+        "message": "Néhány automatikus átirányítási szabályt nem sikerült telepíteni."
+    },
+    "mv3RulesUnavailable": {
+        "message": "Ehhez a szolgáltatáshoz nincs telepítve automatikus átirányítási szabály."
+    },
+    "mv3RulesIncognito": {
+        "message": "Az automatikus átirányítás csak inkognitólapokon van beállítva."
+    },
+    "mv3RulesError": {
+        "message": "A böngésző nem tudta frissíteni az automatikus átirányítási szabályokat."
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "Nem sikerült ellenőrizni az automatikus átirányítási szabályokat."
+    },
+    "mv3RulesChecking": {
+        "message": "Automatikus átirányítási szabályok ellenőrzése…"
+    },
+    "autoPickFailed": {
+        "message": "Egyetlen elérhető példány sem válaszolt sikeresen."
+    },
+    "invalidExceptionUrl": {
+        "message": "Adjon meg érvényes HTTP- vagy HTTPS-URL-t."
+    },
+    "invalidExceptionRegex": {
+        "message": "Adjon meg érvényes reguláris kifejezést."
+    },
+    "remove": {
+        "message": "Eltávolítás"
+    },
+    "disableTwimg": {
+        "message": "A twimg.com átirányításának kihagyása"
+    },
+    "settingsSaveFailed": {
+        "message": "Nem sikerült menteni a beállításokat."
+    },
+    "settingsLoadFailed": {
+        "message": "Nem sikerült betölteni a beállításokat."
+    },
+    "loading": {
+        "message": "Betöltés…"
+    },
+    "tryAgain": {
+        "message": "Újrapróbálkozás"
+    },
+    "loadingPublicInstances": {
+        "message": "Nyilvános példányok betöltése…"
+    },
+    "publicInstancesUnavailable": {
+        "message": "A nyilvános példányok nem érhetők el. Továbbra is hozzáadhat példányt kézzel."
+    },
+    "redirecting": {
+        "message": "Átirányítás…"
+    },
+    "openDestination": {
+        "message": "Cél megnyitása"
+    },
+    "redirectBlocked": {
+        "message": "A LibRedirectNG blokkolta."
+    },
+    "redirectFailed": {
+        "message": "A LibRedirectNG nem tudta befejezni az átirányítást."
+    },
+    "addException": {
+        "message": "Kivétel hozzáadása"
+    },
+    "exceptionValue": {
+        "message": "A kivétel URL-je vagy mintája"
+    },
+    "regex": {
+        "message": "Reguláris kifejezés"
+    },
+    "removeItem": {
+        "message": "Eltávolítás: $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "Hozzáadás: $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "Engedélyezés: $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "Ezeket a beállításokat másik verzióból exportálták. Ellenőrizze őket az importálás után."
+    },
+    "settingsImportFailed": {
+        "message": "Nem sikerült importálni a beállításokat."
+    },
+    "settingsSyncExported": {
+        "message": "A beállítások exportálva a szinkronizálási tárba."
+    },
+    "settingsSyncExportFailed": {
+        "message": "Nem sikerült exportálni a beállításokat a szinkronizálási tárba."
+    },
+    "settingsSyncImported": {
+        "message": "A beállítások importálva a szinkronizálási tárból."
+    },
+    "settingsSyncImportFailed": {
+        "message": "Nem sikerült importálni a beállításokat a szinkronizálási tárból."
+    },
+    "noSyncedSettings": {
+        "message": "Nem találhatók szinkronizált beállítások."
+    },
+    "redirectInNewTab": {
+        "message": "Átirányítás új lapon"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "Átirányítás az eredetire új lapon"
+    },
+    "bypassInNewTab": {
+        "message": "Kihagyás új lapon"
+    },
+    "noSelectOptions": {
+        "message": "Nincs választható elem"
+    },
+    "selectOptionSelected": {
+        "message": "Kiválasztva: $option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "Aktív lehetőség: $option$. Találatok: $count$.",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "Gépeljen a lehetőségek szűréséhez, vagy nyomja meg a lefelé nyilat a lista megnyitásához."
+    },
+    "serviceNameSearch": {
+        "message": "Keresés"
+    },
+    "serviceNameTranslate": {
+        "message": "Fordítás"
+    },
+    "serviceNameMeet": {
+        "message": "Értekezletek"
+    },
+    "serviceNameSendFiles": {
+        "message": "Fájlok küldése"
+    },
+    "serviceNamePasteText": {
+        "message": "Szöveg beillesztése"
+    },
+    "serviceNameOffice": {
+        "message": "Iroda"
+    },
+    "invalidInstanceUrl": {
+        "message": "Adja meg a példány HTTP- vagy HTTPS-URL-jét vagy gépnevét."
+    },
+    "settingsSyncTooLarge": {
+        "message": "Ez a biztonsági mentés túl nagy a böngésző szinkronizálásához. Exportálja fájlba."
+    },
+    "settingsSyncIncomplete": {
+        "message": "A szinkronizált mentés hiányos. Próbálja újra kis idő múlva."
+    },
+    "settingsSyncLastExport": {
+        "message": "Utolsó exportálás a szinkronizálási tárba: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "Utolsó importálás a szinkronizálási tárból: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "popupCurrentService": {
+        "message": "Jelenlegi szolgáltatás"
     }
 }

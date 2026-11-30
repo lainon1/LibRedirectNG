@@ -1,98 +1,81 @@
-<script>
-  const browser = window.browser || window.chrome
-
+<script lang="ts">
+  import type { Settings } from "../../../assets/javascripts/types.ts"
   import Exceptions from "./Exceptions.svelte"
   import SettingsButtons from "./SettingsButtons.svelte"
   import { options } from "../stores"
-  import { onDestroy } from "svelte"
   import Row from "../../components/Row.svelte"
   import Label from "../../components/Label.svelte"
   import Select from "../../components/Select.svelte"
   import Checkbox from "../../components/Checkbox.svelte"
+  import SettingsSection from "../SettingsSection.svelte"
 
-  let _options
-  const unsubscribe = options.subscribe(val => (_options = val))
-  onDestroy(unsubscribe)
-
-  let disableBookmarks = null
-  browser.runtime.getPlatformInfo(r => {
-    switch (r.os) {
-      case "fuchsia":
-      case "ios":
-      case "android":
-        disableBookmarks = true
-        break
-      default:
-        disableBookmarks = false
-    }
-    if (!disableBookmarks) {
-      browser.permissions.contains({ permissions: ["bookmarks"] }, r => (bookmarksPermission = r))
-    }
-  })
-
-  let bookmarksPermission
-  $: if (disableBookmarks !== null && disableBookmarks === false) {
-    if (bookmarksPermission) {
-      browser.permissions.request({ permissions: ["bookmarks"] }, r => (bookmarksPermission = r))
-    } else {
-      browser.permissions.remove({ permissions: ["bookmarks"] })
-      bookmarksPermission = false
-    }
-  }
+  let { settings }: { settings: Settings } = $props()
+  const browser = globalThis.chrome
+  const themeLabel = browser.i18n.getMessage("theme") || "Theme"
+  const instanceSourceLabel = browser.i18n.getMessage("fetchPublicInstances") || "Fetch public instances"
+  const incognitoLabel = browser.i18n.getMessage("redirectOnlyInIncognito") || "Redirect Only in Incognito"
 </script>
 
-<div>
-  <Row>
-    <Label>{browser.i18n.getMessage("theme") || "Theme"}</Label>
-    <Select
-      values={[
-        { value: "detect", name: browser.i18n.getMessage("auto") || "Auto" },
-        { value: "light", name: browser.i18n.getMessage("light") || "Light" },
-        { value: "dark", name: browser.i18n.getMessage("dark") || "Dark" },
-      ]}
-      value={_options.theme}
-      onChange={e => {
-        _options.theme = e.target.options[e.target.options.selectedIndex].value
-        options.set(_options)
-      }}
-    />
-  </Row>
-
-  <Row>
-    <Label>{browser.i18n.getMessage("fetchPublicInstances") || "Fetch public instances"}</Label>
-    <Select
-      value={_options.fetchInstances}
-      values={[
-        { value: "github", name: "GitHub" },
-        { value: "codeberg", name: "Codeberg" },
-        { value: "disable", name: browser.i18n.getMessage("disable") || "Disable" },
-      ]}
-      onChange={e => {
-        _options.fetchInstances = e.target.options[e.target.options.selectedIndex].value
-        options.set(_options)
-      }}
-    />
-  </Row>
-
-  <Row>
-    <Label>{browser.i18n.getMessage("redirectOnlyInIncognito") || "Redirect Only in Incognito"}</Label>
-    <Checkbox
-      checked={_options.redirectOnlyInIncognito}
-      onChange={e => {
-        _options.redirectOnlyInIncognito = e.target.checked
-        options.set(_options)
-      }}
-    />
-  </Row>
-
-  {#if disableBookmarks === false}
+<div class="sections">
+  <SettingsSection title={browser.i18n.getMessage("settingsAppearance")}>
     <Row>
-      <Label>{browser.i18n.getMessage("bookmarksMenu") || "Bookmarks menu"}</Label>
-      <Checkbox bind:checked={bookmarksPermission} />
+      <Label>{themeLabel}</Label>
+      <Select
+        aria-label={themeLabel}
+        values={[
+          { value: "detect", name: browser.i18n.getMessage("auto") || "Auto" },
+          { value: "light", name: browser.i18n.getMessage("light") || "Light" },
+          { value: "dark", name: browser.i18n.getMessage("dark") || "Dark" },
+        ]}
+        value={settings.theme}
+        onchange={e => {
+          void options.save("theme", e.currentTarget.value)
+        }}
+      />
     </Row>
-  {/if}
+  </SettingsSection>
 
-  <Exceptions />
+  <SettingsSection title={browser.i18n.getMessage("settingsRedirectBehavior")}>
+    <Row>
+      <Label>{instanceSourceLabel}</Label>
+      <Select
+        aria-label={instanceSourceLabel}
+        value={settings.fetchInstances}
+        values={[
+          { value: "github", name: "GitHub" },
+          { value: "codeberg", name: "Codeberg" },
+          { value: "disable", name: browser.i18n.getMessage("disable") || "Disable" },
+        ]}
+        onchange={e => {
+          void options.save("fetchInstances", e.currentTarget.value)
+        }}
+      />
+    </Row>
 
-  <SettingsButtons />
+    <Row>
+      <Label>{incognitoLabel}</Label>
+      <Checkbox
+        aria-label={incognitoLabel}
+        checked={settings.redirectOnlyInIncognito}
+        onchange={e => {
+          void options.save("redirectOnlyInIncognito", e.currentTarget.checked)
+        }}
+      />
+    </Row>
+  </SettingsSection>
+
+  <SettingsSection title={browser.i18n.getMessage("excludeFromRedirecting") || "Excluded from redirecting"}>
+    <Exceptions {settings} />
+  </SettingsSection>
+
+  <SettingsSection title={browser.i18n.getMessage("settingsBackup")}>
+    <SettingsButtons {settings} />
+  </SettingsSection>
 </div>
+
+<style>
+  .sections {
+    display: grid;
+    gap: 12px;
+  }
+</style>

@@ -1,0 +1,435 @@
+{
+    "extensionName": {
+        "message": "LibRedirectNG",
+        "description": "name of the extension"
+    },
+    "extensionDescription": {
+        "message": "一個網路擴充功能可以將熱門網站重新導向至隱私友好的替代服務",
+        "description": "description of the extension"
+    },
+    "switchInstance": {
+        "message": "切換實例",
+        "description": "used in manifest.json as shortcut description"
+    },
+    "settings": {
+        "message": "設定",
+        "description": "used in the popup"
+    },
+    "general": {
+        "message": "一般",
+        "description": "used in the settings page"
+    },
+    "theme": {
+        "message": "主題",
+        "description": "used in the settings page"
+    },
+    "light": {
+        "message": "淺色",
+        "description": "used in the settings page"
+    },
+    "dark": {
+        "message": "深色",
+        "description": "used in the settings page"
+    },
+    "auto": {
+        "message": "自動",
+        "description": "used in the settings page"
+    },
+    "excludeFromRedirecting": {
+        "message": "排除重新導向",
+        "description": "used in the settings page"
+    },
+    "importSettings": {
+        "message": "匯入設定",
+        "description": "used in the settings page"
+    },
+    "exportSettings": {
+        "message": "匯出設定",
+        "description": "used in the settings page"
+    },
+    "resetSettings": {
+        "message": "重設設定",
+        "description": "used in the settings page"
+    },
+    "enable": {
+        "message": "啟用",
+        "description": "used in the settings page"
+    },
+    "showInPopup": {
+        "message": "在快顯視窗顯示",
+        "description": "used in the settings page"
+    },
+    "frontend": {
+        "message": "前端",
+        "description": "used in the settings page"
+    },
+    "redirectType": {
+        "message": "重新導向類型",
+        "description": "used in the settings page"
+    },
+    "both": {
+        "message": "兩者",
+        "description": "used in the settings page"
+    },
+    "onlyEmbedded": {
+        "message": "僅已內嵌",
+        "description": "used in the settings page"
+    },
+    "onlyNotEmbedded": {
+        "message": "僅非已內嵌",
+        "description": "used in the settings page"
+    },
+    "addYourFavoriteInstances": {
+        "message": "新增你喜歡的實例",
+        "description": "used in the settings page"
+    },
+    "copyOriginal": {
+        "message": "複製原始的"
+    },
+    "copied": {
+        "message": "已複製"
+    },
+    "redirectToOriginal": {
+        "message": "重新導向至原始網址",
+        "description": "Used in context menus when right clicking on a page/tab"
+    },
+    "redirectLink": {
+        "message": "嘗試重新導向",
+        "description": "Used in context menus when right clicking on a hyperlink"
+    },
+    "about": {
+        "message": "關於"
+    },
+    "unsupportedIframesHandling": {
+        "message": "不支援的嵌入處理"
+    },
+    "fetchPublicInstances": {
+        "message": "取得公共實例"
+    },
+    "disable": {
+        "message": "停用"
+    },
+    "pingInstances": {
+        "message": "Ping 實例"
+    },
+    "exportSettingsToSync": {
+        "message": "匯出設定以同步"
+    },
+    "importSettingsFromSync": {
+        "message": "從同步匯入設定"
+    },
+    "services": {
+        "message": "服務"
+    },
+    "service": {
+        "message": "服務"
+    },
+    "bookmarksMenu": {
+        "message": "書籤選單"
+    },
+    "redirectOnlyInIncognito": {
+        "message": "僅在隱身模式下重新導向"
+    },
+    "bypass": {
+        "message": "繞行"
+    },
+    "block": {
+        "message": "封鎖"
+    },
+    "searchHint": {
+        "message": "設定 LibRedirectNG 為預設搜尋引擎。如要了解如何在 Chromium 瀏覽器中執行操作，請點擊<a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>此處</a>。"
+    },
+    "redirect": {
+        "message": "重新導向"
+    },
+    "autoPickInstance": {
+        "message": "自動選擇實例"
+    },
+    "embedFrontend": {
+        "message": "嵌入前端"
+    },
+    "redirectGoogle": {
+        "message": "重新導向 Google 和 Bing"
+    },
+    "search_frontend": {
+        "message": "搜尋前端"
+    },
+    "searchService": {
+        "message": "搜尋服務"
+    },
+    "settingsAppearance": {
+        "message": "外觀"
+    },
+    "settingsRedirectBehavior": {
+        "message": "重新導向行為"
+    },
+    "settingsBackup": {
+        "message": "備份與還原"
+    },
+    "settingsResetConfirmation": {
+        "message": "服務設定、已選取的執行個體與例外項目將還原為預設值。"
+    },
+    "settingsResetFailed": {
+        "message": "LibRedirectNG 無法重設設定。請再試一次。"
+    },
+    "cancel": {
+        "message": "取消"
+    },
+    "serviceInstances": {
+        "message": "執行個體"
+    },
+    "frontendWebsite": {
+        "message": "專案網站"
+    },
+    "mv3RulesDisabled": {
+        "message": "此服務的自動重新導向已關閉。"
+    },
+    "selectedInstances": {
+        "message": "已選取的執行個體"
+    },
+    "publicInstances": {
+        "message": "公開執行個體"
+    },
+    "clearSelectedInstances": {
+        "message": "清除已選取的執行個體"
+    },
+    "newInstanceUrl": {
+        "message": "新執行個體的網址"
+    },
+    "addInstance": {
+        "message": "新增執行個體"
+    },
+    "removeInstance": {
+        "message": "移除執行個體"
+    },
+    "addAllInstances": {
+        "message": "新增所有執行個體"
+    },
+    "noSelectedInstances": {
+        "message": "尚未選取執行個體。"
+    },
+    "publicInstancesDisabled": {
+        "message": "一般設定已停用擷取公開執行個體。"
+    },
+    "noPublicInstances": {
+        "message": "此前端未列出公開執行個體。"
+    },
+    "instanceSelected": {
+        "message": "已選取"
+    },
+    "instanceCustom": {
+        "message": "自訂"
+    },
+    "popupActionFailed": {
+        "message": "無法完成操作。請重新開啟 LibRedirectNG 再試一次。"
+    },
+    "mv3SearchHint": {
+        "message": "在網址列輸入 $keyword$，然後按 Tab 鍵即可使用 LibRedirectNG 搜尋。",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "已安裝自動重新導向規則。"
+    },
+    "mv3RulesPartial": {
+        "message": "無法安裝部分自動重新導向規則。"
+    },
+    "mv3RulesUnavailable": {
+        "message": "此服務未安裝自動重新導向規則。"
+    },
+    "mv3RulesIncognito": {
+        "message": "自動重新導向已設定為僅套用於無痕分頁。"
+    },
+    "mv3RulesError": {
+        "message": "瀏覽器無法更新自動重新導向規則。"
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "無法檢查自動重新導向規則。"
+    },
+    "mv3RulesChecking": {
+        "message": "正在檢查自動重新導向規則…"
+    },
+    "autoPickFailed": {
+        "message": "沒有可用的執行個體成功回應。"
+    },
+    "invalidExceptionUrl": {
+        "message": "請輸入有效的 HTTP 或 HTTPS 網址。"
+    },
+    "invalidExceptionRegex": {
+        "message": "請輸入有效的規則運算式。"
+    },
+    "remove": {
+        "message": "移除"
+    },
+    "disableTwimg": {
+        "message": "不重新導向 twimg.com"
+    },
+    "settingsSaveFailed": {
+        "message": "無法儲存設定。"
+    },
+    "settingsLoadFailed": {
+        "message": "無法載入設定。"
+    },
+    "loading": {
+        "message": "載入中…"
+    },
+    "tryAgain": {
+        "message": "再試一次"
+    },
+    "loadingPublicInstances": {
+        "message": "正在載入公開執行個體…"
+    },
+    "publicInstancesUnavailable": {
+        "message": "公開執行個體無法使用。你仍可手動新增執行個體。"
+    },
+    "redirecting": {
+        "message": "正在重新導向…"
+    },
+    "openDestination": {
+        "message": "開啟目標網址"
+    },
+    "redirectBlocked": {
+        "message": "已遭 LibRedirectNG 封鎖。"
+    },
+    "redirectFailed": {
+        "message": "LibRedirectNG 無法完成此次重新導向。"
+    },
+    "addException": {
+        "message": "新增例外項目"
+    },
+    "exceptionValue": {
+        "message": "例外網址或比對模式"
+    },
+    "regex": {
+        "message": "規則運算式"
+    },
+    "removeItem": {
+        "message": "移除 $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "新增 $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "啟用 $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "這些設定由其他版本匯出。請在匯入後檢查設定。"
+    },
+    "settingsImportFailed": {
+        "message": "無法匯入設定。"
+    },
+    "settingsSyncExported": {
+        "message": "已將設定匯出至同步儲存空間。"
+    },
+    "settingsSyncExportFailed": {
+        "message": "無法將設定匯出至同步儲存空間。"
+    },
+    "settingsSyncImported": {
+        "message": "已從同步儲存空間匯入設定。"
+    },
+    "settingsSyncImportFailed": {
+        "message": "無法從同步儲存空間匯入設定。"
+    },
+    "noSyncedSettings": {
+        "message": "找不到已同步的設定。"
+    },
+    "redirectInNewTab": {
+        "message": "在新分頁中重新導向"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "在新分頁中重新導向至原始網址"
+    },
+    "bypassInNewTab": {
+        "message": "在新分頁中略過重新導向"
+    },
+    "noSelectOptions": {
+        "message": "沒有選項"
+    },
+    "selectOptionSelected": {
+        "message": "已選取：$option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "目前選項：$option$。結果數：$count$。",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "輸入文字以篩選選項，或按向下鍵開啟清單。"
+    },
+    "serviceNameSearch": {
+        "message": "搜尋"
+    },
+    "serviceNameTranslate": {
+        "message": "翻譯"
+    },
+    "serviceNameMeet": {
+        "message": "會議"
+    },
+    "serviceNameSendFiles": {
+        "message": "傳送檔案"
+    },
+    "serviceNamePasteText": {
+        "message": "貼上文字"
+    },
+    "serviceNameOffice": {
+        "message": "辦公"
+    },
+    "invalidInstanceUrl": {
+        "message": "請輸入執行個體的 HTTP 或 HTTPS 網址或主機名稱。"
+    },
+    "settingsSyncTooLarge": {
+        "message": "此備份超過瀏覽器同步容量。請將它匯出為檔案。"
+    },
+    "settingsSyncIncomplete": {
+        "message": "同步的備份不完整。請稍後再試。"
+    },
+    "settingsSyncLastExport": {
+        "message": "上次匯出至同步儲存空間：$date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "上次從同步儲存空間匯入：$date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "popupCurrentService": {
+        "message": "目前服務"
+    }
+}

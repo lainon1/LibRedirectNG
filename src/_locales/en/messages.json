@@ -1,6 +1,6 @@
 {
     "extensionName": {
-        "message": "LibRedirect",
+        "message": "LibRedirectNG",
         "description": "name of the extension"
     },
     "extensionDescription": {
@@ -18,6 +18,83 @@
     "general": {
         "message": "General",
         "description": "used in the settings page"
+    },
+    "settingsAppearance": {
+        "message": "Appearance"
+    },
+    "settingsRedirectBehavior": {
+        "message": "Redirect behavior"
+    },
+    "settingsBackup": {
+        "message": "Back up and restore"
+    },
+    "settingsResetConfirmation": {
+        "message": "This will replace your service settings, selected instances, and exceptions with the defaults."
+    },
+    "settingsResetFailed": {
+        "message": "LibRedirectNG could not reset the settings. Try again."
+    },
+    "cancel": {
+        "message": "Cancel"
+    },
+    "serviceInstances": {
+        "message": "Instances"
+    },
+    "frontendWebsite": {
+        "message": "Project website"
+    },
+    "mv3RulesDisabled": {
+        "message": "Automatic redirects are off for this service."
+    },
+    "selectedInstances": {
+        "message": "Selected instances"
+    },
+    "publicInstances": {
+        "message": "Public instances"
+    },
+    "clearSelectedInstances": {
+        "message": "Clear selected instances"
+    },
+    "newInstanceUrl": {
+        "message": "New instance URL"
+    },
+    "addInstance": {
+        "message": "Add instance"
+    },
+    "removeInstance": {
+        "message": "Remove instance"
+    },
+    "addAllInstances": {
+        "message": "Add all instances"
+    },
+    "noSelectedInstances": {
+        "message": "No instances selected."
+    },
+    "publicInstancesDisabled": {
+        "message": "Fetching public instances is disabled in General settings."
+    },
+    "noPublicInstances": {
+        "message": "No public instances are listed for this frontend."
+    },
+    "instanceSelected": {
+        "message": "Selected"
+    },
+    "instanceCustom": {
+        "message": "Custom"
+    },
+    "popupActionFailed": {
+        "message": "The action could not be completed. Reopen LibRedirectNG and try again."
+    },
+    "popupCurrentService": {
+        "message": "Current service"
+    },
+    "moreServiceActions": {
+        "message": "More actions for $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
     },
     "theme": {
         "message": "Theme",
@@ -136,14 +213,53 @@
     "block": {
         "message": "Block"
     },
+    "mv3SearchHint": {
+        "message": "Type $keyword$ and press Tab in the address bar to search with LibRedirectNG.",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "Automatic redirect rules are installed."
+    },
+    "mv3RulesPartial": {
+        "message": "Some automatic redirect rules could not be installed."
+    },
+    "mv3RulesUnavailable": {
+        "message": "No automatic redirect rules are installed for this service."
+    },
+    "mv3RulesIncognito": {
+        "message": "Automatic redirects are configured for incognito tabs only."
+    },
+    "mv3RulesError": {
+        "message": "The browser could not update the automatic redirect rules."
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "Could not check the automatic redirect rules."
+    },
+    "mv3RulesChecking": {
+        "message": "Checking automatic redirect rules…"
+    },
     "searchHint": {
-        "message": "Set LibRedirect as Default Search Engine. For how to do in chromium browsers, click <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>here</a>."
+        "message": "Set LibRedirectNG as Default Search Engine. For how to do in chromium browsers, click <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>here</a>."
     },
     "redirect": {
         "message": "Redirect"
     },
     "autoPickInstance": {
         "message": "Auto-pick Instance"
+    },
+    "autoPickFailed": {
+        "message": "No available instance responded successfully."
+    },
+    "invalidExceptionUrl": {
+        "message": "Enter a valid HTTP or HTTPS URL."
+    },
+    "invalidExceptionRegex": {
+        "message": "Enter a valid regular expression."
     },
     "redirectGoogle": {
         "message": "Redirect Google & Bing"
@@ -156,5 +272,175 @@
     },
     "embedFrontend": {
         "message": "Embed Frontend"
+    },
+    "remove": {
+        "message": "Remove"
+    },
+    "disableTwimg": {
+        "message": "Don't redirect twimg.com"
+    },
+    "settingsSaveFailed": {
+        "message": "Could not save settings."
+    },
+    "settingsLoadFailed": {
+        "message": "Could not load settings."
+    },
+    "loading": {
+        "message": "Loading…"
+    },
+    "tryAgain": {
+        "message": "Try again"
+    },
+    "loadingPublicInstances": {
+        "message": "Loading public instances…"
+    },
+    "publicInstancesUnavailable": {
+        "message": "Public instances are unavailable. You can still add an instance manually."
+    },
+    "redirecting": {
+        "message": "Redirecting…"
+    },
+    "openDestination": {
+        "message": "Open destination"
+    },
+    "redirectBlocked": {
+        "message": "Blocked by LibRedirectNG."
+    },
+    "redirectFailed": {
+        "message": "LibRedirectNG could not complete this redirect."
+    },
+    "addException": {
+        "message": "Add exception"
+    },
+    "exceptionType": {
+        "message": "Exception type"
+    },
+    "exceptionValue": {
+        "message": "Exception URL or pattern"
+    },
+    "regex": {
+        "message": "Regular expression"
+    },
+    "removeItem": {
+        "message": "Remove $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "Add $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "Enable $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "These settings were exported from a different version. Review them after importing."
+    },
+    "settingsImportFailed": {
+        "message": "Could not import settings."
+    },
+    "settingsSyncExported": {
+        "message": "Exported settings to Sync."
+    },
+    "settingsSyncExportFailed": {
+        "message": "Could not export settings to Sync."
+    },
+    "settingsSyncImported": {
+        "message": "Imported settings from Sync."
+    },
+    "settingsSyncImportFailed": {
+        "message": "Could not import settings from Sync."
+    },
+    "noSyncedSettings": {
+        "message": "No synced settings were found."
+    },
+    "redirectInNewTab": {
+        "message": "Redirect in new tab"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "Redirect to original in new tab"
+    },
+    "bypassInNewTab": {
+        "message": "Bypass in new tab"
+    },
+    "noSelectOptions": {
+        "message": "No options"
+    },
+    "selectOptionSelected": {
+        "message": "Selected: $option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "Focused: $option$. Results: $count$.",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "Type to filter the options or press Down Arrow to open the list."
+    },
+    "serviceNameSearch": {
+        "message": "Search"
+    },
+    "serviceNameTranslate": {
+        "message": "Translate"
+    },
+    "serviceNameMeet": {
+        "message": "Meet"
+    },
+    "serviceNameSendFiles": {
+        "message": "Send Files"
+    },
+    "serviceNamePasteText": {
+        "message": "Paste Text"
+    },
+    "serviceNameOffice": {
+        "message": "Office"
+    },
+    "invalidInstanceUrl": {
+        "message": "Enter an HTTP or HTTPS instance URL or host."
+    },
+    "settingsSyncTooLarge": {
+        "message": "This backup is too large for browser sync. Export it to a file instead."
+    },
+    "settingsSyncIncomplete": {
+        "message": "The synced backup is incomplete. Try again in a moment."
+    },
+    "settingsSyncLastExport": {
+        "message": "Last Sync export: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "Last Sync import: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
     }
 }

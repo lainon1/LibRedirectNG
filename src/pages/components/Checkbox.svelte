@@ -1,52 +1,89 @@
-<script>
-  export let checked
-  export let onChange
+<script lang="ts">
+  import type { HTMLInputAttributes } from "svelte/elements"
+
+  let { checked = false, class: className, ...attributes }: Omit<HTMLInputAttributes, "type"> = $props()
 </script>
 
-<input class={document.body.dir} {...$$restProps} bind:checked on:change={onChange} type="checkbox" />
+<span class={["control", className]}>
+  <input role="switch" {...attributes} {checked} type="checkbox" />
+  <span class="track" aria-hidden="true"></span>
+</span>
 
 <style>
-  input[type="checkbox"] {
-    appearance: none;
-    -moz-appearance: none;
-    -webkit-appearance: none;
-    width: 46px;
-    height: 24px;
-    background-color: var(--light-grey);
-    border-radius: 50px;
-    transition: 0.4s;
+  .control {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 24px;
+    flex-shrink: 0;
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
     cursor: pointer;
   }
 
-  input[type="checkbox"]:checked {
-    background-color: var(--active);
+  .track {
+    position: relative;
+    inline-size: 36px;
+    block-size: 20px;
+    background-color: var(--light-grey);
+    border-radius: 999px;
+    pointer-events: none;
+    transition: background-color 140ms ease;
   }
 
-  input[type="checkbox"]::before {
+  input:checked + .track {
+    background-color: var(--accent-fill);
+  }
+
+  .track::before {
     content: "";
-    display: inline-block;
-    width: 18px;
-    height: 18px;
-    box-sizing: border-box;
-    position: relative;
-    top: 3px;
-    left: 3.5px;
+    position: absolute;
+    inset-block-start: 3px;
+    inset-inline-start: 3px;
+    inline-size: 14px;
+    block-size: 14px;
     background-color: white;
     border-radius: 50%;
-    transition: 0.3s;
+    transition: inset-inline-start 140ms ease;
   }
 
-  input[type="checkbox"]:checked::before {
-    left: 24px;
+  input:checked + .track::before {
+    inset-inline-start: 19px;
+    background-color: var(--accent-ink);
   }
 
-  input[type="checkbox"].rtl::before {
-    left: auto;
-    right: 3.5px;
+  input:focus-visible + .track {
+    outline: 2px solid var(--active);
+    outline-offset: 3px;
   }
 
-  input[type="checkbox"].rtl:checked::before {
-    left: auto;
-    right: 24px;
+  input:disabled {
+    cursor: default;
+  }
+
+  input:disabled + .track {
+    opacity: 0.55;
+  }
+
+  @media (pointer: coarse) {
+    .control {
+      inline-size: 44px;
+      block-size: 44px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .track,
+    .track::before {
+      transition: none;
+    }
   }
 </style>

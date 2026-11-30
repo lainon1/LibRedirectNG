@@ -1,6 +1,6 @@
 {
     "extensionName": {
-        "message": "লিবরিডাইরেক্ট",
+        "message": "LibRedirectNG",
         "description": "name of the extension"
     },
     "extensionDescription": {
@@ -122,7 +122,7 @@
         "message": "সেবাসমূহ"
     },
     "service": {
-        "message": "Service"
+        "message": "পরিষেবা"
     },
     "bookmarksMenu": {
         "message": "বুকমার্ক তালিকা"
@@ -134,10 +134,10 @@
         "message": "উপেক্ষা করো"
     },
     "block": {
-        "message": "Block"
+        "message": "ব্লক করো"
     },
     "searchHint": {
-        "message": "লিবরিডাইরেক্টকে সহজাত অনুসন্ধান যন্ত্র হিসেবে রাখো। ক্রোমিয়াম ব্রাউজারে এটা করার জন্য <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>এখানে টিপ দাও</a>।"
+        "message": "LibRedirectNG-কে সহজাত অনুসন্ধান যন্ত্র হিসেবে রাখো। ক্রোমিয়াম ব্রাউজারে এটা করার জন্য <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>এখানে টিপ দাও</a>।"
     },
     "redirect": {
         "message": "পুনর্নির্দেশ"
@@ -146,7 +146,7 @@
         "message": "স্বয়ংক্রিয়ভাবে নির্বাচন করো"
     },
     "redirectGoogle": {
-        "message": "গুগল পুনর্নির্দেশ করো"
+        "message": "Google ও Bing পুনর্নির্দেশ করো"
     },
     "search_frontend": {
         "message": "অনুসন্ধান সম্মূখাংশ"
@@ -156,5 +156,280 @@
     },
     "embedFrontend": {
         "message": "সম্মূখাংশ স্থাপন করো"
+    },
+    "settingsAppearance": {
+        "message": "চেহারা"
+    },
+    "settingsRedirectBehavior": {
+        "message": "পুনর্নির্দেশের আচরণ"
+    },
+    "settingsBackup": {
+        "message": "ব্যাকআপ ও পুনরুদ্ধার"
+    },
+    "settingsResetConfirmation": {
+        "message": "পরিষেবার সেটিংস, বাছাই করা ইনস্ট্যান্স ও ব্যতিক্রমগুলি ডিফল্ট মান দিয়ে প্রতিস্থাপিত হবে।"
+    },
+    "settingsResetFailed": {
+        "message": "LibRedirectNG সেটিংস রিসেট করতে পারেনি। আবার চেষ্টা করুন।"
+    },
+    "cancel": {
+        "message": "বাতিল"
+    },
+    "serviceInstances": {
+        "message": "ইনস্ট্যান্স"
+    },
+    "frontendWebsite": {
+        "message": "প্রকল্পের ওয়েবসাইট"
+    },
+    "mv3RulesDisabled": {
+        "message": "এই পরিষেবার জন্য স্বয়ংক্রিয় পুনর্নির্দেশ বন্ধ রয়েছে।"
+    },
+    "selectedInstances": {
+        "message": "বাছাই করা ইনস্ট্যান্স"
+    },
+    "publicInstances": {
+        "message": "সর্বজনীন ইনস্ট্যান্স"
+    },
+    "clearSelectedInstances": {
+        "message": "বাছাই করা ইনস্ট্যান্স সরান"
+    },
+    "newInstanceUrl": {
+        "message": "নতুন ইনস্ট্যান্সের URL"
+    },
+    "addInstance": {
+        "message": "ইনস্ট্যান্স যোগ করুন"
+    },
+    "removeInstance": {
+        "message": "ইনস্ট্যান্স সরান"
+    },
+    "addAllInstances": {
+        "message": "সব ইনস্ট্যান্স যোগ করুন"
+    },
+    "noSelectedInstances": {
+        "message": "কোনও ইনস্ট্যান্স বাছাই করা হয়নি।"
+    },
+    "publicInstancesDisabled": {
+        "message": "সাধারণ সেটিংসে সর্বজনীন ইনস্ট্যান্স আনা বন্ধ রয়েছে।"
+    },
+    "noPublicInstances": {
+        "message": "এই ফ্রন্টএন্ডের জন্য কোনও সর্বজনীন ইনস্ট্যান্স তালিকায় নেই।"
+    },
+    "instanceSelected": {
+        "message": "বাছাই করা"
+    },
+    "instanceCustom": {
+        "message": "নিজস্ব"
+    },
+    "popupActionFailed": {
+        "message": "কাজটি সম্পন্ন করা যায়নি। LibRedirectNG আবার খুলে চেষ্টা করুন।"
+    },
+    "mv3SearchHint": {
+        "message": "LibRedirectNG দিয়ে খুঁজতে ঠিকানার বারে $keyword$ লিখে Tab চাপুন।",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "স্বয়ংক্রিয় পুনর্নির্দেশের নিয়ম ইনস্টল করা আছে।"
+    },
+    "mv3RulesPartial": {
+        "message": "স্বয়ংক্রিয় পুনর্নির্দেশের কিছু নিয়ম ইনস্টল করা যায়নি।"
+    },
+    "mv3RulesUnavailable": {
+        "message": "এই পরিষেবার জন্য কোনও স্বয়ংক্রিয় পুনর্নির্দেশের নিয়ম ইনস্টল করা নেই।"
+    },
+    "mv3RulesIncognito": {
+        "message": "শুধু ছদ্মবেশী ট্যাবের জন্য স্বয়ংক্রিয় পুনর্নির্দেশ কনফিগার করা আছে।"
+    },
+    "mv3RulesError": {
+        "message": "ব্রাউজার স্বয়ংক্রিয় পুনর্নির্দেশের নিয়ম আপডেট করতে পারেনি।"
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "স্বয়ংক্রিয় পুনর্নির্দেশের নিয়ম পরীক্ষা করা যায়নি।"
+    },
+    "mv3RulesChecking": {
+        "message": "স্বয়ংক্রিয় পুনর্নির্দেশের নিয়ম পরীক্ষা করা হচ্ছে…"
+    },
+    "autoPickFailed": {
+        "message": "কোনও উপলভ্য ইনস্ট্যান্স সফলভাবে সাড়া দেয়নি।"
+    },
+    "invalidExceptionUrl": {
+        "message": "একটি বৈধ HTTP বা HTTPS URL লিখুন।"
+    },
+    "invalidExceptionRegex": {
+        "message": "একটি বৈধ রেগুলার এক্সপ্রেশন লিখুন।"
+    },
+    "remove": {
+        "message": "সরান"
+    },
+    "disableTwimg": {
+        "message": "twimg.com পুনর্নির্দেশ করবেন না"
+    },
+    "settingsSaveFailed": {
+        "message": "সেটিংস সেভ করা যায়নি।"
+    },
+    "settingsLoadFailed": {
+        "message": "সেটিংস লোড করা যায়নি।"
+    },
+    "loading": {
+        "message": "লোড হচ্ছে…"
+    },
+    "tryAgain": {
+        "message": "আবার চেষ্টা করুন"
+    },
+    "loadingPublicInstances": {
+        "message": "সর্বজনীন ইনস্ট্যান্স লোড হচ্ছে…"
+    },
+    "publicInstancesUnavailable": {
+        "message": "সর্বজনীন ইনস্ট্যান্স পাওয়া যাচ্ছে না। তবুও আপনি নিজে ইনস্ট্যান্স যোগ করতে পারেন।"
+    },
+    "redirecting": {
+        "message": "পুনর্নির্দেশ করা হচ্ছে…"
+    },
+    "openDestination": {
+        "message": "গন্তব্য খুলুন"
+    },
+    "redirectBlocked": {
+        "message": "LibRedirectNG ব্লক করেছে।"
+    },
+    "redirectFailed": {
+        "message": "LibRedirectNG এই পুনর্নির্দেশ সম্পূর্ণ করতে পারেনি।"
+    },
+    "addException": {
+        "message": "ব্যতিক্রম যোগ করুন"
+    },
+    "exceptionValue": {
+        "message": "ব্যতিক্রমের URL বা প্যাটার্ন"
+    },
+    "regex": {
+        "message": "রেগুলার এক্সপ্রেশন"
+    },
+    "removeItem": {
+        "message": "$item$ সরান",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "$item$ যোগ করুন",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "$service$ চালু করুন",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "এই সেটিংস অন্য একটি সংস্করণ থেকে এক্সপোর্ট করা হয়েছে। ইমপোর্টের পর সেটিংস পরীক্ষা করুন।"
+    },
+    "settingsImportFailed": {
+        "message": "সেটিংস ইমপোর্ট করা যায়নি।"
+    },
+    "settingsSyncExported": {
+        "message": "সিঙ্ক স্টোরেজে সেটিংস এক্সপোর্ট করা হয়েছে।"
+    },
+    "settingsSyncExportFailed": {
+        "message": "সিঙ্ক স্টোরেজে সেটিংস এক্সপোর্ট করা যায়নি।"
+    },
+    "settingsSyncImported": {
+        "message": "সিঙ্ক স্টোরেজ থেকে সেটিংস ইমপোর্ট করা হয়েছে।"
+    },
+    "settingsSyncImportFailed": {
+        "message": "সিঙ্ক স্টোরেজ থেকে সেটিংস ইমপোর্ট করা যায়নি।"
+    },
+    "noSyncedSettings": {
+        "message": "সিঙ্ক করা কোনও সেটিংস পাওয়া যায়নি।"
+    },
+    "redirectInNewTab": {
+        "message": "নতুন ট্যাবে পুনর্নির্দেশ করুন"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "নতুন ট্যাবে মূল ঠিকানায় পুনর্নির্দেশ করুন"
+    },
+    "bypassInNewTab": {
+        "message": "নতুন ট্যাবে পুনর্নির্দেশ এড়িয়ে যান"
+    },
+    "noSelectOptions": {
+        "message": "কোনও বিকল্প নেই"
+    },
+    "selectOptionSelected": {
+        "message": "বাছাই করা হয়েছে: $option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "বর্তমান বিকল্প: $option$। ফলাফল: $count$টি।",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "বিকল্পগুলি ফিল্টার করতে টাইপ করুন বা তালিকা খুলতে নিচের তিরচিহ্ন কী চাপুন।"
+    },
+    "serviceNameSearch": {
+        "message": "অনুসন্ধান"
+    },
+    "serviceNameTranslate": {
+        "message": "অনুবাদ"
+    },
+    "serviceNameMeet": {
+        "message": "সভা"
+    },
+    "serviceNameSendFiles": {
+        "message": "ফাইল পাঠান"
+    },
+    "serviceNamePasteText": {
+        "message": "লেখা পেস্ট করুন"
+    },
+    "serviceNameOffice": {
+        "message": "অফিস"
+    },
+    "invalidInstanceUrl": {
+        "message": "ইনস্ট্যান্সের HTTP বা HTTPS URL অথবা হোস্ট লিখুন।"
+    },
+    "settingsSyncTooLarge": {
+        "message": "এই ব্যাকআপটি ব্রাউজার সিঙ্কের জন্য খুব বড়। এটি ফাইলে এক্সপোর্ট করুন।"
+    },
+    "settingsSyncIncomplete": {
+        "message": "সিঙ্ক করা ব্যাকআপটি অসম্পূর্ণ। একটু পরে আবার চেষ্টা করুন।"
+    },
+    "settingsSyncLastExport": {
+        "message": "সিঙ্কে শেষ এক্সপোর্ট: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "সিঙ্ক থেকে শেষ ইমপোর্ট: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "popupCurrentService": {
+        "message": "বর্তমান পরিষেবা"
     }
 }

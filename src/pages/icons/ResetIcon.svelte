@@ -1,11 +1,18 @@
+<script lang="ts">
+  import type { SVGAttributes } from "svelte/elements"
+
+  let props: SVGAttributes<SVGSVGElement> = $props()
+</script>
+
 <svg
+  aria-hidden="true"
+  {...props}
   xmlns="http://www.w3.org/2000/svg"
   enable-background="new 0 0 24 24"
   height="24px"
   viewBox="0 0 24 24"
   width="24px"
   fill="currentColor"
-  {...$$restProps}
 >
   <path
     d="M12,5V2L8,6l4,4V7c3.31,0,6,2.69,6,6c0,2.97-2.17,5.43-5,5.91v2.02c3.95-0.49,7-3.85,7-7.93C20,8.58,16.42,5,12,5z"

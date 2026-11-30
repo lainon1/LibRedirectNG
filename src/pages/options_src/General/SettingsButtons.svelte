@@ -1,87 +1,132 @@
-<script>
-  const browser = window.browser || window.chrome
-  
-  import { onDestroy } from "svelte"
+<script lang="ts">
+  import type { Settings } from "../../../assets/javascripts/types.ts"
+  const browser = globalThis.chrome
+
   import Button from "../../components/Button.svelte"
   import ExportIcon from "../../icons/ExportIcon.svelte"
   import ImportIcon from "../../icons/ImportIcon.svelte"
   import ResetIcon from "../../icons/ResetIcon.svelte"
-  import { options } from "../stores"
-  import servicesHelper from "../../../assets/javascripts/services.js"
-  import utils from "../../../assets/javascripts/utils.js"
-  import {gzip, ungzip} from "pako";
+  import { validateRuleBudget } from "../stores"
+  import servicesHelper from "../../../assets/javascripts/services.ts"
+  import { readSyncBackup, SyncBackupError, writeSyncBackup } from "../../../assets/javascripts/settings-sync.ts"
+  import { onMount } from "svelte"
+  let { settings }: { settings: Settings } = $props()
 
-  let _options
-  const unsubscribe = options.subscribe(val => (_options = val))
-  onDestroy(unsubscribe)
+  let importSettingsInput = $state<HTMLInputElement>()
+  let resetDialog = $state<HTMLDialogElement>()
+  let resetting = $state(false)
+  let resetFailed = $state(false)
+  let syncPending = $state(false)
+  let syncNotice = $state("")
+  let syncError = $state("")
+  let syncErrorDetail = $state("")
+  let syncExportedAt = $state<number>()
+  let syncImportedAt = $state<number>()
+  const dateFormat = new Intl.DateTimeFormat(browser.i18n.getUILanguage(), { dateStyle: "medium", timeStyle: "short" })
 
-  let importSettingsInput
-  let importSettingsFiles
-  $: if (importSettingsFiles) {
-    const reader = new FileReader()
-    reader.readAsText(importSettingsFiles[0])
-    reader.onload = async () => {
-      let data = JSON.parse(reader.result)
-      if (data.version != browser.runtime.getManifest().version) {
-        alert("Importing from a previous version. Be careful")
-      }
-      await servicesHelper.processUpdate(data)
-      options.set(await utils.getOptions())
+  onMount(() => {
+    void browser.storage.local
+      .get(["settingsSyncExportedAt", "settingsSyncImportedAt"])
+      .then(data => {
+        if (Number.isFinite(data.settingsSyncExportedAt)) syncExportedAt ??= data.settingsSyncExportedAt as number
+        if (Number.isFinite(data.settingsSyncImportedAt)) syncImportedAt ??= data.settingsSyncImportedAt as number
+      })
+      .catch(console.error)
+  })
+
+  async function applySettings(data: unknown, warn = (message: string) => alert(message)) {
+    if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid settings")
+    if (!("version" in data) || data.version !== browser.runtime.getManifest().version) {
+      warn(browser.i18n.getMessage("settingsOldVersion"))
     }
-    reader.onerror = error => {
-      console.log("error", error)
-      alert("Error!")
+    await servicesHelper.processUpdate(data, validateRuleBudget)
+  }
+
+  function importFailed(key: string, error: unknown) {
+    console.error(error)
+    const message = browser.i18n.getMessage(key)
+    alert(error instanceof Error && error.message ? `${message}\n${error.message}` : message)
+  }
+
+  async function importFile(file: File) {
+    try {
+      await applySettings(JSON.parse(await file.text()))
+    } catch (error) {
+      importFailed("settingsImportFailed", error)
     }
   }
 
-  async function exportSettings() {
-    _options.version = browser.runtime.getManifest().version
-    const resultString = JSON.stringify(_options, null, "  ")
+  function exportSettings() {
+    const version = browser.runtime.getManifest().version
+    const file = new Blob([JSON.stringify({ ...settings, version }, null, 2)], { type: "application/json" })
     const anchor = document.createElement("a")
-    anchor.href = "data:application/json;base64," + btoa(resultString)
-    anchor.download = `libredirect-settings-v${_options.version}-${(new Date().toISOString().replace(':','-').slice(0,-5))}.json`
+    const url = URL.createObjectURL(file)
+    anchor.href = url
+    anchor.download = `libredirect-settings-v${version}-${new Date().toISOString().slice(0, 19).replaceAll(":", "-")}.json`
     anchor.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
-  async function exportSettingsSync() {
-    _options.version = browser.runtime.getManifest().version
-  
-    const options_str = JSON.stringify(_options);
-    const options_uint8array = gzip(options_str);
-    const options_base64 = btoa(String.fromCharCode.apply(null, options_uint8array));
-   
-    browser.storage.sync.set({ options: options_base64 })
-
-    alert("Exported settings to Sync")
-  }
-
-  async function importSettingsSync() {
-    browser.storage.sync.get({ options }, async r => {
-      const options_base64 = r.options
-      const options_uint8array = Uint8Array.from(atob(options_base64), char => char.charCodeAt(0));
-      const options_str = new TextDecoder().decode(ungzip(options_uint8array));
-      const data = JSON.parse(options_str);
-
-      if (data.version != browser.runtime.getManifest().version) {
-        alert("Importing from a previous version. Be careful")
+  async function syncSettings(direction: "export" | "import") {
+    if (syncPending) return
+    syncPending = true
+    syncNotice = ""
+    syncError = ""
+    syncErrorDetail = ""
+    try {
+      if (direction === "export") {
+        const version = browser.runtime.getManifest().version
+        await writeSyncBackup(browser.storage.sync, { ...settings, version })
+        syncExportedAt = Date.now()
+        syncNotice = browser.i18n.getMessage("settingsSyncExported")
+        await browser.storage.local.set({ settingsSyncExportedAt: syncExportedAt }).catch(console.error)
+      } else {
+        const settings = await readSyncBackup(browser.storage.sync)
+        if (settings === undefined) {
+          syncError = browser.i18n.getMessage("noSyncedSettings")
+          return
+        }
+        let warning = ""
+        await applySettings(settings, message => (warning = message))
+        syncImportedAt = Date.now()
+        syncNotice = [browser.i18n.getMessage("settingsSyncImported"), warning].filter(Boolean).join(" ")
+        await browser.storage.local.set({ settingsSyncImportedAt: syncImportedAt }).catch(console.error)
       }
-      await servicesHelper.processUpdate(data)
-
-      
-      options.set(await utils.getOptions())
-
-      alert("Imported settings from Sync")
-    })    
+    } catch (error) {
+      console.error(error)
+      const key =
+        error instanceof SyncBackupError
+          ? error.code === "tooLarge"
+            ? "settingsSyncTooLarge"
+            : "settingsSyncIncomplete"
+          : direction === "export"
+            ? "settingsSyncExportFailed"
+            : "settingsSyncImportFailed"
+      syncError = browser.i18n.getMessage(key)
+      if (direction === "import" && error instanceof Error && !(error instanceof SyncBackupError)) {
+        syncErrorDetail = error.message
+      }
+    } finally {
+      syncPending = false
+    }
   }
 
   async function resetSettings() {
-    await servicesHelper.initDefaults()
-    options.set(await utils.getOptions())
+    resetting = true
+    resetFailed = false
+    try {
+      await servicesHelper.initDefaults()
+      resetDialog?.close()
+    } catch {
+      resetFailed = true
+    } finally {
+      resetting = false
+    }
   }
 </script>
 
 <div class="buttons">
-  <Button on:click={() => importSettingsInput.click()}>
+  <Button onclick={() => importSettingsInput?.click()}>
     <ImportIcon class="margin margin_{document.body.dir}" />
     {browser.i18n.getMessage("importSettings") || "Import Settings"}
   </Button>
@@ -90,37 +135,123 @@
     accept=".json"
     style="display: none"
     bind:this={importSettingsInput}
-    bind:files={importSettingsFiles}
+    onchange={event => {
+      const file = event.currentTarget.files?.[0]
+      if (file) void importFile(file)
+      event.currentTarget.value = ""
+    }}
   />
 
-  <Button on:click={exportSettings}>
+  <Button onclick={exportSettings}>
     <ExportIcon class="margin margin_{document.body.dir}" />
     {browser.i18n.getMessage("exportSettings") || "Export Settings"}
   </Button>
 
-  <Button on:click={exportSettingsSync}>
+  <Button onclick={() => syncSettings("export")} disabled={syncPending}>
     <ExportIcon class="margin margin_{document.body.dir}" />
     {browser.i18n.getMessage("exportSettingsToSync") || "Export Settings to Sync"}
   </Button>
 
-  <Button on:click={importSettingsSync}>
+  <Button onclick={() => syncSettings("import")} disabled={syncPending}>
     <ImportIcon class="margin margin_{document.body.dir}" />
     {browser.i18n.getMessage("importSettingsFromSync") || "Import Settings from Sync"}
   </Button>
 
-  <Button on:click={resetSettings}>
+  <Button
+    onclick={() => {
+      resetFailed = false
+      resetDialog?.showModal()
+    }}
+  >
     <ResetIcon class="margin margin_{document.body.dir}" />
     {browser.i18n.getMessage("resetSettings") || "Reset Settings"}
   </Button>
 </div>
 
+{#if syncError}
+  <p role="alert">
+    {syncError}
+    {#if syncErrorDetail}
+      <br />{syncErrorDetail}
+    {/if}
+  </p>
+{/if}
+{#if syncNotice}
+  <p role="status">{syncNotice}</p>
+{/if}
+{#if syncExportedAt}
+  <p>{browser.i18n.getMessage("settingsSyncLastExport", dateFormat.format(syncExportedAt))}</p>
+{/if}
+{#if syncImportedAt}
+  <p>{browser.i18n.getMessage("settingsSyncLastImport", dateFormat.format(syncImportedAt))}</p>
+{/if}
+
+<dialog bind:this={resetDialog} aria-labelledby="reset-title">
+  <h3 id="reset-title">{browser.i18n.getMessage("resetSettings") || "Reset Settings"}</h3>
+  <p>{browser.i18n.getMessage("settingsResetConfirmation")}</p>
+  {#if resetFailed}
+    <p role="alert">{browser.i18n.getMessage("settingsResetFailed")}</p>
+  {/if}
+  <div class="dialog-actions">
+    <Button disabled={resetting} onclick={() => resetDialog?.close()}>
+      {browser.i18n.getMessage("cancel")}
+    </Button>
+    <Button class="confirm-reset" disabled={resetting} onclick={resetSettings}>
+      {browser.i18n.getMessage("resetSettings") || "Reset Settings"}
+    </Button>
+  </div>
+</dialog>
+
 <style>
-  :global(.margin) {
-    margin-right: 10px;
-    margin-left: 0;
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
   }
-  :global(.margin_rtl) {
-    margin-right: 0;
-    margin-left: 10px;
+
+  dialog {
+    box-sizing: border-box;
+    max-inline-size: min(92vw, 28rem);
+    padding: 20px;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    background: var(--bg-panel);
+    color: var(--text);
+  }
+
+  dialog::backdrop {
+    background: rgb(0 0 0 / 50%);
+  }
+
+  h3 {
+    margin: 0;
+  }
+
+  .dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .dialog-actions :global(.confirm-reset) {
+    color: var(--danger);
+  }
+
+  .buttons :global(.margin) {
+    margin-inline-end: 8px;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 32rem) {
+    .buttons {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .buttons :global(button) {
+      justify-content: flex-start;
+      text-align: start;
+    }
   }
 </style>

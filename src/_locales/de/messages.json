@@ -1,6 +1,6 @@
 {
     "extensionName": {
-        "message": "LibRedirect",
+        "message": "LibRedirectNG",
         "description": "name of the extension"
     },
     "extensionDescription": {
@@ -122,7 +122,7 @@
         "message": "Dienstleistungen"
     },
     "service": {
-        "message": "Service"
+        "message": "Dienst"
     },
     "bookmarksMenu": {
         "message": "Lesezeichen-Menü"
@@ -134,10 +134,10 @@
         "message": "Umgehen"
     },
     "block": {
-        "message": "Block"
+        "message": "Blockieren"
     },
     "searchHint": {
-        "message": "Legen Sie LibRedirect als Standard-Suchmaschine fest. Wie man das in Chromium-Browsern macht, erfahren Sie <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>hier</a>."
+        "message": "Legen Sie LibRedirectNG als Standard-Suchmaschine fest. Wie man das in Chromium-Browsern macht, erfahren Sie <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>hier</a>."
     },
     "redirect": {
         "message": "Umleiten"
@@ -146,7 +146,7 @@
         "message": "Automatisch auswählen Instanz"
     },
     "redirectGoogle": {
-        "message": "Google umleiten"
+        "message": "Google und Bing umleiten"
     },
     "search_frontend": {
         "message": "Suche Frontend"
@@ -156,5 +156,280 @@
     },
     "embedFrontend": {
         "message": "Frontend einbetten"
+    },
+    "settingsAppearance": {
+        "message": "Darstellung"
+    },
+    "settingsRedirectBehavior": {
+        "message": "Weiterleitungsverhalten"
+    },
+    "settingsBackup": {
+        "message": "Sichern und wiederherstellen"
+    },
+    "settingsResetConfirmation": {
+        "message": "Die Diensteinstellungen, ausgewählten Instanzen und Ausnahmen werden durch die Standardwerte ersetzt."
+    },
+    "settingsResetFailed": {
+        "message": "LibRedirectNG konnte die Einstellungen nicht zurücksetzen. Versuchen Sie es erneut."
+    },
+    "cancel": {
+        "message": "Abbrechen"
+    },
+    "serviceInstances": {
+        "message": "Instanzen"
+    },
+    "frontendWebsite": {
+        "message": "Projektwebsite"
+    },
+    "mv3RulesDisabled": {
+        "message": "Automatische Weiterleitungen sind für diesen Dienst deaktiviert."
+    },
+    "selectedInstances": {
+        "message": "Ausgewählte Instanzen"
+    },
+    "publicInstances": {
+        "message": "Öffentliche Instanzen"
+    },
+    "clearSelectedInstances": {
+        "message": "Ausgewählte Instanzen entfernen"
+    },
+    "newInstanceUrl": {
+        "message": "URL der neuen Instanz"
+    },
+    "addInstance": {
+        "message": "Instanz hinzufügen"
+    },
+    "removeInstance": {
+        "message": "Instanz entfernen"
+    },
+    "addAllInstances": {
+        "message": "Alle Instanzen hinzufügen"
+    },
+    "noSelectedInstances": {
+        "message": "Keine Instanzen ausgewählt."
+    },
+    "publicInstancesDisabled": {
+        "message": "Das Abrufen öffentlicher Instanzen ist in den allgemeinen Einstellungen deaktiviert."
+    },
+    "noPublicInstances": {
+        "message": "Für dieses Frontend sind keine öffentlichen Instanzen aufgeführt."
+    },
+    "instanceSelected": {
+        "message": "Ausgewählt"
+    },
+    "instanceCustom": {
+        "message": "Benutzerdefiniert"
+    },
+    "popupActionFailed": {
+        "message": "Die Aktion konnte nicht abgeschlossen werden. Öffnen Sie LibRedirectNG erneut und versuchen Sie es noch einmal."
+    },
+    "mv3SearchHint": {
+        "message": "Geben Sie $keyword$ in die Adressleiste ein und drücken Sie die Tabulatortaste, um mit LibRedirectNG zu suchen.",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "Die Regeln für automatische Weiterleitungen sind installiert."
+    },
+    "mv3RulesPartial": {
+        "message": "Einige Regeln für automatische Weiterleitungen konnten nicht installiert werden."
+    },
+    "mv3RulesUnavailable": {
+        "message": "Für diesen Dienst sind keine Regeln für automatische Weiterleitungen installiert."
+    },
+    "mv3RulesIncognito": {
+        "message": "Automatische Weiterleitungen sind nur für Inkognitotabs eingerichtet."
+    },
+    "mv3RulesError": {
+        "message": "Der Browser konnte die Regeln für automatische Weiterleitungen nicht aktualisieren."
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "Die Regeln für automatische Weiterleitungen konnten nicht überprüft werden."
+    },
+    "mv3RulesChecking": {
+        "message": "Regeln für automatische Weiterleitungen werden überprüft …"
+    },
+    "autoPickFailed": {
+        "message": "Keine verfügbare Instanz hat erfolgreich geantwortet."
+    },
+    "invalidExceptionUrl": {
+        "message": "Geben Sie eine gültige HTTP- oder HTTPS-URL ein."
+    },
+    "invalidExceptionRegex": {
+        "message": "Geben Sie einen gültigen regulären Ausdruck ein."
+    },
+    "remove": {
+        "message": "Entfernen"
+    },
+    "disableTwimg": {
+        "message": "twimg.com nicht weiterleiten"
+    },
+    "settingsSaveFailed": {
+        "message": "Die Einstellungen konnten nicht gespeichert werden."
+    },
+    "settingsLoadFailed": {
+        "message": "Die Einstellungen konnten nicht geladen werden."
+    },
+    "loading": {
+        "message": "Wird geladen …"
+    },
+    "tryAgain": {
+        "message": "Erneut versuchen"
+    },
+    "loadingPublicInstances": {
+        "message": "Öffentliche Instanzen werden geladen …"
+    },
+    "publicInstancesUnavailable": {
+        "message": "Öffentliche Instanzen sind nicht verfügbar. Sie können eine Instanz manuell hinzufügen."
+    },
+    "redirecting": {
+        "message": "Weiterleitung läuft …"
+    },
+    "openDestination": {
+        "message": "Ziel öffnen"
+    },
+    "redirectBlocked": {
+        "message": "Von LibRedirectNG blockiert."
+    },
+    "redirectFailed": {
+        "message": "LibRedirectNG konnte diese Weiterleitung nicht abschließen."
+    },
+    "addException": {
+        "message": "Ausnahme hinzufügen"
+    },
+    "exceptionValue": {
+        "message": "URL oder Muster der Ausnahme"
+    },
+    "regex": {
+        "message": "Regulärer Ausdruck"
+    },
+    "removeItem": {
+        "message": "$item$ entfernen",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "$item$ hinzufügen",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "$service$ aktivieren",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "Diese Einstellungen wurden mit einer anderen Version exportiert. Überprüfen Sie sie nach dem Import."
+    },
+    "settingsImportFailed": {
+        "message": "Die Einstellungen konnten nicht importiert werden."
+    },
+    "settingsSyncExported": {
+        "message": "Einstellungen in die Synchronisierung exportiert."
+    },
+    "settingsSyncExportFailed": {
+        "message": "Die Einstellungen konnten nicht in die Synchronisierung exportiert werden."
+    },
+    "settingsSyncImported": {
+        "message": "Einstellungen aus der Synchronisierung importiert."
+    },
+    "settingsSyncImportFailed": {
+        "message": "Die Einstellungen konnten nicht aus der Synchronisierung importiert werden."
+    },
+    "noSyncedSettings": {
+        "message": "Keine synchronisierten Einstellungen gefunden."
+    },
+    "redirectInNewTab": {
+        "message": "In neuem Tab weiterleiten"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "In neuem Tab zum Original weiterleiten"
+    },
+    "bypassInNewTab": {
+        "message": "In neuem Tab umgehen"
+    },
+    "noSelectOptions": {
+        "message": "Keine Optionen"
+    },
+    "selectOptionSelected": {
+        "message": "Ausgewählt: $option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "Fokus: $option$. Ergebnisse: $count$.",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "Tippen Sie, um die Optionen zu filtern, oder öffnen Sie die Liste mit der Pfeiltaste nach unten."
+    },
+    "serviceNameSearch": {
+        "message": "Suche"
+    },
+    "serviceNameTranslate": {
+        "message": "Übersetzen"
+    },
+    "serviceNameMeet": {
+        "message": "Besprechungen"
+    },
+    "serviceNameSendFiles": {
+        "message": "Dateien senden"
+    },
+    "serviceNamePasteText": {
+        "message": "Text einfügen"
+    },
+    "serviceNameOffice": {
+        "message": "Büro"
+    },
+    "invalidInstanceUrl": {
+        "message": "Geben Sie eine HTTP- oder HTTPS-URL oder den Hostnamen der Instanz ein."
+    },
+    "settingsSyncTooLarge": {
+        "message": "Diese Sicherung ist zu groß für die Browser-Synchronisierung. Exportieren Sie sie als Datei."
+    },
+    "settingsSyncIncomplete": {
+        "message": "Die synchronisierte Sicherung ist unvollständig. Versuchen Sie es gleich noch einmal."
+    },
+    "settingsSyncLastExport": {
+        "message": "Letzter Export in die Synchronisierung: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "Letzter Import aus der Synchronisierung: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "popupCurrentService": {
+        "message": "Aktueller Dienst"
     }
 }

@@ -1,188 +1,293 @@
-<script>
-  const browser = window.browser || window.chrome
+<script lang="ts">
+  import { effectiveRedirectType } from "../../../assets/javascripts/targets.ts"
+  import { ruleStatusKey, serviceSettings } from "../../../assets/javascripts/types.ts"
+  import type { Settings, NavigationMessage, RuleStatuses } from "../../../assets/javascripts/types.ts"
+  const browser = globalThis.chrome
 
-  import url from "../url"
   import Row from "../../components/Row.svelte"
   import Label from "../../components/Label.svelte"
   import Select from "../../components/Select.svelte"
-  import { options, config } from "../stores"
+  import { options } from "../stores"
+  import { bundledConfig } from "../../../assets/javascripts/utils.ts"
   import RedirectType from "./RedirectType.svelte"
-  import { onDestroy } from "svelte"
+  import { onMount } from "svelte"
   import Instances from "./Instances.svelte"
   import SvelteSelect from "svelte-select"
-  import ServiceIcon from "./ServiceIcon.svelte"
+  import { flip, offset, shift, size } from "@floating-ui/dom"
+  import type { ComputePositionConfig } from "@floating-ui/dom"
+  import { selectMessages } from "./select-messages"
+  import { serviceName } from "../../i18n"
+  import ServiceIcon from "../../components/ServiceIcon.svelte"
   import FrontendIcon from "./FrontendIcon.svelte"
   import Checkbox from "../../components/Checkbox.svelte"
+  import SettingsSection from "../SettingsSection.svelte"
 
-  let _options
-  let _config
-
-  const unsubscribeOptions = options.subscribe(val => (_options = val))
-  const unsubscribeConfig = config.subscribe(val => (_config = val))
-  onDestroy(() => {
-    unsubscribeOptions()
-    unsubscribeConfig()
+  let { settings, hash, dark }: { settings: Settings; hash: string; dark: boolean } = $props()
+  let requestedService = $derived(hash.startsWith("#services:") ? hash.slice("#services:".length) : "youtube")
+  let selectedService = $derived(Object.hasOwn(bundledConfig.services, requestedService) ? requestedService : "youtube")
+  let serviceListOpen = $state(false)
+  let serviceFilter = $state("")
+  let frontendListOpen = $state(false)
+  let frontendFilter = $state("")
+  let hideServiceSelection = $derived(serviceListOpen && !serviceFilter)
+  let hideFrontendSelection = $derived(frontendListOpen && !frontendFilter)
+  let serviceConf = $derived(bundledConfig.services[selectedService])
+  let serviceOptions = $derived(serviceSettings(settings, selectedService) ?? serviceConf.options)
+  let frontend = $derived(serviceConf.frontends[serviceOptions.frontend])
+  let instanceFrontend = $derived(
+    frontend.desktopApp && effectiveRedirectType(serviceConf, serviceOptions) !== "main_frame"
+      ? (serviceOptions.embedFrontend ?? serviceOptions.frontend)
+      : serviceOptions.frontend
+  )
+  const serviceChoices = Object.entries(bundledConfig.services).map(([value, service]) => ({
+    value,
+    label: serviceName(service),
+  }))
+  let frontendChoices = $derived(
+    Object.entries(serviceConf.frontends).map(([value, frontend]) => ({ value, label: frontend.name }))
+  )
+  const viewportPadding = 8
+  const selectorPosition: Partial<ComputePositionConfig> = {
+    strategy: "fixed",
+    middleware: [
+      offset(5),
+      flip({ padding: viewportPadding }),
+      shift({ padding: viewportPadding }),
+      size({
+        padding: viewportPadding,
+        apply({ availableHeight, elements }) {
+          elements.floating.style.setProperty("--available-list-height", `${Math.max(0, availableHeight)}px`)
+        },
+      }),
+    ],
+  }
+  let ruleStatus = $state.raw<RuleStatuses | "unavailable">({})
+  let currentRuleStatus = $derived(ruleStatus === "unavailable" ? undefined : ruleStatus[selectedService])
+  onMount(() => {
+    let disposed = false
+    let receivedUpdate = false
+    function changed(changes: Record<string, chrome.storage.StorageChange>, area: string) {
+      if (area !== "local" || !Object.hasOwn(changes, ruleStatusKey)) return
+      receivedUpdate = true
+      ruleStatus = (changes[ruleStatusKey].newValue as RuleStatuses | undefined) ?? "unavailable"
+    }
+    browser.storage.onChanged.addListener(changed)
+    const message: NavigationMessage = { message: "getRuleStatus" }
+    void (async () => {
+      try {
+        const reply: { status?: RuleStatuses } | undefined = await browser.runtime.sendMessage(message)
+        if (!disposed && !receivedUpdate) ruleStatus = reply?.status ?? "unavailable"
+      } catch {
+        if (!disposed && !receivedUpdate) ruleStatus = "unavailable"
+      }
+    })()
+    return () => {
+      disposed = true
+      browser.storage.onChanged.removeListener(changed)
+    }
   })
-  let selectedService = $url.hash.startsWith("#services:") ? $url.hash.split(":")[1] : "youtube"
-  let hideServiceSelection = false
-  let hideFrontendSelection = false
-  $: serviceConf = _config.services[selectedService]
-  $: serviceOptions = _options[selectedService]
-  $: frontendWebsite = serviceConf.frontends[serviceOptions.frontend].url
-  $: servicesEntries = Object.entries(_config.services)
-  $: frontendEntries = Object.entries(serviceConf.frontends)
+
+  const ruleStatusLabels = {
+    active: "mv3RulesActive",
+    partial: "mv3RulesPartial",
+    unavailable: "mv3RulesUnavailable",
+    incognito: "mv3RulesIncognito",
+    error: "mv3RulesError",
+  }
 </script>
 
-<div>
-  <Row>
-    <Label>
-      <a href={serviceConf.url} style="text-decoration: underline;" target="_blank" rel="noopener noreferrer">
-        {browser.i18n.getMessage("service") || "Service"}
-      </a>
-    </Label>
-    <!-- svelte-ignore a11y_interactive_supports_focus -->
-    <div dir="ltr" on:click={() => (hideServiceSelection = true)} on:keydown={null} role="button">
-      <SvelteSelect
-        clearable={false}
-        class="svelte_select"
-        value={selectedService}
-        showChevron
-        on:change={e => {
-          selectedService = e.detail.value
-          window.location.hash = `services:${e.detail.value}`
-          hideServiceSelection = false
-        }}
-        on:pointerup={() => (hideServiceSelection = false)}
-        on:focus={() => (hideServiceSelection = true)}
-        on:blur={() => (hideServiceSelection = false)}
-        items={[
-          ...servicesEntries.map(([serviceKey, service]) => {
-            return { value: serviceKey, label: service.name }
-          }),
-        ]}
-      >
-        <div class={"slot " + (!_options[item.value].enabled && "disabled")} slot="item" let:item>
-          <ServiceIcon details={item} />
-          {item.label}
-        </div>
-        <div
-          class={"slot " + (!_options[selection.value].enabled && !hideServiceSelection && "disabled")}
-          slot="selection"
-          let:selection
-        >
-          {#if !hideServiceSelection}
-            <ServiceIcon details={selection} />
-            {selection.label}
-          {:else}
-            {browser.i18n.getMessage("searchService") || "Search Service"}
-          {/if}
-        </div>
-        <div style="font-size: 10px;" slot="chevron-icon">🮦</div>
-      </SvelteSelect>
-    </div>
-  </Row>
-
-  <hr />
-
-  <Row>
-    <Label>{browser.i18n.getMessage("enable") || "Enable"}</Label>
-    <Checkbox
-      checked={serviceOptions.enabled}
-      onChange={e => {
-        serviceOptions.enabled = e.target.checked
-        options.set(_options)
-      }}
-    />
-  </Row>
-
-  <Row>
-    <Label>{browser.i18n.getMessage("showInPopup") || "Show in popup"}</Label>
-    <Checkbox
-      checked={_options.popupServices.includes(selectedService)}
-      onChange={e => {
-        if (e.target.checked && !_options.popupServices.includes(selectedService)) {
-          _options.popupServices.push(selectedService)
-        } else if (_options.popupServices.includes(selectedService)) {
-          const index = _options.popupServices.indexOf(selectedService)
-          if (index !== -1) _options.popupServices.splice(index, 1)
-        }
-        options.set(_options)
-      }}
-    />
-  </Row>
-
-  <div style={!serviceOptions.enabled && "pointer-events: none;opacity: 0.4;user-select: none;"}>
+<div class="sections">
+  <SettingsSection title={serviceName(serviceConf)}>
     <Row>
       <Label>
-        <a href={frontendWebsite} style="text-decoration: underline;" target="_blank" rel="noopener noreferrer">
-          {browser.i18n.getMessage("frontend") || "Frontend"}
+        <a href={serviceConf.url} style="text-decoration: underline;" target="_blank" rel="noopener noreferrer">
+          {browser.i18n.getMessage("service") || "Service"}
         </a>
       </Label>
-      <!-- svelte-ignore a11y_interactive_supports_focus -->
-      <div dir="ltr" on:click={() => (hideFrontendSelection = true)} on:keydown={null} role="button">
+      <div class="selector" dir="ltr">
         <SvelteSelect
+          {...selectMessages}
           clearable={false}
-          dir="ltr"
           class="svelte_select"
-          value={serviceOptions.frontend}
+          placeholder={browser.i18n.getMessage("searchService")}
+          inputAttributes={{ "aria-label": browser.i18n.getMessage("service") || "Service" }}
+          value={{ value: selectedService, label: serviceName(serviceConf) }}
           showChevron
-          on:change={e => {
-            serviceOptions.frontend = e.detail.value
-            options.set(_options)
-            hideFrontendSelection = false
+          floatingConfig={selectorPosition}
+          bind:listOpen={serviceListOpen}
+          bind:filterText={serviceFilter}
+          onselect={item => {
+            if (typeof item.value !== "string") return
+            window.location.hash = `services:${item.value}`
           }}
-          on:pointerup={() => (hideServiceSelection = false)}
-          on:focus={() => (hideFrontendSelection = true)}
-          on:blur={() => (hideFrontendSelection = false)}
-          items={[
-            ...frontendEntries.map(([frontendId, frontend]) => ({
-              value: frontendId,
-              label: frontend.name,
-            })),
-          ]}
+          items={serviceChoices}
+          itemFilter={(label, filterText, item) => {
+            const query = filterText.toLowerCase()
+            return (
+              String(label).toLowerCase().includes(query) ||
+              (item.value === "twitter" && "x.com twitter".includes(query))
+            )
+          }}
         >
-          <div class="slot" slot="item" let:item>
-            <FrontendIcon details={item} {selectedService} />
-            {item.label}
-          </div>
-          <div class="slot" slot="selection" let:selection>
-            {#if !hideFrontendSelection}
-              <FrontendIcon details={selection} {selectedService} />
-              {selection.label}
-            {:else}
-              {browser.i18n.getMessage("search_frontend") || "Search Frontend"}
-            {/if}
-          </div>
-          <div style="font-size: 10px;" slot="chevron-icon">🮦</div>
+          {#snippet empty()}
+            <div class="empty">{browser.i18n.getMessage("noSelectOptions")}</div>
+          {/snippet}
+          {#snippet item({ item })}
+            <div class={["slot", { disabled: !serviceSettings(settings, String(item.value)).enabled }]}>
+              <ServiceIcon details={item} {dark} />
+              {item.label}
+            </div>
+          {/snippet}
+          {#snippet selection({ selection })}
+            <div
+              class={[
+                "slot",
+                { disabled: !serviceSettings(settings, String(selection.value))?.enabled && !hideServiceSelection },
+              ]}
+            >
+              {#if !hideServiceSelection}
+                <ServiceIcon details={selection} {dark} />
+                {selection.label}
+              {:else}
+                {browser.i18n.getMessage("searchService") || "Search Service"}
+              {/if}
+            </div>
+          {/snippet}
         </SvelteSelect>
       </div>
     </Row>
 
-    <RedirectType {selectedService} />
-
     <Row>
-      <Label>{browser.i18n.getMessage("unsupportedIframesHandling") || "Unsupported embeds handling"}</Label>
-      <Select
-        value={serviceOptions.unsupportedUrls}
-        onChange={e => {
-          serviceOptions.unsupportedUrls = e.target.options[e.target.options.selectedIndex].value
-          options.set(_options)
+      <Label>{browser.i18n.getMessage("enable") || "Enable"}</Label>
+      <Checkbox
+        aria-label={browser.i18n.getMessage("enable") || "Enable"}
+        checked={serviceOptions.enabled}
+        onchange={e => {
+          void options.save(selectedService, e.currentTarget.checked, "enabled")
         }}
-        values={[
-          { value: "bypass", name: browser.i18n.getMessage("bypass") || "Bypass" },
-          { value: "block", name: browser.i18n.getMessage("block") || "Block" },
-        ]}
       />
     </Row>
 
-    <div style={_options.redirectOnlyInIncognito && "pointer-events: none;opacity: 0.4;user-select: none;"}>
+    <p
+      role="status"
+      class={[
+        "rule-status",
+        {
+          active: serviceOptions.enabled && (currentRuleStatus === "active" || currentRuleStatus === "incognito"),
+          warning:
+            serviceOptions.enabled &&
+            (ruleStatus === "unavailable" ||
+              currentRuleStatus === "partial" ||
+              currentRuleStatus === "error" ||
+              currentRuleStatus === "unavailable"),
+        },
+      ]}
+    >
+      {browser.i18n.getMessage(
+        !serviceOptions.enabled
+          ? "mv3RulesDisabled"
+          : ruleStatus === "unavailable"
+            ? "mv3RulesStatusUnavailable"
+            : currentRuleStatus
+              ? ruleStatusLabels[currentRuleStatus]
+              : "mv3RulesChecking"
+      )}
+    </p>
+
+    <Row>
+      <Label>{browser.i18n.getMessage("showInPopup") || "Show in popup"}</Label>
+      <Checkbox
+        aria-label={browser.i18n.getMessage("showInPopup") || "Show in popup"}
+        checked={settings.popupServices.includes(selectedService)}
+        onchange={e => {
+          const shown = settings.popupServices.includes(selectedService)
+          if (e.currentTarget.checked === shown) return
+          void options.save(
+            "popupServices",
+            shown
+              ? settings.popupServices.filter(service => service !== selectedService)
+              : [...settings.popupServices, selectedService]
+          )
+        }}
+      />
+    </Row>
+  </SettingsSection>
+
+  <SettingsSection title={browser.i18n.getMessage("frontend") || "Frontend"}>
+    <Row>
+      <Label>
+        <a href={frontend.url} style="text-decoration: underline;" target="_blank" rel="noopener noreferrer">
+          {browser.i18n.getMessage("frontendWebsite")}
+        </a>
+      </Label>
+      <div class="selector" dir="ltr">
+        <SvelteSelect
+          {...selectMessages}
+          clearable={false}
+          class="svelte_select"
+          placeholder={browser.i18n.getMessage("search_frontend")}
+          inputAttributes={{ "aria-label": browser.i18n.getMessage("frontend") || "Frontend" }}
+          value={{ value: serviceOptions.frontend, label: serviceConf.frontends[serviceOptions.frontend]?.name }}
+          showChevron
+          floatingConfig={selectorPosition}
+          bind:listOpen={frontendListOpen}
+          bind:filterText={frontendFilter}
+          onselect={item => {
+            if (typeof item.value !== "string") return
+            void options.save(selectedService, item.value, "frontend")
+          }}
+          items={frontendChoices}
+        >
+          {#snippet empty()}
+            <div class="empty">{browser.i18n.getMessage("noSelectOptions")}</div>
+          {/snippet}
+          {#snippet item({ item })}
+            <div class="slot">
+              <FrontendIcon details={item} {selectedService} {dark} />
+              {item.label}
+            </div>
+          {/snippet}
+          {#snippet selection({ selection })}
+            <div class="slot">
+              {#if !hideFrontendSelection}
+                <FrontendIcon details={selection} {selectedService} {dark} />
+                {selection.label}
+              {:else}
+                {browser.i18n.getMessage("search_frontend") || "Search Frontend"}
+              {/if}
+            </div>
+          {/snippet}
+        </SvelteSelect>
+      </div>
+    </Row>
+
+    <RedirectType {selectedService} {serviceConf} {serviceOptions} {dark} />
+
+    {#if serviceConf.embeddable}
+      <Row>
+        <Label>{browser.i18n.getMessage("unsupportedIframesHandling") || "Unsupported embeds handling"}</Label>
+        <Select
+          value={serviceOptions.unsupportedUrls}
+          onchange={e => {
+            const value = e.currentTarget.value
+            if (value === "bypass" || value === "block") void options.save(selectedService, value, "unsupportedUrls")
+          }}
+          values={[
+            { value: "bypass", name: browser.i18n.getMessage("bypass") || "Bypass" },
+            { value: "block", name: browser.i18n.getMessage("block") || "Block" },
+          ]}
+        />
+      </Row>
+    {/if}
+
+    <div inert={settings.redirectOnlyInIncognito} class={{ inactive: settings.redirectOnlyInIncognito }}>
       <Row>
         <Label>{browser.i18n.getMessage("redirectOnlyInIncognito") || "Redirect Only in Incognito"}</Label>
         <Checkbox
+          aria-label={browser.i18n.getMessage("redirectOnlyInIncognito") || "Redirect Only in Incognito"}
           checked={serviceOptions.redirectOnlyInIncognito}
-          onChange={e => {
-            serviceOptions.redirectOnlyInIncognito = e.target.checked
-            options.set(_options)
+          onchange={e => {
+            void options.save(selectedService, e.currentTarget.checked, "redirectOnlyInIncognito")
           }}
         />
       </Row>
@@ -193,78 +298,129 @@
         <Label>{browser.i18n.getMessage("redirectGoogle") || "Redirect Google & Bing"}</Label>
         <Checkbox
           checked={serviceOptions.redirectGoogle}
-          onChange={e => {
-            serviceOptions.redirectGoogle = e.target.checked
-            options.set(_options)
+          onchange={e => {
+            void options.save(selectedService, e.currentTarget.checked, "redirectGoogle")
           }}
         />
       </Row>
       <Row>
         <Label>
-          {@html browser.i18n.getMessage("searchHint") ||
-            `Set LibRedirect as Default Search Engine. For how to do in chromium browsers, click
-          <a
-            href="https://libredirect.manerakai.com/docs.html#search_engine_chromium"
-            target="_blank"
-            rel="noopener noreferrer"
-            >here
-          </a>.`}
+          {browser.i18n.getMessage("mv3SearchHint", browser.runtime.getManifest().omnibox?.keyword)}
         </Label>
       </Row>
     {/if}
 
     {#if selectedService == "twitter"}
       <Row>
-        <Label>{browser.i18n.getMessage("disableTwimg") || "Don't redirect twimg.com"}</Label>
+        <Label>{browser.i18n.getMessage("disableTwimg")}</Label>
         <Checkbox
           checked={serviceOptions.disableTwimg}
-          onChange={e => {
-            serviceOptions.disableTwimg = e.target.checked
-            options.set(_options)
+          onchange={e => {
+            void options.save(selectedService, e.currentTarget.checked, "disableTwimg")
           }}
         />
       </Row>
     {/if}
+  </SettingsSection>
 
-    <Instances
-      {selectedService}
-      selectedFrontend={!('desktopApp' in serviceConf.frontends[serviceOptions.frontend] && serviceConf.frontends[serviceOptions.frontend].desktopApp) ||
-      serviceOptions.redirectType == "main_frame"
-        ? serviceOptions.frontend
-        : serviceOptions.embedFrontend}
-    />
-
-    <Row></Row>
-  </div>
+  {#if serviceConf.frontends[instanceFrontend]?.instanceList}
+    <SettingsSection title={browser.i18n.getMessage("serviceInstances")}>
+      <Instances {settings} {serviceConf} selectedFrontend={instanceFrontend} />
+    </SettingsSection>
+  {/if}
 </div>
 
 <style>
+  .sections {
+    display: grid;
+    gap: 12px;
+  }
+
+  .inactive {
+    opacity: 0.55;
+  }
+
+  .rule-status {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+
+  .rule-status::before {
+    content: "";
+    flex: 0 0 7px;
+    block-size: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .rule-status.active {
+    color: var(--success);
+  }
+
+  .rule-status.warning {
+    color: var(--danger);
+  }
+
+  .selector {
+    max-inline-size: 100%;
+  }
+
+  @media (max-width: 30rem) {
+    .selector {
+      flex: 1 0 100%;
+    }
+
+    .selector :global(.svelte_select) {
+      --width: 100%;
+      --input-font-size: 16px;
+    }
+  }
+
   :global(.svelte_select) {
     font-weight: bold;
     --item-padding: 0 10px;
-    --border: none;
-    --border-hover: none;
-    --border-focused: none;
+    --border: 1px solid var(--border-color);
+    --border-hover: 1px solid var(--muted);
+    --border-focused: 1px solid var(--active);
     --width: 210px;
     --background: var(--bg-secondary);
     --list-background: var(--bg-secondary);
-    --item-is-active-bg: grey;
-    --item-hover-bg: grey;
+    --item-is-active-bg: var(--border-color);
+    --item-hover-bg: var(--bg-main);
     --item-is-active-color: var(--text);
-    --list-max-height: 400px;
+    --list-border: 1px solid var(--border-color);
+    --list-border-radius: 8px;
     --padding: 0 0 0 10px;
     --item-color: var(--text);
-    --item-transition: none
+    --item-transition: none;
+    --border-radius: 8px;
+    --chevron-icon-width: 18px;
+    --chevron-icon-colour: var(--text);
   }
+  @media (pointer: coarse) {
+    :global(.svelte_select) {
+      --height: 44px;
+    }
+  }
+
+  :global(.svelte_select .svelte-select-list) {
+    --list-max-height: min(400px, var(--available-list-height, 100dvh));
+    overscroll-behavior: contain;
+  }
+
   :global(.svelte_select .slot) {
     display: flex;
     justify-content: start;
     align-items: center;
   }
 
-  :global(.svelte_select img, .svelte_select svg) {
-    margin-right: 10px;
-    margin-left: 0;
+  :global(.svelte_select .slot img, .svelte_select .slot svg) {
+    margin-inline-end: 10px;
     height: 26px;
     width: 26px;
     color: var(--text);

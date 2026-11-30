@@ -1,0 +1,767 @@
+import { applySettingsChanges, settingsChanged } from "../../assets/javascripts/settings.ts"
+import utils from "../../assets/javascripts/utils.ts"
+import services from "../../assets/javascripts/services.ts"
+import { ruleStatusKey, serviceSettings } from "../../assets/javascripts/types.ts"
+import {
+  checkDynamicRuleBudget,
+  dynamicRuleDrafts,
+  exactUrlFilter,
+  frameTypes,
+  imageRules,
+  isVirtual,
+  navigationRules,
+  priority,
+  ResourceType,
+  RuleActionType,
+  routerPath,
+  supportedRules,
+} from "./rules.ts"
+
+import type {
+  Config,
+  FrameType,
+  InstanceSwitchRequest,
+  NavigationMessage,
+  NavigationResponse,
+  RuleStatuses,
+  Settings,
+} from "../../assets/javascripts/types.ts"
+import type { RuleDraft } from "./rules.ts"
+
+type Rule = chrome.declarativeNetRequest.Rule
+type WebNavigation = Pick<chrome.webNavigation.WebNavigationFramedCallbackDetails, "tabId" | "frameId" | "url">
+type RedirectReceipt = Pick<chrome.webRequest.OnBeforeRedirectDetails, "url" | "initiator" | "parentFrameId"> & {
+  at: number
+}
+
+type Policy = "forced" | "private" | "regular"
+type PolicyRules = { tabs: Set<number>; rules: Rule[]; signature?: string }
+type SessionRules = {
+  byTab: Map<number, Rule[]>
+  policies: Record<Policy, PolicyRules>
+  ids: Set<number>
+  nextId: number
+}
+
+type TabRuleUpdate = { tabId: number; remove: (rule: Rule) => boolean; add?: readonly RuleDraft[] }
+type PolicyUpdate = { tabs: Set<number>; drafts: RuleDraft[] }
+const policyNames = ["forced", "private", "regular"] as const
+
+const chrome = globalThis.chrome
+const dnr = chrome.declarativeNetRequest
+const isIncognito = chrome.extension?.inIncognitoContext === true
+const bypassRule: RuleDraft = {
+  priority: priority.bypass,
+  action: { type: RuleActionType.ALLOW },
+  condition: { urlFilter: "*", resourceTypes: [...frameTypes, ResourceType.IMAGE] },
+}
+const staticOrigin = `chrome-extension://${chrome.runtime.id}`
+const asUrl = (value?: string | null) => (value && URL.canParse(value) ? new URL(value) : null)
+const isWeb = (url: URL | null): url is URL => url?.protocol === "https:" || url?.protocol === "http:"
+const appProtocols = new Set(["freetube:", "opentubex:", "yattee:", "geo:"])
+
+let pendingRuleUpdate: Promise<unknown> = Promise.resolve()
+function updateRules<T>(update: () => Promise<T>): Promise<T> {
+  const result = pendingRuleUpdate.then(update)
+  pendingRuleUpdate = result.catch(console.error)
+  return result
+}
+
+let optionsSnapshot: Promise<Settings> | undefined
+function activeOptions(): Promise<Settings> {
+  optionsSnapshot ??= utils
+    .getOptions()
+    .then(saved => saved ?? services.getDefaults())
+    .catch(error => {
+      optionsSnapshot = undefined
+      throw error
+    })
+  return optionsSnapshot
+}
+
+function settings(): Promise<[Config, Settings]> {
+  return Promise.all([utils.getConfig(), activeOptions()])
+}
+
+// Chrome shares the session rule store across profiles. Each worker owns its
+// own ID range and only writes rules for tabs in its browser context.
+const privateRuleStart = 2 ** 30
+const firstRuleId = isIncognito ? privateRuleStart : 1
+const lastRuleId = isIncognito ? 2 ** 31 - 1 : privateRuleStart - 1
+let sessionRulesPromise: Promise<SessionRules> | undefined
+
+function sessionRules(): Promise<SessionRules> {
+  sessionRulesPromise ??= dnr
+    .getSessionRules()
+    .then(rules => {
+      const index: SessionRules = {
+        byTab: new Map(),
+        policies: {
+          forced: { tabs: new Set(), rules: [] },
+          private: { tabs: new Set(), rules: [] },
+          regular: { tabs: new Set(), rules: [] },
+        },
+        ids: new Set(),
+        nextId: firstRuleId,
+      }
+      for (const rule of rules) {
+        if (rule.id < firstRuleId || rule.id > lastRuleId) continue
+        index.ids.add(rule.id)
+        index.nextId = Math.max(index.nextId, rule.id + 1)
+        const policy = policyNames.find(
+          name => rule.priority === priority[name] || rule.priority === priority[name] + 1
+        )
+        if (policy) {
+          index.policies[policy].rules.push(rule)
+          for (const tabId of rule.condition.tabIds ?? []) index.policies[policy].tabs.add(tabId)
+          continue
+        }
+        const tabId = rule.condition.tabIds?.[0]
+        if (tabId === undefined) continue
+        const tabRules = index.byTab.get(tabId)
+        if (tabRules) tabRules.push(rule)
+        else index.byTab.set(tabId, [rule])
+      }
+      return index
+    })
+    .catch(error => {
+      sessionRulesPromise = undefined
+      throw error
+    })
+  return sessionRulesPromise
+}
+
+// Chrome commits membership, templates, and one-off rules atomically.
+async function updateSession(
+  index: SessionRules,
+  updates: Partial<Record<Policy, PolicyUpdate>>,
+  sparse?: TabRuleUpdate
+) {
+  const addRules: Rule[] = []
+  const removeRuleIds: number[] = []
+  const changed: Partial<Record<Policy, PolicyRules>> = {}
+  let nextId = index.nextId
+  function add(draft: RuleDraft, tabIds: number[]) {
+    if (nextId > lastRuleId) nextId = firstRuleId
+    while (index.ids.has(nextId)) nextId = nextId < lastRuleId ? nextId + 1 : firstRuleId
+    const rule = { ...draft, id: nextId++, condition: { ...draft.condition, tabIds } }
+    addRules.push(rule)
+    return rule
+  }
+
+  for (const policy of policyNames) {
+    const update = updates[policy]
+    if (!update) continue
+    const previous = index.policies[policy]
+    const tabIds = [...update.tabs].sort((a, b) => a - b)
+    const drafts = tabIds.length ? update.drafts : []
+    const signature = JSON.stringify([tabIds, drafts])
+    if (signature === previous.signature) continue
+    for (const rule of previous.rules) removeRuleIds.push(rule.id)
+    changed[policy] = { tabs: update.tabs, rules: drafts.map(draft => add(draft, tabIds)), signature }
+  }
+
+  let current: Rule[] | undefined
+  if (sparse) {
+    current = []
+    for (const rule of index.byTab.get(sparse.tabId) ?? []) {
+      if (sparse.remove(rule)) removeRuleIds.push(rule.id)
+      else current.push(rule)
+    }
+    for (const draft of sparse.add ?? []) current.push(add(draft, [sparse.tabId]))
+  }
+
+  if (removeRuleIds.length || addRules.length) {
+    await dnr.updateSessionRules({ removeRuleIds, addRules })
+    index.nextId = nextId
+    for (const id of removeRuleIds) index.ids.delete(id)
+    for (const rule of addRules) index.ids.add(rule.id)
+  }
+  Object.assign(index.policies, changed)
+  if (sparse && current) {
+    if (current.length) index.byTab.set(sparse.tabId, current)
+    else index.byTab.delete(sparse.tabId)
+  }
+}
+
+async function replaceTabRules(tabId: number, remove: TabRuleUpdate["remove"], add?: readonly RuleDraft[]) {
+  await updateSession(await sessionRules(), {}, { tabId, remove, add })
+}
+
+let activeDynamicRules: string | undefined
+let dynamicRuleStatus: RuleStatuses | undefined
+let regularTabsNeedRules = false
+const compiledPolicies: Partial<Record<Policy, { signature: string; rules: RuleDraft[] }>> = {}
+
+async function policyDrafts(policy: Policy, config: Config, options: Settings) {
+  const privateScope = { privateOnly: true }
+  const forcedScope = { force: true }
+  const drafts =
+    policy === "private"
+      ? imageRules(config, options, privateScope)
+      : policy === "regular"
+        ? navigationRules(config, options, privateScope).filter(rule => rule.action.type === RuleActionType.REDIRECT)
+        : [...navigationRules(config, options, forcedScope), ...imageRules(config, options, forcedScope)]
+  const signature = JSON.stringify(drafts)
+  const cached = compiledPolicies[policy]
+  if (cached?.signature === signature) return cached.rules
+  const supported = await supportedRules(drafts)
+  const rules =
+    policy === "regular"
+      ? supported.map(rule => ({
+          ...rule,
+          priority: priority.regular,
+          action: { type: RuleActionType.ALLOW },
+        }))
+      : supported
+  compiledPolicies[policy] = { signature, rules }
+  return rules
+}
+
+async function refreshRules(openedTab?: number) {
+  const [config, options] = await settings()
+  if (!isIncognito) {
+    // Dynamic frame rules also cover a new incognito tab's first request.
+    // The router checks the request's actual profile before redirecting it.
+    const drafts = dynamicRuleDrafts(config, options)
+    const scopes = Object.keys(config.services).flatMap(name => {
+      const selected = serviceSettings(options, name)
+      return selected?.enabled
+        ? [[name, !!(options.redirectOnlyInIncognito || selected.redirectOnlyInIncognito)] as const]
+        : []
+    })
+    const signature = JSON.stringify([drafts, scopes])
+    if (signature !== activeDynamicRules) {
+      const status: RuleStatuses = {}
+      const installed = new Set<string>()
+      const rejected = new Set<string>()
+      try {
+        const [previous, rules] = await Promise.all([
+          dnr.getDynamicRules(),
+          supportedRules(drafts, (service, rule, accepted) => {
+            if (!accepted) rejected.add(service)
+            else if (rule.action.type === RuleActionType.REDIRECT || rule.action.type === RuleActionType.BLOCK) {
+              installed.add(service)
+            }
+          }),
+        ])
+        checkDynamicRuleBudget(rules)
+        await dnr.updateDynamicRules({
+          removeRuleIds: previous.map(rule => rule.id),
+          addRules: rules.map((rule, index) => ({ ...rule, id: index + 1 })),
+        })
+        for (const [service, privateOnly] of scopes) {
+          status[service] = !installed.has(service)
+            ? "unavailable"
+            : rejected.has(service)
+              ? "partial"
+              : privateOnly
+                ? "incognito"
+                : "active"
+        }
+        activeDynamicRules = signature
+      } catch (error) {
+        for (const [service] of scopes) status[service] = "error"
+        // A failed update leaves the old rules installed. Retry with current settings.
+        activeDynamicRules = undefined
+        throw error
+      } finally {
+        dynamicRuleStatus = status
+        // Split incognito workers share storage, but each has its own memory.
+        await chrome.storage.local.set({ [ruleStatusKey]: status }).catch(console.error)
+      }
+    }
+  }
+
+  const index = await sessionRules()
+  const forced = index.policies.forced.tabs
+  const updates: Partial<Record<Policy, PolicyUpdate>> = {
+    forced: { tabs: forced, drafts: forced.size ? await policyDrafts("forced", config, options) : [] },
+  }
+  const profilePolicy = isIncognito ? "private" : "regular"
+  const drafts = await policyDrafts(profilePolicy, config, options)
+  const tabs = new Set<number>()
+  if (!isIncognito) regularTabsNeedRules = drafts.length > 0
+  if (drafts.length) {
+    for (const tab of await chrome.tabs.query({})) {
+      if (!!tab.incognito === isIncognito && tab.id !== undefined) tabs.add(tab.id)
+    }
+    if (openedTab !== undefined) tabs.add(openedTab)
+  }
+  updates[profilePolicy] = { tabs, drafts }
+  await updateSession(index, updates)
+}
+
+async function getRuleStatus(): Promise<RuleStatuses | undefined> {
+  if (!isIncognito) {
+    await pendingRuleUpdate
+    if (activeDynamicRules) return dynamicRuleStatus
+  }
+  if (isIncognito || !dynamicRuleStatus) {
+    const snapshot = await chrome.storage.local.get(ruleStatusKey)
+    const saved = snapshot[ruleStatusKey] as RuleStatuses | undefined
+    if (isIncognito || saved) return saved
+  }
+  await updateRules(refreshRules).catch(() => {})
+  return dynamicRuleStatus
+}
+
+async function validateRuleBudget(options: Settings) {
+  try {
+    const rules = await supportedRules(dynamicRuleDrafts(await utils.getConfig(), options))
+    checkDynamicRuleBudget(rules)
+    return { valid: true }
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : String(error) }
+  }
+}
+
+function setOverride(tabId: number, force: boolean) {
+  return updateRules(async () => {
+    const index = await sessionRules()
+    const forced = new Set(index.policies.forced.tabs)
+    if (force) forced.add(tabId)
+    else forced.delete(tabId)
+    const updates: Partial<Record<Policy, PolicyUpdate>> = {}
+    if (force || index.policies.forced.tabs.has(tabId)) {
+      const drafts = forced.size ? await policyDrafts("forced", ...(await settings())) : []
+      updates.forced = { tabs: forced, drafts }
+    }
+    await updateSession(index, updates, { tabId, remove: () => true, add: force ? [] : [bypassRule] })
+  })
+}
+
+let refreshQueued = false
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "local" || !settingsChanged(changes)) return
+  const saved = changes.options?.newValue as Settings | undefined
+  if (saved) optionsSnapshot = Promise.resolve(applySettingsChanges(saved, changes))
+  else if (optionsSnapshot) optionsSnapshot = optionsSnapshot.then(old => applySettingsChanges(old, changes))
+  if (refreshQueued) return
+  refreshQueued = true
+  void updateRules(() => {
+    refreshQueued = false
+    return refreshRules()
+  })
+})
+
+chrome.runtime.onInstalled.addListener(details => {
+  void updateRules(async () => {
+    if (!isIncognito) {
+      const saved = await utils.getOptions()
+      if (!saved) await services.initDefaults()
+      else if (
+        details.reason === "update" &&
+        (details.previousVersion !== chrome.runtime.getManifest().version || !Object.hasOwn(saved, "spanishDict"))
+      ) {
+        await services.processUpdate()
+      }
+      optionsSnapshot = undefined
+    }
+    await refreshRules()
+    if (!isIncognito && chrome.contextMenus) await createMenus()
+  })
+})
+chrome.runtime.onStartup.addListener(() => void updateRules(refreshRules))
+chrome.tabs.onCreated.addListener(tab => {
+  if ((isIncognito || regularTabsNeedRules) && !!tab.incognito === isIncognito && tab.id !== undefined) {
+    void updateRules(() => refreshRules(tab.id))
+  }
+})
+chrome.tabs.onRemoved.addListener(tabId => {
+  void updateRules(async () => {
+    const index = await sessionRules()
+    const updates: Partial<Record<Policy, PolicyUpdate>> = {}
+    for (const name of policyNames) {
+      const policy = index.policies[name]
+      if (!policy.tabs.has(tabId)) continue
+      const tabs = new Set(policy.tabs)
+      tabs.delete(tabId)
+      const drafts = tabs.size ? await policyDrafts(name, ...(await settings())) : []
+      updates[name] = { tabs, drafts }
+    }
+    await updateSession(index, updates, { tabId, remove: () => true })
+  })
+})
+
+const redirects = new Map<string, RedirectReceipt>()
+const frameKey = ({ tabId, frameId }: { tabId: number; frameId: number }) => `${tabId}:${frameId}`
+const isRouter = (url: URL | null): url is URL =>
+  url?.protocol === "chrome-extension:" && url.hostname === chrome.runtime.id && url.pathname === `/${routerPath}`
+
+// Browser events and the router page's runtime message can arrive on
+// different channels. Give the network event time to reach the worker.
+const waitingForRedirect = new Map<string, (receipt?: RedirectReceipt) => void>()
+
+async function takeRedirect(key: string) {
+  const receipt = redirects.get(key)
+  redirects.delete(key)
+  if (receipt && Date.now() - receipt.at <= 30000) return receipt
+  if (waitingForRedirect.has(key) || waitingForRedirect.size >= 1024) return
+  return new Promise<RedirectReceipt | undefined>(resolve => {
+    const timer = setTimeout(() => {
+      waitingForRedirect.delete(key)
+      resolve(undefined)
+    }, 1000)
+    waitingForRedirect.set(key, next => {
+      clearTimeout(timer)
+      waitingForRedirect.delete(key)
+      resolve(next)
+    })
+  })
+}
+
+chrome.webRequest.onBeforeRedirect.addListener(
+  details => {
+    if (details.tabId < 0 || !details.redirectUrl.startsWith("chrome-extension://")) return
+    const destination = asUrl(details.redirectUrl)
+    if (!isRouter(destination)) return
+    const now = Date.now()
+    // Retain the original request metadata until the extension document claims it.
+    for (const [key, request] of redirects) {
+      if (now - request.at > 30000 || redirects.size >= 1024) redirects.delete(key)
+      else break
+    }
+    const key = frameKey(details)
+    redirects.delete(key)
+    const { url, initiator, parentFrameId } = details
+    const receipt = { url, initiator, parentFrameId, at: now }
+    // Load cold-worker state while the browser opens the local redirect page.
+    if (!optionsSnapshot || !sessionRulesPromise) {
+      void Promise.all([activeOptions(), sessionRules()]).catch(console.error)
+    }
+    const listener = waitingForRedirect.get(key)
+    if (listener) listener(receipt)
+    else redirects.set(key, receipt)
+  },
+  {
+    urls: ["http://*/*", "https://*/*"],
+    types: ["main_frame" as chrome.webRequest.ResourceType, "sub_frame" as chrome.webRequest.ResourceType],
+  }
+)
+
+function allowOriginal(tabId: number, url: URL, type: FrameType) {
+  const networkUrl = url.href.split("#")[0]
+  const resourceType = type === "main_frame" ? ResourceType.MAIN_FRAME : ResourceType.SUB_FRAME
+  const filter = exactUrlFilter(networkUrl)
+  return updateRules(async () => {
+    const replace = (rule: Rule) =>
+      rule.priority === priority.resume &&
+      (rule.condition.resourceTypes?.includes(resourceType) ?? false) &&
+      rule.condition.urlFilter === filter.urlFilter &&
+      rule.condition.regexFilter === filter.regexFilter
+    if (filter.regexFilter) {
+      const { isSupported } = await dnr.isRegexSupported({ regex: filter.regexFilter, isCaseSensitive: true })
+      if (!isSupported) return false
+    }
+    await replaceTabRules(tabId, replace, [
+      {
+        priority: priority.resume,
+        action: { type: RuleActionType.ALLOW },
+        condition: { ...filter, resourceTypes: [resourceType] },
+      },
+    ])
+    return true
+  })
+}
+
+async function finishNavigation({ tabId, frameId, url }: WebNavigation, committed: boolean) {
+  const mainFrame = frameId === 0
+  if (committed && mainFrame && services.isException(url, await activeOptions())) {
+    await setOverride(tabId, false)
+    return
+  }
+  const resourceType = mainFrame ? ResourceType.MAIN_FRAME : ResourceType.SUB_FRAME
+  const tabRules = (await sessionRules()).byTab.get(tabId)
+  if (
+    !tabRules?.some(rule => rule.priority === priority.resume && rule.condition.resourceTypes?.includes(resourceType))
+  )
+    return
+  const filter = exactUrlFilter(url.split("#")[0])
+  await updateRules(() =>
+    replaceTabRules(
+      tabId,
+      rule =>
+        rule.priority === priority.resume &&
+        (rule.condition.resourceTypes?.includes(resourceType) ?? false) &&
+        (mainFrame ||
+          (rule.condition.regexFilter === filter.regexFilter && rule.condition.urlFilter === filter.urlFilter))
+    )
+  )
+}
+const webNavigationFilter = { url: [{ schemes: ["http", "https"] }] }
+chrome.webNavigation.onCommitted.addListener(event => {
+  void finishNavigation(event, true).catch(console.error)
+}, webNavigationFilter)
+chrome.webNavigation.onErrorOccurred.addListener(event => {
+  void finishNavigation(event, false).catch(console.error)
+}, webNavigationFilter)
+
+function messagePage(message: "disabled" | "no_instance", url: URL, frontend?: string | null) {
+  const params = new URLSearchParams({ message, url: url.href })
+  if (frontend) params.set("frontend", frontend)
+  return chrome.runtime.getURL(`pages/messages/index.html?${params}`)
+}
+
+function navigationResult(value: string, original: URL) {
+  const url = asUrl(value)
+  if (url?.hostname === "no-instance.libredirect.invalid") {
+    const missing = asUrl(url.searchParams.get("url")) ?? original
+    return messagePage("no_instance", missing, url.searchParams.get("frontend"))
+  }
+  if (url && (url.protocol === "http:" || url.protocol === "https:" || appProtocols.has(url.protocol))) return url.href
+}
+
+async function resolveNavigation(sender: chrome.runtime.MessageSender): Promise<NavigationResponse> {
+  const router = asUrl(sender.url)
+  const tabId = sender.tab?.id
+  if (!isRouter(router) || tabId === undefined) return {}
+  const frameId = sender.frameId ?? 0
+  const request = await takeRedirect(frameKey({ tabId, frameId }))
+  // The router is web-accessible. Only a browser-observed redirect grants
+  // access to the original request, and the receipt is used once.
+  const original = asUrl(request?.url)
+  if (!request || !isWeb(original)) return {}
+  if (!original.hash && router.hash) original.hash = router.hash
+  const type = frameId === 0 ? "main_frame" : "sub_frame"
+  const [[config, options], { byTab, policies }] = await Promise.all([settings(), sessionRules()])
+  const overrides = byTab.get(tabId) ?? []
+  const origin = asUrl(request.initiator)
+  let parent: URL | null = null
+  if (type === "sub_frame" && request.parentFrameId >= 0) {
+    try {
+      parent = asUrl((await chrome.webNavigation.getFrame({ tabId, frameId: request.parentFrameId }))?.url)
+    } catch {
+      // The parent may have navigated while the worker was waking up.
+    }
+  }
+  const excepted = services.isException(original, options)
+  let destination
+  if (
+    !excepted &&
+    !services.isException(parent, options) &&
+    !overrides.some(rule => rule.priority === priority.bypass)
+  ) {
+    const forced = policies.forced.tabs.has(tabId)
+    destination = await services.redirect(
+      new URL(original),
+      type,
+      origin,
+      parent,
+      sender.tab?.incognito ?? isIncognito,
+      forced,
+      options,
+      config
+    )
+  }
+
+  if ((excepted && type === "main_frame") || destination === "BYPASSTAB") {
+    await setOverride(tabId, false)
+    return { url: original.href }
+  }
+  if (destination === "CANCEL") return { blocked: true }
+  if (!destination && isVirtual(original) && type === "main_frame") {
+    if (original.hostname === "no-instance.libredirect.invalid") {
+      return { url: navigationResult(original.href, original) }
+    }
+    return { url: messagePage("disabled", original) }
+  }
+  if (destination && destination !== original.href) {
+    if (type === "sub_frame" && destination.startsWith("https://no-instance.libredirect.invalid")) {
+      return (await allowOriginal(tabId, original, type)) ? { url: original.href } : {}
+    }
+    const result = navigationResult(destination, original)
+    if (result) return { url: result }
+  }
+  return (await allowOriginal(tabId, original, type)) ? { url: original.href } : {}
+}
+
+const menus: [string, string, "action" | "link"][] = [
+  ["settings", "settings", "action"],
+  ["switchInstance", "switchInstance", "action"],
+  ["copyRaw", "copyOriginal", "action"],
+  ["redirect", "redirect", "action"],
+  ["reverse", "redirectToOriginal", "action"],
+  ["redirectLink", "redirect", "link"],
+  ["redirectLinkInNewTab", "redirectInNewTab", "link"],
+  ["reverseLink", "redirectToOriginal", "link"],
+  ["reverseLinkInNewTab", "redirectToOriginalInNewTab", "link"],
+  ["copyRawLink", "copyOriginal", "link"],
+  ["bypassLink", "bypass", "link"],
+  ["bypassLinkInNewTab", "bypassInNewTab", "link"],
+]
+
+async function createMenus() {
+  await chrome.contextMenus.removeAll()
+  for (const [id, label, context] of menus) {
+    chrome.contextMenus.create({ id, title: chrome.i18n.getMessage(label), contexts: [context] })
+  }
+}
+
+let clipboardQueue = Promise.resolve()
+let pendingCopies = 0
+let hasClipboardDocument = false
+
+async function writeClipboard(text: string) {
+  const clipboard = globalThis.navigator?.clipboard
+  if (clipboard?.writeText) {
+    try {
+      await clipboard.writeText(text)
+      return
+    } catch {
+      // Other Chromium builds can expose the API without allowing worker writes.
+    }
+  }
+
+  if (!hasClipboardDocument) {
+    const url = chrome.runtime.getURL("pages/background/clipboard.html")
+    const contexts = await chrome.runtime.getContexts({
+      contextTypes: [chrome.runtime.ContextType.OFFSCREEN_DOCUMENT],
+      documentUrls: [url],
+    })
+    if (!contexts.length) {
+      await chrome.offscreen.createDocument({
+        url,
+        reasons: [chrome.offscreen.Reason.CLIPBOARD],
+        justification: "Copy the original URL when requested",
+      })
+    }
+    hasClipboardDocument = true
+  }
+  const result: { copied?: boolean } | undefined = await chrome.runtime.sendMessage({ message: "clipboard", text })
+  if (!result?.copied) throw new Error("Could not copy the original URL")
+}
+
+function copy(text: string) {
+  pendingCopies++
+  const completed = clipboardQueue
+    .then(() => writeClipboard(text))
+    .finally(async () => {
+      if (--pendingCopies === 0 && hasClipboardDocument) {
+        hasClipboardDocument = false
+        await chrome.offscreen.closeDocument().catch(console.error)
+      }
+    })
+  clipboardQueue = completed.catch(() => {})
+  return completed
+}
+
+const rotationLifetime = 10 * 60 * 1000
+type Rotation = { visited: string[]; expires: number }
+let switchingQueue: Promise<unknown> = Promise.resolve()
+
+function switchTabInstance(tabId: number, expectedUrl: string, request: InstanceSwitchRequest = {}) {
+  const result = switchingQueue.then(async () => {
+    const tab = await chrome.tabs.get(tabId)
+    const url = asUrl(tab.url)
+    if (!url || url.href !== expectedUrl) return false
+    const plan = await services.switchInstance(url, request)
+    if (!plan) return false
+
+    const key = `instanceRotation/${tab.incognito ? "private" : "regular"}/${plan.frontend}`
+    const storage = chrome.storage.session
+    const saved = (await storage.get(key))[key] as Rotation | undefined
+    const visited = new Set(
+      saved && saved.expires > Date.now() ? saved.visited.filter(instance => plan.candidates.includes(instance)) : []
+    )
+    let choices = plan.candidates.filter(instance => !visited.has(instance))
+    if (!choices.length) {
+      visited.clear()
+      choices = plan.candidates
+    }
+    const next = utils.getRandomInstance(choices)
+    if (!next) return false
+    const destination = navigationResult(`${next.replace(/\/+$/, "")}${plan.suffix}`, url)
+    if (!destination) return false
+
+    await chrome.tabs.update(tabId, { url: destination })
+    if (plan.current) visited.add(plan.current)
+    visited.add(next)
+    await storage.set({ [key]: { visited: [...visited], expires: Date.now() + rotationLifetime } }).catch(console.error)
+    return true
+  })
+  switchingQueue = result.catch(() => {})
+  return result
+}
+
+async function handleAction(action: string, tab?: chrome.tabs.Tab, linkUrl?: string) {
+  if (action === "settings") return chrome.runtime.openOptionsPage()
+  const url = asUrl(linkUrl ?? tab?.url)
+  if (!url) return
+  const operation = action.replace(/Link(?:InNewTab)?$/, "")
+  if (operation === "copyRaw") {
+    const result = await services.reverse(url)
+    if (result) await copy(result)
+    return
+  }
+  if (operation === "switchInstance") {
+    return tab?.id === undefined ? false : switchTabInstance(tab.id, url.href)
+  }
+  let result
+  if (operation === "reverse") result = await services.reverse(url)
+  else if (operation === "bypass") result = url.href
+  else if (operation === "redirect")
+    result = await services.redirectAsync(url, "main_frame", null, null, tab?.incognito, true)
+  if (!result) return false
+  const destination = navigationResult(result, url)
+  if (!destination) return false
+  if (action.endsWith("InNewTab"))
+    tab = await chrome.tabs.create({ windowId: tab?.windowId, index: tab ? tab.index + 1 : undefined })
+  if (tab?.id === undefined) return
+  if (operation === "reverse" || operation === "bypass") await setOverride(tab.id, false)
+  else if (operation === "redirect" && !linkUrl) await setOverride(tab.id, true)
+  await chrome.tabs.update(tab.id, { url: destination })
+  return true
+}
+
+chrome.commands?.onCommand.addListener((command, tab) => {
+  void handleAction(command, tab).catch(console.error)
+})
+chrome.contextMenus?.onClicked.addListener((info, tab) => {
+  void handleAction(String(info.menuItemId), tab, info.linkUrl).catch(console.error)
+})
+
+chrome.omnibox?.onInputEntered.addListener((text, disposition) => {
+  const url = `https://search.libredirect.invalid/?${new URLSearchParams({ q: text })}`
+  void (disposition === "currentTab"
+    ? chrome.tabs.update({ url })
+    : chrome.tabs.create({ url, active: disposition === "newForegroundTab" }))
+})
+
+chrome.runtime.onMessage.addListener((request: NavigationMessage | undefined, sender, respond) => {
+  if (!request || sender.id !== chrome.runtime.id) return
+  let result
+  if (request.message === "resolveNavigation") {
+    result = resolveNavigation(sender)
+  } else if (request.message === "getRuleStatus" || request.message === "validateRuleBudget") {
+    if (
+      sender.url &&
+      asUrl(sender.url)?.pathname === "/pages/options/index.html" &&
+      sender.url.startsWith(staticOrigin + "/")
+    ) {
+      result =
+        request.message === "getRuleStatus"
+          ? getRuleStatus().then(status => ({ status }))
+          : validateRuleBudget(request.settings)
+    }
+  } else if (
+    sender.url === `${staticOrigin}/pages/popup/index.html` &&
+    (request.message === "reverse" || request.message === "redirect" || request.message === "switchInstance") &&
+    Number.isInteger(request.tabId)
+  ) {
+    if (request.message === "switchInstance") {
+      result = switchTabInstance(request.tabId, request.expectedUrl, request).then(ready => ({ ready }))
+    } else {
+      result = chrome.tabs.get(request.tabId).then(async tab => ({
+        ready: asUrl(tab.url)?.href === request.expectedUrl && (await handleAction(request.message, tab)) === true,
+      }))
+    }
+  }
+  if (result) {
+    result.then(respond, error => {
+      console.error(error)
+      respond({})
+    })
+    return true
+  }
+})

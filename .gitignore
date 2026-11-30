@@ -6,3 +6,5 @@ node_modules
 src/pages/options/build
 src/pages/popup/build
 src/pages/messages/build
+/dist/
+/.libredirect-mv3.pem

@@ -1,6 +1,6 @@
 {
     "extensionName": {
-        "message": "LibRedirect",
+        "message": "LibRedirectNG",
         "description": "name of the extension"
     },
     "extensionDescription": {
@@ -137,7 +137,7 @@
         "message": "Zablokuj"
     },
     "searchHint": {
-        "message": "Ustaw LibRedirect jako domyślną wyszukiwarkę. Aby dowiedzieć się, jak to zrobić w przeglądarkach Chromium, kliknij <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>tutaj</a>."
+        "message": "Ustaw LibRedirectNG jako domyślną wyszukiwarkę. Aby dowiedzieć się, jak to zrobić w przeglądarkach Chromium, kliknij <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>tutaj</a>."
     },
     "redirect": {
         "message": "Przekieruj"
@@ -146,7 +146,7 @@
         "message": "Automatyczny wybór instancji"
     },
     "redirectGoogle": {
-        "message": "Przekieruj Google"
+        "message": "Przekieruj Google i Bing"
     },
     "embedFrontend": {
         "message": "Frontend osadzania"
@@ -156,5 +156,280 @@
     },
     "searchService": {
         "message": "Usługa wyszukiwania"
+    },
+    "settingsAppearance": {
+        "message": "Wygląd"
+    },
+    "settingsRedirectBehavior": {
+        "message": "Działanie przekierowań"
+    },
+    "settingsBackup": {
+        "message": "Kopia zapasowa i przywracanie"
+    },
+    "settingsResetConfirmation": {
+        "message": "Ustawienia usług, wybrane instancje i wyjątki zostaną zastąpione wartościami domyślnymi."
+    },
+    "settingsResetFailed": {
+        "message": "LibRedirectNG nie mógł zresetować ustawień. Spróbuj ponownie."
+    },
+    "cancel": {
+        "message": "Anuluj"
+    },
+    "serviceInstances": {
+        "message": "Instancje"
+    },
+    "frontendWebsite": {
+        "message": "Witryna projektu"
+    },
+    "mv3RulesDisabled": {
+        "message": "Automatyczne przekierowania są wyłączone dla tej usługi."
+    },
+    "selectedInstances": {
+        "message": "Wybrane instancje"
+    },
+    "publicInstances": {
+        "message": "Publiczne instancje"
+    },
+    "clearSelectedInstances": {
+        "message": "Usuń wybrane instancje"
+    },
+    "newInstanceUrl": {
+        "message": "Adres URL nowej instancji"
+    },
+    "addInstance": {
+        "message": "Dodaj instancję"
+    },
+    "removeInstance": {
+        "message": "Usuń instancję"
+    },
+    "addAllInstances": {
+        "message": "Dodaj wszystkie instancje"
+    },
+    "noSelectedInstances": {
+        "message": "Nie wybrano żadnej instancji."
+    },
+    "publicInstancesDisabled": {
+        "message": "Pobieranie publicznych instancji jest wyłączone w ustawieniach ogólnych."
+    },
+    "noPublicInstances": {
+        "message": "Na liście dla tego frontendu nie ma publicznych instancji."
+    },
+    "instanceSelected": {
+        "message": "Wybrana"
+    },
+    "instanceCustom": {
+        "message": "Niestandardowa"
+    },
+    "popupActionFailed": {
+        "message": "Nie udało się wykonać działania. Otwórz ponownie LibRedirectNG i spróbuj jeszcze raz."
+    },
+    "mv3SearchHint": {
+        "message": "Wpisz $keyword$ w pasku adresu i naciśnij Tab, aby wyszukać za pomocą LibRedirectNG.",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "Reguły automatycznych przekierowań są zainstalowane."
+    },
+    "mv3RulesPartial": {
+        "message": "Nie udało się zainstalować części reguł automatycznych przekierowań."
+    },
+    "mv3RulesUnavailable": {
+        "message": "Dla tej usługi nie zainstalowano żadnych reguł automatycznych przekierowań."
+    },
+    "mv3RulesIncognito": {
+        "message": "Automatyczne przekierowania skonfigurowano tylko dla kart incognito."
+    },
+    "mv3RulesError": {
+        "message": "Przeglądarka nie mogła zaktualizować reguł automatycznych przekierowań."
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "Nie udało się sprawdzić reguł automatycznych przekierowań."
+    },
+    "mv3RulesChecking": {
+        "message": "Sprawdzanie reguł automatycznych przekierowań…"
+    },
+    "autoPickFailed": {
+        "message": "Żadna dostępna instancja nie odpowiedziała poprawnie."
+    },
+    "invalidExceptionUrl": {
+        "message": "Wpisz prawidłowy adres URL HTTP lub HTTPS."
+    },
+    "invalidExceptionRegex": {
+        "message": "Wpisz prawidłowe wyrażenie regularne."
+    },
+    "remove": {
+        "message": "Usuń"
+    },
+    "disableTwimg": {
+        "message": "Nie przekierowuj twimg.com"
+    },
+    "settingsSaveFailed": {
+        "message": "Nie udało się zapisać ustawień."
+    },
+    "settingsLoadFailed": {
+        "message": "Nie udało się wczytać ustawień."
+    },
+    "loading": {
+        "message": "Wczytywanie…"
+    },
+    "tryAgain": {
+        "message": "Spróbuj ponownie"
+    },
+    "loadingPublicInstances": {
+        "message": "Wczytywanie publicznych instancji…"
+    },
+    "publicInstancesUnavailable": {
+        "message": "Publiczne instancje są niedostępne. Nadal możesz dodać instancję ręcznie."
+    },
+    "redirecting": {
+        "message": "Przekierowywanie…"
+    },
+    "openDestination": {
+        "message": "Otwórz adres docelowy"
+    },
+    "redirectBlocked": {
+        "message": "Zablokowane przez LibRedirectNG."
+    },
+    "redirectFailed": {
+        "message": "LibRedirectNG nie mógł ukończyć tego przekierowania."
+    },
+    "addException": {
+        "message": "Dodaj wyjątek"
+    },
+    "exceptionValue": {
+        "message": "Adres URL lub wzorzec wyjątku"
+    },
+    "regex": {
+        "message": "Wyrażenie regularne"
+    },
+    "removeItem": {
+        "message": "Usuń $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "Dodaj $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "Włącz $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "Te ustawienia wyeksportowano z innej wersji. Sprawdź je po zaimportowaniu."
+    },
+    "settingsImportFailed": {
+        "message": "Nie udało się zaimportować ustawień."
+    },
+    "settingsSyncExported": {
+        "message": "Wyeksportowano ustawienia do synchronizacji."
+    },
+    "settingsSyncExportFailed": {
+        "message": "Nie udało się wyeksportować ustawień do synchronizacji."
+    },
+    "settingsSyncImported": {
+        "message": "Zaimportowano ustawienia z synchronizacji."
+    },
+    "settingsSyncImportFailed": {
+        "message": "Nie udało się zaimportować ustawień z synchronizacji."
+    },
+    "noSyncedSettings": {
+        "message": "Nie znaleziono zsynchronizowanych ustawień."
+    },
+    "redirectInNewTab": {
+        "message": "Przekieruj w nowej karcie"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "Przekieruj do oryginału w nowej karcie"
+    },
+    "bypassInNewTab": {
+        "message": "Pomiń w nowej karcie"
+    },
+    "noSelectOptions": {
+        "message": "Brak opcji"
+    },
+    "selectOptionSelected": {
+        "message": "Wybrano: $option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "Aktywna opcja: $option$. Wyniki: $count$.",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "Wpisz tekst, aby filtrować opcje, lub naciśnij strzałkę w dół, aby otworzyć listę."
+    },
+    "serviceNameSearch": {
+        "message": "Wyszukiwanie"
+    },
+    "serviceNameTranslate": {
+        "message": "Tłumaczenie"
+    },
+    "serviceNameMeet": {
+        "message": "Spotkania"
+    },
+    "serviceNameSendFiles": {
+        "message": "Wysyłanie plików"
+    },
+    "serviceNamePasteText": {
+        "message": "Wklejanie tekstu"
+    },
+    "serviceNameOffice": {
+        "message": "Biuro"
+    },
+    "invalidInstanceUrl": {
+        "message": "Wpisz adres URL HTTP lub HTTPS albo nazwę hosta instancji."
+    },
+    "settingsSyncTooLarge": {
+        "message": "Kopia zapasowa jest za duża do synchronizacji w przeglądarce. Wyeksportuj ją do pliku."
+    },
+    "settingsSyncIncomplete": {
+        "message": "Zsynchronizowana kopia zapasowa jest niekompletna. Spróbuj ponownie za chwilę."
+    },
+    "settingsSyncLastExport": {
+        "message": "Ostatni eksport do synchronizacji: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "Ostatni import z synchronizacji: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "popupCurrentService": {
+        "message": "Bieżąca usługa"
     }
 }

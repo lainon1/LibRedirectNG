@@ -1,6 +1,6 @@
 {
     "extensionName": {
-        "message": "LibRedirect",
+        "message": "LibRedirectNG",
         "description": "name of the extension"
     },
     "extensionDescription": {
@@ -137,7 +137,7 @@
         "message": "表示しない"
     },
     "searchHint": {
-        "message": "LibRedirect を標準の検索エンジンに設定します。chromium ブラウザーでのやり方は、<a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>こちらをクリック</a>。"
+        "message": "LibRedirectNG を標準の検索エンジンに設定します。chromium ブラウザーでのやり方は、<a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>こちらをクリック</a>。"
     },
     "redirect": {
         "message": "転送する"
@@ -149,12 +149,287 @@
         "message": "埋め込みフロントエンド"
     },
     "redirectGoogle": {
-        "message": "Googleを転送する"
+        "message": "Google と Bing をリダイレクト"
     },
     "autoPickInstance": {
         "message": "インスタンスを自動で取得"
     },
     "searchService": {
         "message": "検索サービス"
+    },
+    "settingsAppearance": {
+        "message": "外観"
+    },
+    "settingsRedirectBehavior": {
+        "message": "リダイレクトの動作"
+    },
+    "settingsBackup": {
+        "message": "バックアップと復元"
+    },
+    "settingsResetConfirmation": {
+        "message": "サービス設定、選択したインスタンス、例外を既定値に戻します。"
+    },
+    "settingsResetFailed": {
+        "message": "LibRedirectNG は設定をリセットできませんでした。もう一度お試しください。"
+    },
+    "cancel": {
+        "message": "キャンセル"
+    },
+    "serviceInstances": {
+        "message": "インスタンス"
+    },
+    "frontendWebsite": {
+        "message": "プロジェクトのウェブサイト"
+    },
+    "mv3RulesDisabled": {
+        "message": "このサービスの自動リダイレクトは無効です。"
+    },
+    "selectedInstances": {
+        "message": "選択したインスタンス"
+    },
+    "publicInstances": {
+        "message": "公開インスタンス"
+    },
+    "clearSelectedInstances": {
+        "message": "選択したインスタンスをすべて解除"
+    },
+    "newInstanceUrl": {
+        "message": "新しいインスタンスの URL"
+    },
+    "addInstance": {
+        "message": "インスタンスを追加"
+    },
+    "removeInstance": {
+        "message": "インスタンスを削除"
+    },
+    "addAllInstances": {
+        "message": "すべてのインスタンスを追加"
+    },
+    "noSelectedInstances": {
+        "message": "インスタンスが選択されていません。"
+    },
+    "publicInstancesDisabled": {
+        "message": "一般設定で公開インスタンスの取得が無効になっています。"
+    },
+    "noPublicInstances": {
+        "message": "このフロントエンドの公開インスタンスは一覧にありません。"
+    },
+    "instanceSelected": {
+        "message": "選択済み"
+    },
+    "instanceCustom": {
+        "message": "カスタム"
+    },
+    "popupActionFailed": {
+        "message": "操作を完了できませんでした。LibRedirectNG を開き直してお試しください。"
+    },
+    "mv3SearchHint": {
+        "message": "アドレスバーに $keyword$ と入力し、Tab キーを押して LibRedirectNG で検索します。",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "自動リダイレクトのルールがインストールされています。"
+    },
+    "mv3RulesPartial": {
+        "message": "一部の自動リダイレクトルールをインストールできませんでした。"
+    },
+    "mv3RulesUnavailable": {
+        "message": "このサービスには自動リダイレクトルールがインストールされていません。"
+    },
+    "mv3RulesIncognito": {
+        "message": "自動リダイレクトはシークレットタブでのみ有効です。"
+    },
+    "mv3RulesError": {
+        "message": "ブラウザーは自動リダイレクトルールを更新できませんでした。"
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "自動リダイレクトルールを確認できませんでした。"
+    },
+    "mv3RulesChecking": {
+        "message": "自動リダイレクトルールを確認中…"
+    },
+    "autoPickFailed": {
+        "message": "利用可能なインスタンスから正常な応答がありませんでした。"
+    },
+    "invalidExceptionUrl": {
+        "message": "有効な HTTP または HTTPS の URL を入力してください。"
+    },
+    "invalidExceptionRegex": {
+        "message": "有効な正規表現を入力してください。"
+    },
+    "remove": {
+        "message": "削除"
+    },
+    "disableTwimg": {
+        "message": "twimg.com をリダイレクトしない"
+    },
+    "settingsSaveFailed": {
+        "message": "設定を保存できませんでした。"
+    },
+    "settingsLoadFailed": {
+        "message": "設定を読み込めませんでした。"
+    },
+    "loading": {
+        "message": "読み込み中…"
+    },
+    "tryAgain": {
+        "message": "再試行"
+    },
+    "loadingPublicInstances": {
+        "message": "公開インスタンスを読み込み中…"
+    },
+    "publicInstancesUnavailable": {
+        "message": "公開インスタンスを利用できません。手動でインスタンスを追加できます。"
+    },
+    "redirecting": {
+        "message": "リダイレクト中…"
+    },
+    "openDestination": {
+        "message": "転送先を開く"
+    },
+    "redirectBlocked": {
+        "message": "LibRedirectNG によってブロックされました。"
+    },
+    "redirectFailed": {
+        "message": "LibRedirectNG はリダイレクトを完了できませんでした。"
+    },
+    "addException": {
+        "message": "例外を追加"
+    },
+    "exceptionValue": {
+        "message": "例外の URL またはパターン"
+    },
+    "regex": {
+        "message": "正規表現"
+    },
+    "removeItem": {
+        "message": "$item$ を削除",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "$item$ を追加",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "$service$ を有効にする",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "この設定は別のバージョンからエクスポートされています。インポート後に確認してください。"
+    },
+    "settingsImportFailed": {
+        "message": "設定をインポートできませんでした。"
+    },
+    "settingsSyncExported": {
+        "message": "設定を同期ストレージにエクスポートしました。"
+    },
+    "settingsSyncExportFailed": {
+        "message": "設定を同期ストレージにエクスポートできませんでした。"
+    },
+    "settingsSyncImported": {
+        "message": "同期ストレージから設定をインポートしました。"
+    },
+    "settingsSyncImportFailed": {
+        "message": "同期ストレージから設定をインポートできませんでした。"
+    },
+    "noSyncedSettings": {
+        "message": "同期された設定が見つかりませんでした。"
+    },
+    "redirectInNewTab": {
+        "message": "新しいタブでリダイレクト"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "新しいタブで元のページにリダイレクト"
+    },
+    "bypassInNewTab": {
+        "message": "新しいタブでリダイレクトを回避"
+    },
+    "noSelectOptions": {
+        "message": "選択肢がありません"
+    },
+    "selectOptionSelected": {
+        "message": "選択済み: $option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "フォーカス: $option$。検索結果: $count$ 件。",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "入力して選択肢を絞り込むか、下矢印キーを押して一覧を開きます。"
+    },
+    "serviceNameSearch": {
+        "message": "検索"
+    },
+    "serviceNameTranslate": {
+        "message": "翻訳"
+    },
+    "serviceNameMeet": {
+        "message": "会議"
+    },
+    "serviceNameSendFiles": {
+        "message": "ファイル送信"
+    },
+    "serviceNamePasteText": {
+        "message": "テキストの貼り付け"
+    },
+    "serviceNameOffice": {
+        "message": "オフィス"
+    },
+    "invalidInstanceUrl": {
+        "message": "インスタンスの HTTP または HTTPS の URL、またはホスト名を入力してください。"
+    },
+    "settingsSyncTooLarge": {
+        "message": "バックアップがブラウザーの同期容量を超えています。ファイルにエクスポートしてください。"
+    },
+    "settingsSyncIncomplete": {
+        "message": "同期されたバックアップが不完全です。しばらくしてから再試行してください。"
+    },
+    "settingsSyncLastExport": {
+        "message": "同期ストレージへの最終エクスポート: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "同期ストレージからの最終インポート: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "popupCurrentService": {
+        "message": "現在のサービス"
     }
 }

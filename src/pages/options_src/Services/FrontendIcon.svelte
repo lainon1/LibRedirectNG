@@ -1,41 +1,22 @@
-<script>
-  import { onDestroy } from "svelte"
-  export let details
-  export let selectedService
-  import { config, options } from "../stores"
-  let _options
-  let _config
+<script lang="ts">
+  import { bundledConfig } from "../../../assets/javascripts/utils.ts"
 
-  const unsubscribeOptions = options.subscribe(val => (_options = val))
-  const unsubscribeConfig = config.subscribe(val => (_config = val))
-  onDestroy(() => {
-    unsubscribeOptions()
-    unsubscribeConfig()
-  })
-
-  let theme
-  $: if (_options) {
-    if (_options.theme == "dark") {
-      theme = "dark"
-    } else if (_options.theme == "light") {
-      theme = "light"
-    } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-      theme = "dark"
-    } else {
-      theme = "light"
-    }
-  }
-  $: imageType = _config.services[selectedService].frontends[details.value].imageType
+  let {
+    details,
+    selectedService,
+    dark,
+  }: {
+    details: { value?: unknown }
+    selectedService: string
+    dark: boolean
+  } = $props()
+  let id = $derived(String(details.value ?? ""))
+  let imageType = $derived(bundledConfig.services[selectedService]?.frontends[id]?.imageType)
+  let filename = $derived(
+    imageType === "svgMono" ? (dark ? `${id}-icon-light.svg` : `${id}-icon.svg`) : `${id}-icon.${imageType}`
+  )
 </script>
 
 {#if imageType}
-  {#if imageType == "svgMono"}
-    {#if theme == "dark"}
-      <img src={`/assets/images/${details.value}-icon-light.svg`} alt={details.label} />
-    {:else}
-      <img src={`/assets/images/${details.value}-icon.svg`} alt={details.label} />
-    {/if}
-  {:else}
-    <img src={`/assets/images/${details.value}-icon.${imageType}`} alt={details.label} />
-  {/if}
+  <img src={`/assets/images/${filename}`} alt="" />
 {/if}

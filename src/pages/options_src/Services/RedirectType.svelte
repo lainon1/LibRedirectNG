@@ -1,103 +1,89 @@
-<script>
-  const browser = window.browser || window.chrome
-
-  import { onDestroy } from "svelte"
+<script lang="ts">
+  import { effectiveRedirectType } from "../../../assets/javascripts/targets.ts"
+  import type { ServiceDefinition, ServiceSettings } from "../../../assets/javascripts/types.ts"
   import SvelteSelect from "svelte-select"
-  import { options, config } from "../stores"
+  import { selectMessages } from "./select-messages"
+  import { options } from "../stores"
   import Row from "../../components/Row.svelte"
   import Label from "../../components/Label.svelte"
   import FrontendIcon from "./FrontendIcon.svelte"
   import Select from "../../components/Select.svelte"
 
-  let _options
-  let _config
+  let {
+    selectedService,
+    serviceConf,
+    serviceOptions,
+    dark,
+  }: {
+    selectedService: string
+    serviceConf: ServiceDefinition
+    serviceOptions: ServiceSettings
+    dark: boolean
+  } = $props()
 
-  const unsubscribeOptions = options.subscribe(val => (_options = val))
-  const unsubscribeConfig = config.subscribe(val => (_config = val))
-  onDestroy(() => {
-    unsubscribeOptions()
-    unsubscribeConfig()
+  const browser = globalThis.chrome
+  const mainFrame = { value: "main_frame", name: browser.i18n.getMessage("onlyNotEmbedded") || "Only Not Embedded" }
+  const subFrame = { value: "sub_frame", name: browser.i18n.getMessage("onlyEmbedded") || "Only Embedded" }
+  const both = { value: "both", name: browser.i18n.getMessage("both") || "Both" }
+
+  let frontend = $derived(serviceConf.frontends[serviceOptions.frontend])
+  let redirectType = $derived(effectiveRedirectType(serviceConf, serviceOptions))
+  let embeddableFrontends = $derived(
+    Object.entries(serviceConf.frontends)
+      .filter(([, entry]) => entry.embeddable && entry.instanceList)
+      .map(([value, entry]) => ({ value, label: entry.name }))
+  )
+  let values = $derived.by(() => {
+    if (frontend.embeddable) return [both, subFrame, mainFrame]
+    if (frontend.desktopApp && embeddableFrontends.length) return [both, mainFrame]
+    return [mainFrame]
   })
-
-  export let selectedService
-
-  $: serviceConf = _config.services[selectedService]
-  $: serviceOptions = _options[selectedService]
-  $: frontendName = _options[selectedService].frontend
-
-  let values
-  $: if (serviceConf.frontends[frontendName].embeddable) {
-    values = [
-      { value: "both", name: browser.i18n.getMessage("both") || "Both" },
-      { value: "sub_frame", name: browser.i18n.getMessage("onlyEmbedded") || "Only Embedded" },
-      { value: "main_frame", name: browser.i18n.getMessage("onlyNotEmbedded") || "Only Not Embedded" },
-    ]
-  } else if (
-    'desktopApp' in serviceConf.frontends[frontendName] &&
-    serviceConf.frontends[frontendName].desktopApp &&
-    Object.values(serviceConf.frontends).some(frontend => frontend.embeddable)
-  ) {
-    values = [
-      { value: "both", name: browser.i18n.getMessage("both") || "Both" },
-      { value: "main_frame", name: browser.i18n.getMessage("onlyNotEmbedded") || "Only Not Embedded" },
-    ]
-    if (serviceOptions.redirectType == "sub_frame") {
-      serviceOptions.redirectType = "main_frame"
-      options.set(_options)
-    }
-  } else {
-    values = [{ value: "main_frame", name: browser.i18n.getMessage("onlyNotEmbedded") || "Only Not Embedded" }]
-    serviceOptions.redirectType = "main_frame"
-    options.set(_options)
-  }
-
-  let embeddableFrontends = []
-  $: if (serviceConf) {
-    embeddableFrontends = []
-    for (const [frontendId, frontendConf] of Object.entries(serviceConf.frontends)) {
-      if (frontendConf.embeddable && frontendConf.instanceList) {
-        embeddableFrontends.push({
-          value: frontendId,
-          label: frontendConf.name,
-        })
-      }
-    }
-  }
 </script>
 
 <Row>
   <Label>{browser.i18n.getMessage("redirectType") || "Redirect Type"}</Label>
   <Select
-    value={serviceOptions.redirectType}
-    onChange={e => {
-      serviceOptions.redirectType = e.target.options[e.target.options.selectedIndex].value
-      options.set(_options)
+    value={redirectType}
+    onchange={e => {
+      const value = e.currentTarget.value
+      if (value === "both" || value === "sub_frame" || value === "main_frame")
+        void options.save(selectedService, value, "redirectType")
     }}
     {values}
   />
 </Row>
 
-{#if 'desktopApp' in serviceConf.frontends[frontendName] && serviceConf.frontends[frontendName].desktopApp && serviceOptions.redirectType != "main_frame"}
+{#if frontend.desktopApp && redirectType !== "main_frame"}
   <Row>
     <Label>{browser.i18n.getMessage("embedFrontend") || "Embed Frontend"}</Label>
     <SvelteSelect
+      {...selectMessages}
       clearable={false}
       class="svelte_select"
-      value={serviceOptions.embedFrontend}
-      on:change={e => {
-        serviceOptions.embedFrontend = e.detail.value
-        options.set(_options)
+      placeholder={browser.i18n.getMessage("embedFrontend")}
+      inputAttributes={{ "aria-label": browser.i18n.getMessage("embedFrontend") || "Embed Frontend" }}
+      value={embeddableFrontends.find(frontend => frontend.value === serviceOptions.embedFrontend) ?? null}
+      onselect={item => {
+        if (typeof item.value !== "string") return
+        void options.save(selectedService, item.value, "embedFrontend")
       }}
       items={embeddableFrontends}
     >
-      <div class="slot" slot="item" let:item>
-        <FrontendIcon details={item} {selectedService} />
-        {item.label}
-      </div>
-      <div class="slot" slot="selection" let:selection>
-        <FrontendIcon details={selection} {selectedService} />
-        {selection.label}
-      </div>
+      {#snippet empty()}
+        <div class="empty">{browser.i18n.getMessage("noSelectOptions")}</div>
+      {/snippet}
+      {#snippet item({ item })}
+        <div class="slot">
+          <FrontendIcon details={item} {selectedService} {dark} />
+          {item.label}
+        </div>
+      {/snippet}
+      {#snippet selection({ selection })}
+        <div class="slot">
+          <FrontendIcon details={selection} {selectedService} {dark} />
+          {selection.label}
+        </div>
+      {/snippet}
     </SvelteSelect>
   </Row>
 {/if}

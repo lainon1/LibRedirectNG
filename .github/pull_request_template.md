@@ -6,9 +6,11 @@
 
 <!-- You can skip and remove this section if your changes do not involve Svelte or JavaScript code. -->
 
-- [ ] `pnpm install` passes.
-- [ ] `pnpm run html` passes.
-- [ ] `pnpm run build` passes.
+- [ ] `bun install --frozen-lockfile` passes.
+- [ ] `bun run check` passes.
+- [ ] `bun test` passes.
+- [ ] `bun run test:rules` passes.
+- [ ] `bun run build` passes.
 
 ### HTML changes
 

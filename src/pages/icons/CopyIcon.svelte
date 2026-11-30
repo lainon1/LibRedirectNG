@@ -1,4 +1,12 @@
+<script lang="ts">
+  import type { SVGAttributes } from "svelte/elements"
+
+  let props: SVGAttributes<SVGSVGElement> = $props()
+</script>
+
 <svg
+  aria-hidden="true"
+  {...props}
   xmlns="http://www.w3.org/2000/svg"
   height="24px"
   width="24px"

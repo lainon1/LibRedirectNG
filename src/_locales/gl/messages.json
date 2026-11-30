@@ -1,6 +1,6 @@
 {
     "extensionName": {
-        "message": "LibRedirect",
+        "message": "LibRedirectNG",
         "description": "name of the extension"
     },
     "extensionDescription": {
@@ -32,7 +32,7 @@
         "description": "used in the settings page"
     },
     "auto": {
-        "message": "Auto",
+        "message": "Automático",
         "description": "used in the settings page"
     },
     "excludeFromRedirecting": {
@@ -122,7 +122,7 @@
         "message": "Servizos"
     },
     "service": {
-        "message": "Service"
+        "message": "Servizo"
     },
     "bookmarksMenu": {
         "message": "Menú dos marcadores"
@@ -134,19 +134,19 @@
         "message": "Omitir"
     },
     "block": {
-        "message": "Block"
+        "message": "Bloquear"
     },
     "searchHint": {
-        "message": "Establece a LibRedirect como Motor de Busca predeterminado. Para facelo nos navegadores chromium, preme <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>aquí</a>."
+        "message": "Establece a LibRedirectNG como Motor de Busca predeterminado. Para facelo nos navegadores chromium, preme <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>aquí</a>."
     },
     "redirect": {
-        "message": "Redirect"
+        "message": "Redirixir"
     },
     "autoPickInstance": {
         "message": "Selecc. automática instancia"
     },
     "redirectGoogle": {
-        "message": "Redirect a Google"
+        "message": "Redirixir Google e Bing"
     },
     "search_frontend": {
         "message": "Buscar Interface Alt."
@@ -156,5 +156,280 @@
     },
     "embedFrontend": {
         "message": "Incrustar Interface"
+    },
+    "settingsAppearance": {
+        "message": "Aparencia"
+    },
+    "settingsRedirectBehavior": {
+        "message": "Comportamento das redireccións"
+    },
+    "settingsBackup": {
+        "message": "Copia de seguranza e restauración"
+    },
+    "settingsResetConfirmation": {
+        "message": "A configuración dos servizos, as instancias seleccionadas e as excepcións substituiranse polos valores predeterminados."
+    },
+    "settingsResetFailed": {
+        "message": "LibRedirectNG non puido restablecer a configuración. Téntao de novo."
+    },
+    "cancel": {
+        "message": "Cancelar"
+    },
+    "serviceInstances": {
+        "message": "Instancias"
+    },
+    "frontendWebsite": {
+        "message": "Sitio web do proxecto"
+    },
+    "mv3RulesDisabled": {
+        "message": "As redireccións automáticas están desactivadas para este servizo."
+    },
+    "selectedInstances": {
+        "message": "Instancias seleccionadas"
+    },
+    "publicInstances": {
+        "message": "Instancias públicas"
+    },
+    "clearSelectedInstances": {
+        "message": "Retirar as instancias seleccionadas"
+    },
+    "newInstanceUrl": {
+        "message": "URL da nova instancia"
+    },
+    "addInstance": {
+        "message": "Engadir instancia"
+    },
+    "removeInstance": {
+        "message": "Retirar instancia"
+    },
+    "addAllInstances": {
+        "message": "Engadir todas as instancias"
+    },
+    "noSelectedInstances": {
+        "message": "Non se seleccionou ningunha instancia."
+    },
+    "publicInstancesDisabled": {
+        "message": "A obtención de instancias públicas está desactivada na configuración xeral."
+    },
+    "noPublicInstances": {
+        "message": "Non hai ningunha instancia pública na lista desta interface."
+    },
+    "instanceSelected": {
+        "message": "Seleccionada"
+    },
+    "instanceCustom": {
+        "message": "Personalizada"
+    },
+    "popupActionFailed": {
+        "message": "Non se puido completar a acción. Volve abrir LibRedirectNG e téntao de novo."
+    },
+    "mv3SearchHint": {
+        "message": "Escribe $keyword$ na barra de enderezos e preme Tab para buscar con LibRedirectNG.",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "As regras de redirección automática están instaladas."
+    },
+    "mv3RulesPartial": {
+        "message": "Non se puideron instalar algunhas regras de redirección automática."
+    },
+    "mv3RulesUnavailable": {
+        "message": "Non hai regras de redirección automática instaladas para este servizo."
+    },
+    "mv3RulesIncognito": {
+        "message": "As redireccións automáticas están configuradas só para as lapelas de incógnito."
+    },
+    "mv3RulesError": {
+        "message": "O navegador non puido actualizar as regras de redirección automática."
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "Non se puideron comprobar as regras de redirección automática."
+    },
+    "mv3RulesChecking": {
+        "message": "Comprobando as regras de redirección automática…"
+    },
+    "autoPickFailed": {
+        "message": "Ningunha instancia dispoñible respondeu correctamente."
+    },
+    "invalidExceptionUrl": {
+        "message": "Introduce un URL HTTP ou HTTPS válido."
+    },
+    "invalidExceptionRegex": {
+        "message": "Introduce unha expresión regular válida."
+    },
+    "remove": {
+        "message": "Retirar"
+    },
+    "disableTwimg": {
+        "message": "Non redirixir twimg.com"
+    },
+    "settingsSaveFailed": {
+        "message": "Non se puido gardar a configuración."
+    },
+    "settingsLoadFailed": {
+        "message": "Non se puido cargar a configuración."
+    },
+    "loading": {
+        "message": "Cargando…"
+    },
+    "tryAgain": {
+        "message": "Tentar de novo"
+    },
+    "loadingPublicInstances": {
+        "message": "Cargando as instancias públicas…"
+    },
+    "publicInstancesUnavailable": {
+        "message": "As instancias públicas non están dispoñibles. Podes engadir unha instancia manualmente."
+    },
+    "redirecting": {
+        "message": "Redirixindo…"
+    },
+    "openDestination": {
+        "message": "Abrir destino"
+    },
+    "redirectBlocked": {
+        "message": "Bloqueado por LibRedirectNG."
+    },
+    "redirectFailed": {
+        "message": "LibRedirectNG non puido completar esta redirección."
+    },
+    "addException": {
+        "message": "Engadir excepción"
+    },
+    "exceptionValue": {
+        "message": "URL ou padrón da excepción"
+    },
+    "regex": {
+        "message": "Expresión regular"
+    },
+    "removeItem": {
+        "message": "Retirar $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "Engadir $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "Activar $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "Esta configuración exportouse desde outra versión. Revísaa tras importala."
+    },
+    "settingsImportFailed": {
+        "message": "Non se puido importar a configuración."
+    },
+    "settingsSyncExported": {
+        "message": "Exportouse a configuración á sincronización."
+    },
+    "settingsSyncExportFailed": {
+        "message": "Non se puido exportar a configuración á sincronización."
+    },
+    "settingsSyncImported": {
+        "message": "Importouse a configuración da sincronización."
+    },
+    "settingsSyncImportFailed": {
+        "message": "Non se puido importar a configuración da sincronización."
+    },
+    "noSyncedSettings": {
+        "message": "Non se atopou ningunha configuración sincronizada."
+    },
+    "redirectInNewTab": {
+        "message": "Redirixir nunha nova lapela"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "Redirixir ao orixinal nunha nova lapela"
+    },
+    "bypassInNewTab": {
+        "message": "Omitir nunha nova lapela"
+    },
+    "noSelectOptions": {
+        "message": "Non hai opcións"
+    },
+    "selectOptionSelected": {
+        "message": "Selección: $option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "Opción co foco: $option$. Resultados: $count$.",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "Escribe para filtrar as opcións ou preme a frecha abaixo para abrir a lista."
+    },
+    "serviceNameSearch": {
+        "message": "Busca"
+    },
+    "serviceNameTranslate": {
+        "message": "Tradución"
+    },
+    "serviceNameMeet": {
+        "message": "Reunións"
+    },
+    "serviceNameSendFiles": {
+        "message": "Enviar ficheiros"
+    },
+    "serviceNamePasteText": {
+        "message": "Pegar texto"
+    },
+    "serviceNameOffice": {
+        "message": "Ofimática"
+    },
+    "invalidInstanceUrl": {
+        "message": "Introduce un URL HTTP ou HTTPS ou o nome do servidor da instancia."
+    },
+    "settingsSyncTooLarge": {
+        "message": "A copia de seguranza é demasiado grande para a sincronización do navegador. Expórtaa a un ficheiro."
+    },
+    "settingsSyncIncomplete": {
+        "message": "A copia de seguranza sincronizada está incompleta. Téntao de novo nuns intres."
+    },
+    "settingsSyncLastExport": {
+        "message": "Última exportación á sincronización: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "Última importación da sincronización: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "popupCurrentService": {
+        "message": "Servizo actual"
     }
 }

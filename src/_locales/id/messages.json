@@ -1,6 +1,6 @@
 {
     "extensionName": {
-        "message": "Libredirect",
+        "message": "LibRedirectNG",
         "description": "name of the extension"
     },
     "extensionDescription": {
@@ -32,7 +32,7 @@
         "description": "used in the settings page"
     },
     "auto": {
-        "message": "Auto",
+        "message": "Otomatis",
         "description": "used in the settings page"
     },
     "excludeFromRedirecting": {
@@ -122,7 +122,7 @@
         "message": "Layanan"
     },
     "service": {
-        "message": "Service"
+        "message": "Layanan"
     },
     "bookmarksMenu": {
         "message": "Menu penanda"
@@ -134,10 +134,10 @@
         "message": "Mengakali"
     },
     "block": {
-        "message": "Block"
+        "message": "Blokir"
     },
     "searchHint": {
-        "message": "Tetapkan LibRedirect sebagai Mesin Pencari Default. Untuk cara melakukannya di browser kromium, klik<a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>here</a>."
+        "message": "Tetapkan LibRedirectNG sebagai Mesin Pencari Default. Untuk cara melakukannya di browser kromium, klik <a href='https://libredirect.manerakai.com/docs.html#search_engine_chromium' target='_blank' rel='noopener noreferrer'>di sini</a>."
     },
     "redirect": {
         "message": "Pengalihan"
@@ -146,7 +146,7 @@
         "message": "Pilih Server Otomatis"
     },
     "redirectGoogle": {
-        "message": "Alihkan Google"
+        "message": "Alihkan Google dan Bing"
     },
     "search_frontend": {
         "message": "Frontend Pencarian"
@@ -156,5 +156,280 @@
     },
     "embedFrontend": {
         "message": "Frontend Sematan"
+    },
+    "settingsAppearance": {
+        "message": "Tampilan"
+    },
+    "settingsRedirectBehavior": {
+        "message": "Perilaku pengalihan"
+    },
+    "settingsBackup": {
+        "message": "Cadangkan dan pulihkan"
+    },
+    "settingsResetConfirmation": {
+        "message": "Setelan layanan, instans yang dipilih, dan pengecualian akan diganti dengan nilai bawaan."
+    },
+    "settingsResetFailed": {
+        "message": "LibRedirectNG tidak dapat menyetel ulang pengaturan. Coba lagi."
+    },
+    "cancel": {
+        "message": "Batal"
+    },
+    "serviceInstances": {
+        "message": "Instans"
+    },
+    "frontendWebsite": {
+        "message": "Situs proyek"
+    },
+    "mv3RulesDisabled": {
+        "message": "Pengalihan otomatis dinonaktifkan untuk layanan ini."
+    },
+    "selectedInstances": {
+        "message": "Instans terpilih"
+    },
+    "publicInstances": {
+        "message": "Instans publik"
+    },
+    "clearSelectedInstances": {
+        "message": "Hapus instans terpilih"
+    },
+    "newInstanceUrl": {
+        "message": "URL instans baru"
+    },
+    "addInstance": {
+        "message": "Tambah instans"
+    },
+    "removeInstance": {
+        "message": "Hapus instans"
+    },
+    "addAllInstances": {
+        "message": "Tambah semua instans"
+    },
+    "noSelectedInstances": {
+        "message": "Tidak ada instans yang dipilih."
+    },
+    "publicInstancesDisabled": {
+        "message": "Pengambilan instans publik dinonaktifkan di setelan umum."
+    },
+    "noPublicInstances": {
+        "message": "Tidak ada instans publik yang tercantum untuk frontend ini."
+    },
+    "instanceSelected": {
+        "message": "Terpilih"
+    },
+    "instanceCustom": {
+        "message": "Kustom"
+    },
+    "popupActionFailed": {
+        "message": "Tindakan tidak dapat diselesaikan. Buka kembali LibRedirectNG dan coba lagi."
+    },
+    "mv3SearchHint": {
+        "message": "Ketik $keyword$ di bilah alamat dan tekan Tab untuk menelusuri dengan LibRedirectNG.",
+        "placeholders": {
+            "keyword": {
+                "content": "$1",
+                "example": "@libredirect"
+            }
+        }
+    },
+    "mv3RulesActive": {
+        "message": "Aturan pengalihan otomatis telah dipasang."
+    },
+    "mv3RulesPartial": {
+        "message": "Beberapa aturan pengalihan otomatis tidak dapat dipasang."
+    },
+    "mv3RulesUnavailable": {
+        "message": "Tidak ada aturan pengalihan otomatis yang dipasang untuk layanan ini."
+    },
+    "mv3RulesIncognito": {
+        "message": "Pengalihan otomatis hanya dikonfigurasi untuk tab samaran."
+    },
+    "mv3RulesError": {
+        "message": "Peramban tidak dapat memperbarui aturan pengalihan otomatis."
+    },
+    "mv3RulesStatusUnavailable": {
+        "message": "Tidak dapat memeriksa aturan pengalihan otomatis."
+    },
+    "mv3RulesChecking": {
+        "message": "Memeriksa aturan pengalihan otomatis…"
+    },
+    "autoPickFailed": {
+        "message": "Tidak ada instans yang tersedia yang berhasil merespons."
+    },
+    "invalidExceptionUrl": {
+        "message": "Masukkan URL HTTP atau HTTPS yang valid."
+    },
+    "invalidExceptionRegex": {
+        "message": "Masukkan ekspresi reguler yang valid."
+    },
+    "remove": {
+        "message": "Hapus"
+    },
+    "disableTwimg": {
+        "message": "Jangan alihkan twimg.com"
+    },
+    "settingsSaveFailed": {
+        "message": "Tidak dapat menyimpan setelan."
+    },
+    "settingsLoadFailed": {
+        "message": "Tidak dapat memuat setelan."
+    },
+    "loading": {
+        "message": "Memuat…"
+    },
+    "tryAgain": {
+        "message": "Coba lagi"
+    },
+    "loadingPublicInstances": {
+        "message": "Memuat instans publik…"
+    },
+    "publicInstancesUnavailable": {
+        "message": "Instans publik tidak tersedia. Anda masih dapat menambahkan instans secara manual."
+    },
+    "redirecting": {
+        "message": "Mengalihkan…"
+    },
+    "openDestination": {
+        "message": "Buka tujuan"
+    },
+    "redirectBlocked": {
+        "message": "Diblokir oleh LibRedirectNG."
+    },
+    "redirectFailed": {
+        "message": "LibRedirectNG tidak dapat menyelesaikan pengalihan ini."
+    },
+    "addException": {
+        "message": "Tambah pengecualian"
+    },
+    "exceptionValue": {
+        "message": "URL atau pola pengecualian"
+    },
+    "regex": {
+        "message": "Ekspresi reguler"
+    },
+    "removeItem": {
+        "message": "Hapus $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "addItem": {
+        "message": "Tambah $item$",
+        "placeholders": {
+            "item": {
+                "content": "$1"
+            }
+        }
+    },
+    "enableService": {
+        "message": "Aktifkan $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsOldVersion": {
+        "message": "Setelan ini diekspor dari versi lain. Periksa setelah mengimpornya."
+    },
+    "settingsImportFailed": {
+        "message": "Tidak dapat mengimpor setelan."
+    },
+    "settingsSyncExported": {
+        "message": "Setelan diekspor ke penyimpanan sinkronisasi."
+    },
+    "settingsSyncExportFailed": {
+        "message": "Tidak dapat mengekspor setelan ke penyimpanan sinkronisasi."
+    },
+    "settingsSyncImported": {
+        "message": "Setelan diimpor dari penyimpanan sinkronisasi."
+    },
+    "settingsSyncImportFailed": {
+        "message": "Tidak dapat mengimpor setelan dari penyimpanan sinkronisasi."
+    },
+    "noSyncedSettings": {
+        "message": "Setelan yang disinkronkan tidak ditemukan."
+    },
+    "redirectInNewTab": {
+        "message": "Alihkan di tab baru"
+    },
+    "redirectToOriginalInNewTab": {
+        "message": "Alihkan ke tautan asli di tab baru"
+    },
+    "bypassInNewTab": {
+        "message": "Lewati di tab baru"
+    },
+    "noSelectOptions": {
+        "message": "Tidak ada pilihan"
+    },
+    "selectOptionSelected": {
+        "message": "Terpilih: $option$",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            }
+        }
+    },
+    "selectResults": {
+        "message": "Fokus: $option$. Hasil: $count$.",
+        "placeholders": {
+            "option": {
+                "content": "$1"
+            },
+            "count": {
+                "content": "$2"
+            }
+        }
+    },
+    "selectFocused": {
+        "message": "Ketik untuk menyaring pilihan atau tekan Panah Bawah untuk membuka daftar."
+    },
+    "serviceNameSearch": {
+        "message": "Pencarian"
+    },
+    "serviceNameTranslate": {
+        "message": "Terjemahan"
+    },
+    "serviceNameMeet": {
+        "message": "Rapat"
+    },
+    "serviceNameSendFiles": {
+        "message": "Kirim berkas"
+    },
+    "serviceNamePasteText": {
+        "message": "Tempel teks"
+    },
+    "serviceNameOffice": {
+        "message": "Perkantoran"
+    },
+    "invalidInstanceUrl": {
+        "message": "Masukkan URL HTTP atau HTTPS atau nama host instans."
+    },
+    "settingsSyncTooLarge": {
+        "message": "Cadangan ini terlalu besar untuk sinkronisasi peramban. Ekspor ke berkas."
+    },
+    "settingsSyncIncomplete": {
+        "message": "Cadangan yang disinkronkan tidak lengkap. Coba lagi sebentar lagi."
+    },
+    "settingsSyncLastExport": {
+        "message": "Terakhir diekspor ke sinkronisasi: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "settingsSyncLastImport": {
+        "message": "Terakhir diimpor dari sinkronisasi: $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1"
+            }
+        }
+    },
+    "popupCurrentService": {
+        "message": "Layanan saat ini"
     }
 }

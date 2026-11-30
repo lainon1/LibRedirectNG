@@ -1,82 +1,56 @@
-<script>
-  const browser = window.browser || window.chrome
-
-  import utils from "../../assets/javascripts/utils.js"
-  import { onDestroy } from "svelte"
-  import servicesHelper from "../../assets/javascripts/services.js"
-  import { onMount } from "svelte"
+<script lang="ts">
+  import { MediaQuery } from "svelte/reactivity"
+  import { style } from "../../assets/javascripts/utils.ts"
   import Buttons from "./Buttons.svelte"
+  import { options } from "./stores"
 
-  import { options, config, page } from "./stores"
-
-  let _options
-  const unsubscribeOptions = options.subscribe(val => {
-    if (val) {
-      _options = val
-      browser.storage.local.set({ options: val })
-    }
+  const browser = globalThis.chrome
+  const settingsError = options.error
+  const prefersDark = new MediaQuery("(prefers-color-scheme: dark)")
+  let dark = $derived($options?.theme === "dark" || ($options?.theme === "detect" && prefersDark.current))
+  let themeStyle = $derived(style(dark))
+  $effect(() => {
+    document.body.style.cssText = themeStyle
   })
-
-  let _config
-  const unsubscribeConfig = config.subscribe(val => (_config = val))
-
-  onDestroy(() => {
-    unsubscribeOptions()
-    unsubscribeConfig()
-  })
-
-  onMount(async () => {
-    let opts = await utils.getOptions()
-    if (!opts) {
-      await servicesHelper.initDefaults()
-      opts = await utils.getOptions()
-    }
-    options.set(opts)
-    config.set(await utils.getConfig())
-  })
-
-  let _page
-  page.subscribe(val => (_page = val))
-
-  let style
-  $: if (_options) {
-    style = utils.style(_options, window)
-    document.getElementsByTagName("body")[0].setAttribute("style", style)
-  }
 </script>
 
-{#if _options && _config}
-  <div class="main" dir="auto" {style}>
-    <Buttons />
+{#if $options}
+  <div class="main">
+    <Buttons settings={$options} {dark} />
   </div>
+{:else if $settingsError}
+  <p role="alert">{browser.i18n.getMessage("settingsLoadFailed")}</p>
 {:else}
-  <p>Loading...</p>
+  <p>{browser.i18n.getMessage("loading")}</p>
 {/if}
 
 <style>
-  :global(html, body) {
-    min-width: 260px;
-    height: min-content;
-    min-height: auto;
+  :global(body) {
+    inline-size: 19rem;
     margin: 0;
     padding: 0;
     box-sizing: border-box;
     background-color: var(--bg-main);
   }
 
-  :global(body) {
-    margin-top: -20px;
+  @media (pointer: coarse) and (max-width: 32rem) {
+    :global(body) {
+      inline-size: 100%;
+    }
   }
 
   div {
     font-weight: bold;
-    height: 100%;
     margin: 0;
-    padding: 10px;
-    padding-top: 20px;
+    padding: 10px 12px;
     font-family: "Inter", sans-serif;
-    font-size: 16px;
+    font-size: 14px;
     background-color: var(--bg-main);
     color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  :global(.main :focus-visible) {
+    outline: 2px solid var(--active);
+    outline-offset: 2px;
   }
 </style>
