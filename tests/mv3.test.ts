@@ -1244,6 +1244,45 @@ describe("MV3 navigation", () => {
     expect(await redirect("/?ll=51.5,-0.12&z=13")).toBe("geo:51.5,-0.12?z=13")
   })
 
+  test("uses OpenStreetMap's embed endpoint for Apple Maps frames", async () => {
+    await changeOptions(options => {
+      Object.assign(serviceSettings(options, "maps"), { enabled: true, redirectType: "both", frontend: "osm" })
+    })
+    await ruleStatus()
+    const previousFetch = globalThis.fetch
+    const requests: string[] = []
+    globalThis.fetch = Object.assign(
+      async (input: string | URL | Request) => {
+        requests.push(new URL(input instanceof Request ? input.url : input).searchParams.get("q") ?? "")
+        return Response.json([{ lat: "51.5", lon: "-0.12", boundingbox: ["51.49", "51.51", "-0.13", "-0.11"] }])
+      },
+      { preconnect: previousFetch.preconnect }
+    )
+    const openFrame = async (query: string) =>
+      new URL((await route(`https://maps.apple.com/frame?${query}`, { frameId: 8 })).url ?? "")
+    try {
+      const centre = await openFrame("center=51.5,-0.12&z=13&q=London")
+      expect(centre.origin).toBe("https://www.openstreetmap.org")
+      expect(centre.pathname).toBe("/export/embed.html")
+      expect(centre.searchParams.get("layer")).toBe("mapnik")
+      expect(centre.searchParams.has("marker")).toBe(false)
+      const bounds = (centre.searchParams.get("bbox") ?? "").split(",").map(Number)
+      expect(bounds[0]).toBeLessThan(-0.12)
+      expect(bounds[1]).toBeLessThan(51.5)
+      expect(bounds[2]).toBeGreaterThan(-0.12)
+      expect(bounds[3]).toBeGreaterThan(51.5)
+      const pin = await openFrame("coordinate=51.5,-0.12&name=Pin")
+      expect(pin.searchParams.get("marker")).toBe("51.5,-0.12")
+      expect(requests).toEqual([])
+      const address = await openFrame("address=Science+Museum")
+      expect(address.searchParams.get("marker")).toBe("51.5,-0.12")
+      expect(address.searchParams.get("bbox")).toBe("-0.13,51.49,-0.11,51.51")
+      expect(requests).toEqual(["Science Museum"])
+    } finally {
+      globalThis.fetch = previousFetch
+    }
+  })
+
   test("opens map coordinates in Cartes.app and Wikimapia and passes through searches", async () => {
     const { bundledConfig } = await import("../src/assets/javascripts/utils.ts")
     const options = await services.getDefaults()

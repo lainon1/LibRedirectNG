@@ -10,6 +10,15 @@ export function parseCoordinates(value?: string | null) {
   if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) return { lat, lon }
 }
 
+export function coordinateBounds({ lat, lon }: { lat: number; lon: number }, radius = 0.01) {
+  return [
+    Math.max(-180, lon - radius),
+    Math.max(-90, lat - radius),
+    Math.min(180, lon + radius),
+    Math.min(90, lat + radius),
+  ].join(",")
+}
+
 export function mapCentre(url: URL) {
   const path = /@([^,/]+,[^,/]+),(\d{1,2})(?:\.\d+)?z(?=[,/]|$)/.exec(url.pathname)
   const point = parseCoordinates(path?.[1] ?? url.searchParams.get("center"))
@@ -25,7 +34,7 @@ export function googleMapPin(url: URL) {
   if (marker) return parseCoordinates(`${marker[1]},${marker[2]}`)
 }
 
-export function appleMapUrl(url: URL, frontend: string) {
+export function appleMapUrl(url: URL, frontend: string, embedded: boolean) {
   const params = url.searchParams
   const path = url.pathname.replace(/\/$/, "")
   const map = new URL("https://maps.libredirect.invalid/")
@@ -53,6 +62,7 @@ export function appleMapUrl(url: URL, frontend: string) {
   }
 
   if (path !== "" && path !== "/frame" && path !== "/place" && path !== "/search") return
+  const embedFrame = path === "/frame" && embedded && frontend === "osm"
   const query = params.get("query") ?? params.get("address") ?? params.get("q")
   const pin = parseCoordinates(params.get("coordinate")) ?? parseCoordinates(params.get("ll"))
   const queryPoint = parseCoordinates(query)
@@ -62,7 +72,12 @@ export function appleMapUrl(url: URL, frontend: string) {
     const zoom = params.get("z")
     if (zoom && /^\d{1,2}$/.test(zoom)) output.set("zoom", zoom)
   }
-  if (query && !queryPoint && (path === "/search" || !pin)) output.set("q", query)
+  if (embedFrame) {
+    map.pathname = "/embed"
+    const marker = pin ?? queryPoint
+    if (marker) output.set("ll", `${marker.lat},${marker.lon}`)
+  }
+  if (query && !queryPoint && (path === "/search" || !pin) && !(embedFrame && centre)) output.set("q", query)
   if (output.size || (path === "" && !params.size)) return map
 }
 
@@ -89,13 +104,7 @@ export async function addressToLatLng(address?: string | null): Promise<{ coordi
   const point = parseCoordinates(address)
   if (point) {
     const { lat, lon } = point
-    const bounds = [
-      Math.max(-180, lon - 0.01),
-      Math.max(-90, lat - 0.01),
-      Math.min(180, lon + 0.01),
-      Math.min(90, lat + 0.01),
-    ]
-    return { coordinate: `${lat},${lon}`, boundingbox: bounds.join(",") }
+    return { coordinate: `${lat},${lon}`, boundingbox: coordinateBounds(point) }
   }
   if (coordinatePair.test(address)) return {}
   const query = new URLSearchParams({ q: address, format: "json", limit: "1" })

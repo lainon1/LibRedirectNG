@@ -3,6 +3,7 @@ import { customDesktopDestination, desktopVideoSource } from "./desktop-apps.ts"
 import {
   addressToLatLng,
   appleMapUrl,
+  coordinateBounds,
   decodeMapText,
   googleMapPin,
   mapCentre,
@@ -241,12 +242,15 @@ async function rewrite(
 
       if (url.pathname.includes("/embed")) {
         const query = utils.getQuery(url)
-        const { coordinate, boundingbox } = await addressToLatLng(query)
-        if (coordinate && boundingbox) {
-          prefs.bbox = boundingbox
-          prefs.marker = coordinate
-        }
-        return `${randomInstance}/export/embed.html?${utils.prefsEncoded(prefs)}`
+        const location = query ? await addressToLatLng(query) : undefined
+        const embed = new URLSearchParams({ layer: "mapnik" })
+        const bbox =
+          location?.boundingbox ?? (centre && coordinateBounds(centre, 180 / 2 ** Math.min(Number(centre.zoom), 22)))
+        if (bbox) embed.set("bbox", bbox)
+        const pin = parseCoordinates(url.searchParams.get("ll"))
+        const marker = location?.coordinate ?? (pin && `${pin.lat},${pin.lon}`)
+        if (marker) embed.set("marker", marker)
+        return `${randomInstance}/export/embed.html?${embed}`
       }
 
       if (url.pathname.includes("/dir")) {
@@ -762,7 +766,11 @@ async function rewrite(
       return `${randomInstance}${url.pathname}${url.search}`
     }
     case "skunkyArt": {
-      if (url.pathname.startsWith("/search")) return `${randomInstance}${url.pathname}${url.search}&type=all`
+      if (url.pathname === "/search" || url.pathname.startsWith("/search/")) {
+        const search = new URLSearchParams(url.search)
+        search.set("type", "all")
+        return `${randomInstance}${url.pathname}?${search}`
+      }
 
       const artReg = /^\/(.*?)\/art\/(.*)\/?/.exec(url.pathname)
       if (artReg) return `${randomInstance}/post/${artReg[1]}/${artReg[2]}${url.search}`
@@ -901,7 +909,7 @@ async function redirect(
   }
   let rewriteUrl = url
   if (url.hostname === "maps.apple.com" || url.hostname === "www.maps.apple.com") {
-    const normalized = appleMapUrl(url, frontend)
+    const normalized = appleMapUrl(url, frontend, type === "sub_frame")
     if (!normalized) return
     rewriteUrl = normalized
   }

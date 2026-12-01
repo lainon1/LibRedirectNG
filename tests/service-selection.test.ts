@@ -46,6 +46,45 @@ describe("originalUrl", () => {
     expect(reverse(`${instance("soundcloak")}/artist/track`)).toBe("https://soundcloud.com/artist/track")
   })
 
+  test("restores Reddit image hosts from Redlib and compatible media proxy paths", async () => {
+    const options = await services.getDefaults()
+    const base = "https://reddit-frontend.example/mirror"
+    for (const frontend of ["redlib", "libreddit", "downdoot"]) {
+      serviceSettings(options, "reddit").frontend = frontend
+      options[frontend] = [base]
+      for (const [route, host] of [
+        ["/img", "i.redd.it"],
+        ["/preview/pre", "preview.redd.it"],
+        ["/preview/external-pre", "external-preview.redd.it"],
+      ]) {
+        const path = "/example.webp?width=640&format=webp"
+        expect(originalUrl(new URL(base + route + path), options, config as Config)).toBe(`https://${host}${path}`)
+      }
+      expect(originalUrl(new URL(base + "/r/privacy"), options, config as Config)).toBe("https://reddit.com/r/privacy")
+    }
+  })
+
+  test("accepts only credential-free web media URLs when reversing Gelbooru proxy links", async () => {
+    const options = await services.getDefaults()
+    options["gelbooru-go"] = ["https://gelbooru-frontend.example"]
+    const wrapper = new URL("https://gelbooru-frontend.example/proxy")
+    const reverse = (value: string) => {
+      wrapper.searchParams.set("url", value)
+      return originalUrl(wrapper, options, config as Config)
+    }
+    const media = "https://img1.gelbooru.com/images/example.png"
+    expect(reverse(media)).toBe(media)
+    expect(reverse("http://gelbooru.com/images/example.png")).toBe("http://gelbooru.com/images/example.png")
+    for (const invalid of [
+      "ftp://img1.gelbooru.com/example.png",
+      "https://reader@img1.gelbooru.com/example.png",
+      "https://gelbooru.com.example/example.png",
+      "not a web URL",
+    ]) {
+      expect(reverse(invalid)).toBe("https://gelbooru.com")
+    }
+  })
+
   test("returns a Wikipedia host for a malformed language and preserves valid language tags", async () => {
     const options = await services.getDefaults()
     options.wikiless = ["https://wiki-frontend.example"]
@@ -116,4 +155,29 @@ test("rewrites complete Threads post IDs and separates Poke channel query parame
   const poke = new URL((await redirect("https://www.youtube.com/channel/UCexample?view=0")) ?? "")
   expect(poke.searchParams.get("id")).toBe("UCexample")
   expect(poke.searchParams.get("view")).toBe("0")
+})
+
+test("adds SkunkyArt search filters as query parameters", async () => {
+  const options = await services.getDefaults()
+  serviceSettings(options, "deviantArt").enabled = true
+  const redirect = async (path: string) =>
+    new URL(
+      (await services.redirect(
+        new URL("https://www.deviantart.com" + path),
+        "main_frame",
+        null,
+        null,
+        false,
+        false,
+        options,
+        config as Config
+      )) ?? ""
+    )
+  const empty = await redirect("/search")
+  expect(empty.pathname).toBe("/search")
+  expect(empty.searchParams.get("type")).toBe("all")
+  const query = await redirect("/search/deviations?q=trees%20%26%20flowers&type=original")
+  expect(query.pathname).toBe("/search/deviations")
+  expect(query.searchParams.get("q")).toBe("trees & flowers")
+  expect(query.searchParams.getAll("type")).toEqual(["all"])
 })

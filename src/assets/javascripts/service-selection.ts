@@ -1,4 +1,11 @@
-import { effectiveRedirectType, matchesTarget, redditImageHost, selectedFrontend, serviceTargets } from "./targets.ts"
+import {
+  domainMatches,
+  effectiveRedirectType,
+  matchesTarget,
+  redditImageHost,
+  selectedFrontend,
+  serviceTargets,
+} from "./targets.ts"
 import { configuredInstances, serviceSettings } from "./types.ts"
 import type { Config, InstanceLists, InstanceSwitchRequest, RequestType, Settings } from "./types.ts"
 import { removedInstances } from "./settings.ts"
@@ -247,6 +254,13 @@ export function originalUrl(
         if (frontend === "typetypeMusic") return `${config.services.youtubeMusic.url}${url.pathname}${url.search}`
         return
       case "reddit":
+        if (frontend === "redlib" || frontend === "libreddit" || frontend === "downdoot") {
+          const media = /^\/(img|preview\/pre|preview\/external-pre)(\/.+)$/.exec(url.pathname)
+          if (media) {
+            const subdomain = media[1] === "img" ? "i" : media[1] === "preview/pre" ? "preview" : "external-preview"
+            return `https://${subdomain}.redd.it${media[2]}${url.search}${url.hash}`
+          }
+        }
         if (frontend === "kddit" && url.pathname.startsWith("/proxy/")) {
           const original = URL.parse(url.pathname.slice("/proxy/".length) + url.search)
           if (original && redditImageHost.test(original.hostname) && ["http:", "https:"].includes(original.protocol)) {
@@ -323,11 +337,15 @@ export function originalUrl(
           }
         }
         if (url.pathname.startsWith("/proxy")) {
-          try {
-            const media = new URL(url.searchParams.get("url") ?? "")
-            if (/(^|\.)gelbooru\.com$/.test(media.hostname)) return media.href
-          } catch {
-            // The url parameter isn't a valid absolute URL, fall back to the instance.
+          const media = URL.parse(url.searchParams.get("url") ?? "")
+          if (
+            media &&
+            (media.protocol === "http:" || media.protocol === "https:") &&
+            !media.username &&
+            !media.password &&
+            domainMatches(media.hostname, "gelbooru.com")
+          ) {
+            return media.href
           }
           return config.services[service].url
         }
