@@ -24,7 +24,6 @@ const defaultInstances = {
   redlib: ["https://safereddit.com"],
   downdoot: ["https://downdoot.com"],
   eddrit: ["https://eddrit.com"],
-  troddit: ["https://www.troddit.com"],
   scribe: ["https://scribe.rip"],
   libMedium: ["https://md.vern.cc"],
   small: ["https://small.bloat.cat"],
@@ -82,7 +81,6 @@ const defaultInstances = {
   pasted: ["https://pasted.drakeerv.com"],
   pasty: ["https://pasty.lus.pm"],
   freetar: ["https://freetar.de"],
-  ultimateTab: ["https://ultimate-tab.com"],
   ratAintTieba: ["https://ti.opnxng.com"],
   shoelace: ["https://shoelace.mint.lgbt"],
   skunkyArt: ["https://skunky.bloat.cat"],
@@ -122,7 +120,7 @@ export async function getDefaults(): Promise<Settings> {
 }
 
 export async function initDefaults() {
-  await replaceSettings(await getDefaults(), true)
+  await replaceSettings(await getDefaults(), { clearPingCache: true })
 }
 
 export async function processUpdate(importedOptions?: unknown, beforeSave?: (settings: Settings) => Promise<void>) {
@@ -192,10 +190,12 @@ export async function processUpdate(importedOptions?: unknown, beforeSave?: (set
     if (name === "twitter") merged.disableTwimg = false
     for (const [key, defaultValue] of Object.entries(merged)) {
       if (!Object.hasOwn(settings, key)) continue
-      const value = settings[key]
+      let value = settings[key]
       let valid: boolean
       switch (key) {
         case "frontend":
+          if (name === "reddit" && value === "troddit") value = "ryomi"
+          if (name === "ultimateGuitar" && value === "ultimateTab") value = "freetar"
           valid = typeof value === "string" && Object.hasOwn(service.frontends, value)
           break
         case "embedFrontend":
@@ -250,5 +250,5 @@ export async function processUpdate(importedOptions?: unknown, beforeSave?: (set
     }
   }
   await beforeSave?.(options)
-  await replaceSettings(options)
+  await replaceSettings(options, { preserveInstanceHistory: !importing })
 }

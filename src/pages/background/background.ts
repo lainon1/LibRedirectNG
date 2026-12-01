@@ -46,7 +46,7 @@ type RedirectReceipt = Pick<chrome.webRequest.OnBeforeRedirectDetails, "url" | "
   at: number
 }
 
-type Policy = "forced" | "private" | "regular"
+type Policy = "private" | "regular"
 type PolicyRules = { tabs: Set<number>; rules: Rule[]; signature?: string }
 type SessionRules = {
   byTab: Map<number, Rule[]>
@@ -57,7 +57,8 @@ type SessionRules = {
 
 type TabRuleUpdate = { tabId: number; remove: (rule: Rule) => boolean; add?: readonly RuleDraft[] }
 type PolicyUpdate = { tabs: Set<number>; drafts: RuleDraft[] }
-const policyNames = ["forced", "private", "regular"] as const
+const policyNames = ["private", "regular"] as const
+const legacyForcedPriority = 20
 
 const chrome = globalThis.chrome
 const dnr = chrome.declarativeNetRequest
@@ -116,19 +117,23 @@ let sessionRulesPromise: Promise<SessionRules> | undefined
 function sessionRules(): Promise<SessionRules> {
   sessionRulesPromise ??= dnr
     .getSessionRules()
-    .then(rules => {
+    .then(async rules => {
       const index: SessionRules = {
         byTab: new Map(),
         policies: {
-          forced: { tabs: new Set(), rules: [] },
           private: { tabs: new Set(), rules: [] },
           regular: { tabs: new Set(), rules: [] },
         },
         ids: new Set(),
         nextId: firstRuleId,
       }
+      const obsoleteRuleIds: number[] = []
       for (const rule of rules) {
         if (rule.id < firstRuleId || rule.id > lastRuleId) continue
+        if (rule.priority === legacyForcedPriority || rule.priority === legacyForcedPriority + 1) {
+          obsoleteRuleIds.push(rule.id)
+          continue
+        }
         index.ids.add(rule.id)
         index.nextId = Math.max(index.nextId, rule.id + 1)
         const policy = policyNames.find(
@@ -145,6 +150,7 @@ function sessionRules(): Promise<SessionRules> {
         if (tabRules) tabRules.push(rule)
         else index.byTab.set(tabId, [rule])
       }
+      if (obsoleteRuleIds.length) await dnr.updateSessionRules({ removeRuleIds: obsoleteRuleIds })
       return index
     })
     .catch(error => {
@@ -214,7 +220,7 @@ async function replaceTabRules(tabId: number, remove: TabRuleUpdate["remove"], a
 let activeDynamicRules: { signature: string; status: RuleStatuses } | undefined
 let publishedRuleStatus: RuleStatusSnapshot | undefined
 let appliedRuleRevision: string | undefined
-let scopedTabsNeedRules = false
+let scopedTabsNeedRules: boolean | undefined
 const compiledPolicies: Partial<Record<Policy, { revision: string; rules: RuleDraft[] }>> = {}
 
 async function policyDrafts(policy: Policy, config: Config, options: Settings) {
@@ -222,17 +228,10 @@ async function policyDrafts(policy: Policy, config: Config, options: Settings) {
   const cached = compiledPolicies[policy]
   if (cached?.revision === revision) return cached.rules
   const privateScope = { privateOnly: true }
-  const forcedScope = { force: true }
   const drafts =
     policy === "private"
       ? [...imageRules(config, options, privateScope), ...widgetScriptRules(config, options, privateScope)]
-      : policy === "regular"
-        ? navigationRules(config, options, privateScope).filter(rule => rule.action.type === RuleActionType.REDIRECT)
-        : [
-            ...navigationRules(config, options, forcedScope),
-            ...imageRules(config, options, forcedScope),
-            ...widgetScriptRules(config, options, forcedScope),
-          ]
+      : navigationRules(config, options, privateScope).filter(rule => rule.action.type === RuleActionType.REDIRECT)
   const supported = await supportedRules(drafts)
   const rules =
     policy === "regular"
@@ -293,17 +292,14 @@ async function applyDynamicRules(config: Config, options: Settings) {
 
 async function refreshSessionRules(config: Config, options: Settings, openedTab?: { id: number; incognito?: boolean }) {
   const index = await sessionRules()
-  const forced = index.policies.forced.tabs
-  const updates: Partial<Record<Policy, PolicyUpdate>> = {
-    forced: { tabs: forced, drafts: forced.size ? await policyDrafts("forced", config, options) : [] },
-  }
-  scopedTabsNeedRules = false
+  const updates: Partial<Record<Policy, PolicyUpdate>> = {}
+  let needsRules = false
   for (const policy of profilePolicies) {
     const drafts = await policyDrafts(policy, config, options)
     updates[policy] = { tabs: new Set(), drafts }
-    scopedTabsNeedRules ||= drafts.length > 0
+    needsRules ||= drafts.length > 0
   }
-  if (scopedTabsNeedRules) {
+  if (needsRules) {
     const tabs: { id?: number; incognito?: boolean }[] = await chrome.tabs.query({})
     if (openedTab) tabs.push(openedTab)
     for (const { id, incognito } of tabs) {
@@ -312,18 +308,19 @@ async function refreshSessionRules(config: Config, options: Settings, openedTab?
     }
   }
   await updateSession(index, updates)
+  scopedTabsNeedRules = needsRules
 }
 
-async function refreshRules(openedTab?: { id: number; incognito?: boolean }) {
+async function refreshRules() {
   const [config, options] = await settings()
   const revision = ruleRevision(config, options)
   const rulesChanged = revision !== appliedRuleRevision
-  if (!rulesChanged && !openedTab) return
+  if (!rulesChanged) return
 
   let status: RuleStatuses | undefined
   try {
     if (!isIncognito && rulesChanged) status = await applyDynamicRules(config, options)
-    await refreshSessionRules(config, options, openedTab)
+    await refreshSessionRules(config, options)
     appliedRuleRevision = revision
   } catch (error) {
     appliedRuleRevision = undefined
@@ -364,21 +361,6 @@ async function validateRuleBudget(options: Settings) {
   }
 }
 
-function setOverride(tabId: number, force: boolean) {
-  return updateRules(async () => {
-    const index = await sessionRules()
-    const forced = new Set(index.policies.forced.tabs)
-    if (force) forced.add(tabId)
-    else forced.delete(tabId)
-    const updates: Partial<Record<Policy, PolicyUpdate>> = {}
-    if (force || index.policies.forced.tabs.has(tabId)) {
-      const drafts = forced.size ? await policyDrafts("forced", ...(await settings())) : []
-      updates.forced = { tabs: forced, drafts }
-    }
-    await updateSession(index, updates, { tabId, remove: () => true, add: force ? [] : [bypassRule] })
-  })
-}
-
 let refreshQueued = false
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local" || !settingsChanged(changes)) return
@@ -401,7 +383,10 @@ chrome.runtime.onInstalled.addListener(details => {
       else if (
         details.reason === "update" &&
         (details.previousVersion !== chrome.runtime.getManifest().version ||
-          Object.keys(await services.getDefaults()).some(key => !Object.hasOwn(saved, key)))
+          Object.keys(await services.getDefaults()).some(key => !Object.hasOwn(saved, key)) ||
+          Object.entries((await utils.getConfig()).services).some(
+            ([name, definition]) => !Object.hasOwn(definition.frontends, serviceSettings(saved, name)?.frontend ?? "")
+          ))
       ) {
         await services.processUpdate()
       }
@@ -414,8 +399,12 @@ chrome.runtime.onInstalled.addListener(details => {
 chrome.runtime.onStartup.addListener(() => void updateRules(refreshRules))
 chrome.tabs.onCreated.addListener(tab => {
   const { id, incognito } = tab
-  if (id !== undefined && (isIncognito || scopedTabsNeedRules) && (isGecko || !!incognito === isIncognito)) {
-    void updateRules(() => refreshRules({ id, incognito }))
+  if (id !== undefined && scopedTabsNeedRules !== false && (isGecko || !!incognito === isIncognito)) {
+    void updateRules(async () => {
+      // Session rules outlive the worker. Rebuild tab membership on the first
+      // tab event after a wake, without reinstalling the saved dynamic rules.
+      if (scopedTabsNeedRules !== false) await refreshSessionRules(...(await settings()), { id, incognito })
+    })
   }
 })
 chrome.tabs.onRemoved.addListener(tabId => {
@@ -610,7 +599,7 @@ async function resolveNavigation(
   if (!request || !isWeb(original)) return {}
   if (!original.hash && router.hash) original.hash = router.hash
   const type = frameId === 0 ? "main_frame" : "sub_frame"
-  const [[config, options], { byTab, policies }] = await Promise.all([settings(), sessionRules()])
+  const [[config, options], { byTab }] = await Promise.all([settings(), sessionRules()])
   const overrides = byTab.get(tabId) ?? []
   const origin = asUrl(request.initiator)
   let parent: URL | null = null
@@ -639,14 +628,13 @@ async function resolveNavigation(
     !services.isException(parent, options) &&
     !overrides.some(rule => rule.priority === priority.bypass)
   ) {
-    const forced = policies.forced.tabs.has(tabId)
     destination = await services.redirect(
       new URL(original),
       type,
       origin,
       parent,
       sender.tab?.incognito ?? isIncognito,
-      forced,
+      false,
       options,
       config
     )
@@ -844,8 +832,12 @@ async function handleAction(action: string, tab?: chrome.tabs.Tab, linkUrl?: str
   if (action.endsWith("InNewTab"))
     tab = await chrome.tabs.create({ windowId: tab?.windowId, index: tab ? tab.index + 1 : undefined })
   if (tab?.id === undefined) return
-  if (operation === "reverse" || operation === "bypass") await setOverride(tab.id, false)
-  else if (operation === "redirect" && !linkUrl) await setOverride(tab.id, true)
+  const targetTab = tab.id
+  if (operation === "reverse" || operation === "bypass") {
+    await updateRules(() => replaceTabRules(targetTab, () => true, [bypassRule]))
+  } else if (operation === "redirect" && !linkUrl) {
+    await updateRules(() => replaceTabRules(targetTab, rule => rule.priority === priority.bypass))
+  }
   await chrome.tabs.update(tab.id, { url: destination })
   return true
 }

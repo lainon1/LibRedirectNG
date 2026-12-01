@@ -46,7 +46,6 @@ export const priority = {
   regular: 8,
   redirect: 10,
   private: 15,
-  forced: 20,
   exception: 40,
   bypass: 50,
   resume: 60,
@@ -74,18 +73,18 @@ function regexCondition(
 const virtualHost = /^https?:\/\/(?:[^/?#]+\.)?libredirect\.invalid(?:[/:?#]|$)/
 export const isVirtual = (url: URL) => virtualHost.test(url.href)
 
-type RuleScope = { force?: boolean; privateOnly?: boolean }
+type RuleScope = { privateOnly?: boolean }
 
-function rulePriority({ force, privateOnly }: RuleScope) {
-  return force ? priority.forced : privateOnly ? priority.private : priority.redirect
+function rulePriority({ privateOnly }: RuleScope) {
+  return privateOnly ? priority.private : priority.redirect
 }
 
-function scopedService(options: Settings, name: string, { force, privateOnly }: RuleScope) {
+function scopedService(options: Settings, name: string, { privateOnly }: RuleScope) {
   const settings = serviceSettings(options, name)
   if (
     !settings ||
-    (!force &&
-      (!settings.enabled || !!privateOnly !== !!(options.redirectOnlyInIncognito || settings.redirectOnlyInIncognito)))
+    !settings.enabled ||
+    !!privateOnly !== !!(options.redirectOnlyInIncognito || settings.redirectOnlyInIncognito)
   )
     return
   return settings
@@ -137,7 +136,7 @@ export function navigationRules(config: Config, options: Settings, scope: RuleSc
     } else candidates.set(key, { target, types: new Set([type]), services: new Set(service ? [service] : []) })
   }
 
-  if (!scope.force && !scope.privateOnly) add({ pattern: virtualHost.source }, ResourceType.MAIN_FRAME)
+  if (!scope.privateOnly) add({ pattern: virtualHost.source }, ResourceType.MAIN_FRAME)
   for (const [service, definition] of Object.entries(config.services)) {
     const settings = scopedService(options, service, scope)
     if (!settings) continue
@@ -164,9 +163,7 @@ export function navigationRules(config: Config, options: Settings, scope: RuleSc
         !options.exceptions?.regex?.length
       const direct = canUseDirect ? staticDestination(frontend) : undefined
       const viewerInstance =
-        canUseDirect && !scope.force && frontend === "twitterViewer"
-          ? definition.frontends[frontend]?.fixedInstance
-          : undefined
+        canUseDirect && frontend === "twitterViewer" ? definition.frontends[frontend]?.fixedInstance : undefined
       const viewerHost = viewerInstance ? new URL(viewerInstance).hostname : undefined
       for (const { target } of serviceTargets(service, definition, settings, frontend)) {
         if (direct && !target.excludeUrls?.length) {

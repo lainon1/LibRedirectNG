@@ -54,12 +54,13 @@ function twitterQuery(url: URL) {
   return query ? `?${query}` : ""
 }
 
-function isShortOrLiveVideo(url: URL) {
-  return (
-    url.hostname === "youtu.be" ||
-    url.hostname === "www.youtu.be" ||
-    (domainMatches(url.hostname, "youtube.com") && url.pathname.startsWith("/live/"))
-  )
+function shortOrLiveVideoId(url: URL) {
+  if (url.hostname === "youtu.be" || url.hostname === "www.youtu.be") {
+    return /^\/([\w-]+)\/?$/.exec(url.pathname)?.[1]
+  }
+  if (domainMatches(url.hostname, "youtube.com")) {
+    return /^\/live\/([\w-]+)\/?$/.exec(url.pathname)?.[1]
+  }
 }
 
 async function rewrite(
@@ -423,7 +424,6 @@ async function rewrite(
         else return `${randomInstance}${url.pathname}${url.search}&teddit_proxy=${url.hostname}`
       }
       return `${randomInstance}${url.pathname}${url.search}`
-    case "troddit":
     case "eddrit":
       if (/^(?:(?:external-)?preview|i)\.redd\.it/.test(url.hostname)) return randomInstance
       return `${randomInstance}${url.pathname}${url.search}`
@@ -635,34 +635,29 @@ async function rewrite(
       // tracker
       url.searchParams.delete("si")
 
-      if (type == "sub_frame") url.searchParams.append("autoplay", "0")
+      if (type === "sub_frame") url.searchParams.set("autoplay", "0")
 
-      if (isShortOrLiveVideo(url)) {
-        const watch = url.pathname.substring(url.pathname.lastIndexOf("/") + 1)
-        return `${randomInstance}/watch?v=${watch}&${url.search.substring(1)}`
+      const watch = shortOrLiveVideoId(url)
+      if (watch) {
+        url.searchParams.set("v", watch)
+        return `${randomInstance}/watch${url.search}`
       }
       return `${randomInstance}${url.pathname}${url.search}`
     }
     case "freetubeMusic": {
-      if (isShortOrLiveVideo(url)) {
-        const watch = url.pathname.substring(url.pathname.lastIndexOf("/") + 1)
-        return `freetube://youtube.com/watch?v=${watch}`
-      }
+      const watch = shortOrLiveVideoId(url)
+      if (watch) return `freetube://youtube.com/watch?v=${watch}`
       return "freetube://" + url.href
     }
     case "invidiousMusic": {
-      if (isShortOrLiveVideo(url)) {
-        const watch = url.pathname.substring(url.pathname.lastIndexOf("/") + 1)
-        return `${randomInstance}/watch?v=${watch}`
-      }
+      const watch = shortOrLiveVideoId(url)
+      if (watch) return `${randomInstance}/watch?v=${watch}`
       return `${randomInstance}${url.pathname}${url.search}`
     }
     case "materialious": {
       url.searchParams.delete("si")
-      if (isShortOrLiveVideo(url)) {
-        const watch = url.pathname.substring(url.pathname.lastIndexOf("/") + 1)
-        return `${randomInstance}/watch/${watch}${url.search}`
-      }
+      const video = shortOrLiveVideoId(url)
+      if (video) return `${randomInstance}/watch/${video}${url.search}`
       if (domainMatches(url.hostname, "youtube.com")) {
         if (url.pathname.startsWith("/watch")) {
           if (url.searchParams.has("v")) {
@@ -695,7 +690,7 @@ async function rewrite(
       if (url.pathname.startsWith("/watch")) return `${randomInstance}/stream?url=${encodeURIComponent(url.href)}`
       return randomInstance
     case "tuboSoundcloud":
-      if (url.pathname == "/") return `${randomInstance}?kiosk?serviceId=1`
+      if (url.pathname === "/") return `${randomInstance}/kiosk?serviceId=1`
       if (url.pathname.match(/^\/[^/]+(\/$|$)/)) return `${randomInstance}/channel?url=${encodeURIComponent(url.href)}`
       if (url.pathname.match(/^\/[^/]+\/[^/]+/)) return `${randomInstance}/stream?url=${encodeURIComponent(url.href)}`
       return randomInstance
@@ -750,7 +745,6 @@ async function rewrite(
       }
       return `${randomInstance}${url.pathname}${url.search}`
     }
-    case "ultimateTab":
     case "freetar":
       if (url.pathname.startsWith("/search.php")) {
         url.searchParams.set("search_term", String(url.searchParams.get("value")))

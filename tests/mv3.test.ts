@@ -278,6 +278,48 @@ async function ruleStatus() {
   return (await optionsRequest({ message: "getRuleStatus" })).status
 }
 
+async function startIsolatedWorker(incognito: boolean, declarativeNetRequest = mockChrome.declarativeNetRequest) {
+  const created = event<[{ id: number; incognito: boolean }]>()
+  const message = event<[NavigationMessage, MockSender, (response: NavigationReply) => void]>()
+  const previous = globalThis.chrome
+  globalThis.chrome = {
+    ...mockChrome,
+    declarativeNetRequest,
+    extension: { inIncognitoContext: incognito },
+    runtime: { ...mockChrome.runtime, onInstalled: event(), onStartup: event(), onMessage: message },
+    storage: { ...mockChrome.storage, onChanged: event() },
+    tabs: { ...mockChrome.tabs, onCreated: created, onRemoved: event() },
+    webRequest: { onBeforeRedirect: event() },
+    webNavigation: {
+      ...mockChrome.webNavigation,
+      onCreatedNavigationTarget: event(),
+      onCommitted: event(),
+      onErrorOccurred: event(),
+    },
+    contextMenus: undefined,
+    commands: undefined,
+    omnibox: undefined,
+  } as unknown as typeof globalThis.chrome
+  try {
+    const worker = await Bun.build({
+      entrypoints: [new URL("../src/pages/background/background.ts", import.meta.url).pathname],
+      format: "esm",
+      target: "browser",
+      minify: true,
+    })
+    if (!worker.success) throw new AggregateError(worker.logs, "Could not build the isolated worker")
+    const script = Buffer.from(`${await worker.outputs[0].text()}\n// ${crypto.randomUUID()}`).toString("base64")
+    await import(`data:text/javascript;base64,${script}`)
+  } finally {
+    globalThis.chrome = previous
+  }
+  const getStatus = () =>
+    new Promise<NavigationReply>(resolve =>
+      message.emit({ message: "getRuleStatus" }, { id, url: `${extension}/pages/options/index.html` }, resolve)
+    )
+  return { created, getStatus }
+}
+
 let services: typeof import("../src/assets/javascripts/services.ts").default
 let rules: typeof import("../src/pages/background/rules.ts")
 let installedDefaults: Settings
@@ -448,6 +490,12 @@ describe("MV3 navigation", () => {
     expect(await route("https://www.youtube-nocookie.com/embed/example?si=secret", { frameId: 5 })).toEqual({
       url: "https://invidious.example/embed/example?autoplay=0",
     })
+    expect(await route("https://youtu.be/abcdefghijk/")).toEqual({
+      url: "https://invidious.example/watch?v=abcdefghijk",
+    })
+    expect(await route("https://www.youtube-nocookie.com/embed/example?autoplay=1", { frameId: 6 })).toEqual({
+      url: "https://invidious.example/embed/example?autoplay=0",
+    })
   })
 
   test("handles a fragmentless extension path when the browser receipt arrives after the message", async () => {
@@ -522,6 +570,41 @@ describe("MV3 navigation", () => {
     expect((await session.get()).some(rule => rule.priority === rules.priority.regular)).toBe(false)
   })
 
+  test("restores tab-scoped rules after a worker restart and removes legacy forced rules", async () => {
+    await changeOptions(options => {
+      serviceSettings(options, "youtube").redirectOnlyInIncognito = true
+    })
+    expect((await ruleStatus())?.youtube).toBe("incognito")
+    const newTab = 384
+    const legacy = 80000
+    const restartedSession = ruleStore()
+    await restartedSession.update({
+      addRules: [
+        ...(await session.get()),
+        {
+          id: legacy,
+          priority: 20,
+          action: { type: rules.RuleActionType.ALLOW },
+          condition: { urlFilter: "*", tabIds: [tabId] },
+        },
+      ],
+    })
+    const worker = await startIsolatedWorker(false, {
+      ...mockChrome.declarativeNetRequest,
+      getSessionRules: restartedSession.get,
+      updateSessionRules: restartedSession.update,
+    })
+    const previousDynamicWrites = writes.dynamic
+    worker.created.emit({ id: newTab, incognito: false })
+    await until(async () =>
+      (await restartedSession.get()).some(
+        rule => rule.priority === rules.priority.regular && rule.condition.tabIds?.includes(newTab)
+      )
+    )
+    expect((await restartedSession.get()).some(rule => rule.id === legacy)).toBe(false)
+    expect(writes.dynamic).toBe(previousDynamicWrites)
+  })
+
   test("keeps exceptions scoped to the matched navigation and allows explicit redirects", async () => {
     await changeOptions(options => {
       options.exceptions.regex = ["youtube\\.com/watch\\?v=example"]
@@ -547,11 +630,8 @@ describe("MV3 navigation", () => {
       )
     )
     expect(result.ready).toBe(true)
-    expect(
-      (await session.get()).every(
-        rule => rule.priority === rules.priority.forced || rule.priority === rules.priority.forced + 1
-      )
-    ).toBe(true)
+    expect(await session.get()).toHaveLength(0)
+    expect(navigations.at(-1)).toMatchObject({ id: tabId, url: "https://invidious.example/watch?v=example" })
     expect(await route(source)).toEqual({ url: "https://invidious.example/watch?v=example" })
     extensionEvents.removed.emit(tabId)
     await until(async () => (await session.get()).length === 0)
@@ -710,7 +790,6 @@ describe("MV3 navigation", () => {
     twitter.redirectType = "both"
     twitter.enabled = false
     expect(widgetRules()).toHaveLength(0)
-    expect(rules.widgetScriptRules(bundledConfig, options, { force: true })).toHaveLength(1)
     twitter.enabled = true
     twitter.redirectOnlyInIncognito = true
     expect(rules.dynamicRuleDrafts(bundledConfig, options).some(script)).toBe(false)
@@ -1069,6 +1148,8 @@ describe("MV3 navigation", () => {
       expect(await services.switchInstance(source, { service: "reddit", previousInstance: first })).toEqual(plan)
       expect(await services.switchInstance(source)).toEqual(plan)
       expect(await services.switchInstance(sibling)).toBeUndefined()
+      await services.processUpdate()
+      expect(await services.switchInstance(source)).toEqual(plan)
     } finally {
       await replaceSettings(initial)
       await ruleStatus()
@@ -1156,6 +1237,8 @@ describe("MV3 navigation", () => {
     expect(await redirect(widget.href, "sub_frame")).toBeUndefined()
     soundcloud.frontend = "tuboSoundcloud"
     expect(await redirect(widget.href, "sub_frame")).toBeUndefined()
+    options.tuboSoundcloud = ["https://tubo.example/base"]
+    expect(await redirect("https://soundcloud.com/")).toBe("https://tubo.example/base/kiosk?serviceId=1")
 
     serviceSettings(options, "maps").frontend = "osm"
     options.osm = ["https://osm.example"]
@@ -1337,6 +1420,30 @@ describe("MV3 navigation", () => {
     }
   })
 
+  test("migrates retired frontend selections on reload and when importing a backup", async () => {
+    const old = structuredClone(savedOptions())
+    const reddit = serviceSettings(old, "reddit")
+    reddit.frontend = "troddit"
+    reddit.enabled = true
+    serviceSettings(old, "ultimateGuitar").frontend = "ultimateTab"
+    await replaceTestSettings(old)
+    extensionEvents.installed.emit({ reason: "update", previousVersion: mockChrome.runtime.getManifest().version })
+    await until(async () => serviceSettings(savedOptions(), "reddit").frontend === "ryomi")
+    await ruleStatus()
+
+    const input = "https://www.reddit.com/r/privacy/comments/test/example/?sort=new"
+    const destination = "https://ryomi.app/r/privacy/comments/test/example/?sort=new"
+    expect(await route(input)).toEqual({ url: destination })
+    expect(await services.reverse(new URL(destination))).toBe(
+      "https://reddit.com/r/privacy/comments/test/example/?sort=new"
+    )
+    expect(serviceSettings(savedOptions(), "ultimateGuitar").frontend).toBe("freetar")
+
+    await services.processUpdate({ reddit, ultimateGuitar: serviceSettings(old, "ultimateGuitar") })
+    expect(serviceSettings(savedOptions(), "reddit").frontend).toBe("ryomi")
+    expect(serviceSettings(savedOptions(), "ultimateGuitar").frontend).toBe("freetar")
+  })
+
   test("removes extra search parameters while preserving repeated queries", async () => {
     const plain = new URL("https://search.libredirect.invalid/?q=two%20words")
     const tracked = new URL("https://search.libredirect.invalid/?q=two%20words&tracking=1&q=second")
@@ -1498,8 +1605,9 @@ describe("MV3 navigation", () => {
     const utils = (await import("../src/assets/javascripts/utils.ts")).default
     const previousFetch = globalThis.fetch
     let warmup = true
+    let redirectMode: RequestInit["redirect"]
     globalThis.fetch = Object.assign(
-      async (input: string | URL | Request) => {
+      async (input: string | URL | Request, init?: RequestInit) => {
         const url = new URL(input instanceof Request ? input.url : input)
         switch (url.hostname) {
           case "anubis.example":
@@ -1511,10 +1619,9 @@ describe("MV3 navigation", () => {
           case "cloudflare.example":
             return new Response(null, { status: 403, headers: { "cf-mitigated": "challenge" } })
           case "moved.example":
-            return Object.defineProperties(new Response(), {
-              redirected: { value: true },
-              url: { value: "https://other.example/" },
-            })
+            redirectMode = init?.redirect
+            if (redirectMode === "error") throw new TypeError("Redirect rejected by fetch")
+            return new Response()
           default:
             if (!warmup) return new Response()
             warmup = false
@@ -1535,6 +1642,7 @@ describe("MV3 navigation", () => {
           "https://warmup.example",
         ])
       ).toBeUndefined()
+      expect(redirectMode).toBe("error")
     } finally {
       globalThis.fetch = previousFetch
     }
@@ -1779,22 +1887,26 @@ describe("MV3 navigation", () => {
     }
   })
 
-  test("shares forced rules across tabs and only removes the closed tab", async () => {
+  test("redirects a selected URL once and keeps disabled and private-only services scoped", async () => {
+    await changeOptions(options => {
+      serviceSettings(options, "youtube").enabled = false
+      const reddit = serviceSettings(options, "reddit")
+      reddit.enabled = true
+      reddit.redirectOnlyInIncognito = true
+      options.redlib = ["https://redlib.example"]
+    })
     const popup = { id, url: `${extension}/pages/popup/index.html` }
-    const force = (tabId: number) =>
-      new Promise<NavigationReply>(resolve =>
-        extensionEvents.message.emit({ message: "redirect", tabId, expectedUrl: source }, popup, resolve)
-      )
-    expect((await force(2)).ready).toBe(true)
-    const count = (await session.get()).length
-    expect(count).toBeGreaterThan(0)
-    expect((await force(3)).ready).toBe(true)
-    expect(await session.get()).toHaveLength(count)
-    expect((await session.get()).every(rule => rule.condition.tabIds?.join(",") === "2,3")).toBe(true)
-    extensionEvents.removed.emit(2)
-    await until(async () => (await session.get()).every(rule => rule.condition.tabIds?.join(",") === "3"))
-    extensionEvents.removed.emit(3)
-    await until(async () => (await session.get()).length === 0)
+    const result = await new Promise<NavigationReply>(resolve =>
+      extensionEvents.message.emit({ message: "redirect", tabId, expectedUrl: source }, popup, resolve)
+    )
+    expect(result.ready).toBe(true)
+    expect(navigations.at(-1)).toMatchObject({ id: tabId, url: "https://invidious.example/watch?v=example" })
+    expect(await route(source)).toEqual({ url: source })
+    const reddit = "https://www.reddit.com/r/privacy/"
+    expect(await route(reddit)).toEqual({ url: reddit })
+    expect(await route(reddit, { incognito: true, requestTabId: 43 })).toEqual({
+      url: "https://redlib.example/r/privacy/",
+    })
   })
 
   test("keeps image, outbound-link and private-only exclusions aligned", async () => {
@@ -2063,43 +2175,12 @@ describe("MV3 navigation", () => {
     expect(installed).toMatchObject({ youtube: "active", reddit: "incognito" })
     expect(local[ruleStatusKey]).toMatchObject({ status: installed })
 
-    const privateMessage = event<[NavigationMessage, MockSender, (response: NavigationReply) => void]>()
-    const regularChrome = globalThis.chrome
-    globalThis.chrome = {
-      ...mockChrome,
-      extension: { inIncognitoContext: true },
-      runtime: { ...mockChrome.runtime, onInstalled: event(), onStartup: event(), onMessage: privateMessage },
-      storage: { ...mockChrome.storage, onChanged: event() },
-      tabs: { ...mockChrome.tabs, onCreated: event(), onRemoved: event() },
-      webRequest: { onBeforeRedirect: event() },
-      webNavigation: {
-        ...mockChrome.webNavigation,
-        onCreatedNavigationTarget: event(),
-        onCommitted: event(),
-        onErrorOccurred: event(),
-      },
-      contextMenus: undefined,
-      commands: undefined,
-      omnibox: undefined,
-    } as unknown as typeof globalThis.chrome
     try {
-      const worker = await Bun.build({
-        entrypoints: [new URL("../src/pages/background/background.ts", import.meta.url).pathname],
-        format: "esm",
-        target: "browser",
-        minify: true,
-      })
-      if (!worker.success) throw new AggregateError(worker.logs, "Could not build the incognito worker")
-      const script = Buffer.from(await worker.outputs[0].text()).toString("base64")
-      await import(`data:text/javascript;base64,${script}`)
+      const worker = await startIsolatedWorker(true)
       const previousWrites = { ...writes }
-      const reply = await new Promise<NavigationReply>(resolve =>
-        privateMessage.emit({ message: "getRuleStatus" }, { id, url: `${extension}/pages/options/index.html` }, resolve)
-      )
-      expect(reply.status).toEqual(installed)
+      expect((await worker.getStatus()).status).toEqual(installed)
       expect(writes).toEqual(previousWrites)
     } finally {
-      globalThis.chrome = regularChrome
       await writeSetting("reddit", false, "enabled")
       await writeSetting("reddit", false, "redirectOnlyInIncognito")
       await ruleStatus()

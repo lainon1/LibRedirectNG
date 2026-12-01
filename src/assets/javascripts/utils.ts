@@ -209,8 +209,10 @@ async function pingOnce(href: string, inspectBody: boolean): Promise<ProbeResult
   try {
     const url = new URL(href)
     url.searchParams.set("_", String(Date.now()))
-    const response = await fetch(url, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]) })
-    if (response.redirected && URL.parse(response.url)?.origin !== url.origin) return { kind: "unreachable" }
+    const response = await fetch(url, {
+      redirect: "error",
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]),
+    })
     if (response.headers.get("x-anubis-action")?.toLowerCase() === "challenge")
       return { kind: "challenge", provider: "anubis" }
     if (response.headers.get("cf-mitigated")?.toLowerCase() === "challenge")

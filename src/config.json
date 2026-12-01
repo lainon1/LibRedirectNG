@@ -370,11 +370,12 @@
           "url": "https://github.com/corenting/eddrit",
           "localhost": false
         },
-        "troddit": {
-          "name": "Troddit",
+        "ryomi": {
+          "name": "Ryomi",
           "instanceList": false,
-          "url": "https://github.com/burhan-syed/troddit",
-          "localhost": false
+          "fixedInstance": "https://ryomi.app",
+          "url": "https://ryomi.app/",
+          "excludeTargets": [1]
         },
         "kddit": {
           "name": "kddit",
@@ -1479,11 +1480,6 @@
           "name": "Freetar",
           "instanceList": true,
           "url": "https://github.com/kmille/freetar"
-        },
-        "ultimateTab": {
-          "name": "Ultimate Tab",
-          "instanceList": false,
-          "url": "https://github.com/BenoitBellegarde/UltimateTab"
         }
       },
       "targets": ["^https?:\\/{2}(tabs\\.|www\\.)?ultimate-guitar\\.com\\/"],

@@ -111,12 +111,25 @@ export async function writeSetting(section: string, value: unknown, field?: stri
   await storage.set({ [key]: value })
 }
 
-export async function replaceSettings(settings: Settings, clearPingCache = false) {
+export async function replaceSettings(
+  settings: Settings,
+  { clearPingCache, preserveInstanceHistory }: { clearPingCache?: boolean; preserveInstanceHistory?: boolean } = {}
+) {
   const storage = globalThis.chrome.storage.local
   // A patch captured before this write belongs to the previous baseline, even
   // if another page or the split incognito worker finishes writing it later.
-  const previous = (await storage.getKeys()).filter(isPatch)
-  const updates: Record<string, unknown> = { options: settings, [generationKey]: crypto.randomUUID() }
+  const stored = preserveInstanceHistory ? await storage.get(null) : undefined
+  const previous = (stored ? Object.keys(stored) : await storage.getKeys()).filter(isPatch)
+  const generation = crypto.randomUUID()
+  const updates: Record<string, unknown> = { options: settings, [generationKey]: generation }
+  if (stored) {
+    for (const [frontend, instance] of removedInstanceEntries(stored)) {
+      const configured = settings[frontend]
+      if (Array.isArray(configured) && !configured.includes(instance)) {
+        updates[`${listKeyPrefix(generation)}${frontend}//${instance}`] = false
+      }
+    }
+  }
   if (clearPingCache) updates.pingCache = {}
   await storage.set(updates)
   if (previous.length) await storage.remove(previous).catch(console.error)
@@ -180,15 +193,21 @@ export async function editSettingList(
   await storage.set(changes)
 }
 
-export async function removedInstances(): Promise<Record<string, string[]>> {
-  const stored = await globalThis.chrome.storage.local.get(null)
+function* removedInstanceEntries(stored: Record<string, unknown>) {
   const prefix = listKeyPrefix(generationOf(stored[generationKey]))
-  const results: Record<string, string[]> = Object.create(null)
   for (const [key, present] of Object.entries(stored)) {
     if (present !== false || !key.startsWith(prefix)) continue
-    const suffix = key.slice(prefix.length)
-    const separator = suffix.indexOf("//")
-    if (separator > 0) (results[suffix.slice(0, separator)] ??= []).push(suffix.slice(separator + 2))
+    const entry = /^([^/]+)\/\/(https?:\/\/.+)$/.exec(key.slice(prefix.length))
+    if (entry) yield [entry[1], entry[2]] as const
+  }
+}
+
+export async function removedInstances(): Promise<Record<string, string[]>> {
+  const stored = await globalThis.chrome.storage.local.get(null)
+  const results = Object.create(null) as Record<string, string[]>
+  for (const [frontend, instance] of removedInstanceEntries(stored)) {
+    const instances = (results[frontend] ??= [])
+    instances.push(instance)
   }
   return results
 }
