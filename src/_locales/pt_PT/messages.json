@@ -483,5 +483,16 @@
     },
     "openEmbedsInFreeTube": {
         "message": "Abrir vídeos incorporados no FreeTube"
+    },
+    "useInstanceByDefault": {
+        "message": "Usar $INSTANCE$ por predefinição",
+        "placeholders": {
+            "instance": {
+                "content": "$1"
+            }
+        }
+    },
+    "priorityInstanceLabel": {
+        "message": "Instância predefinida"
     }
 }

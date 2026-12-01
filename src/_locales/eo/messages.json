@@ -483,5 +483,16 @@
     },
     "openEmbedsInFreeTube": {
         "message": "Malfermi enkorpigitajn filmetojn en FreeTube"
+    },
+    "useInstanceByDefault": {
+        "message": "Uzi $INSTANCE$ defaŭlte",
+        "placeholders": {
+            "instance": {
+                "content": "$1"
+            }
+        }
+    },
+    "priorityInstanceLabel": {
+        "message": "Defaŭlta instanco"
     }
 }

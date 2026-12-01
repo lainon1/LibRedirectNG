@@ -483,5 +483,16 @@
     },
     "openEmbedsInFreeTube": {
         "message": "Otvori ugrađene video-snimke u FreeTube-u"
+    },
+    "useInstanceByDefault": {
+        "message": "Користи $INSTANCE$ као подразумевану инстанцу",
+        "placeholders": {
+            "instance": {
+                "content": "$1"
+            }
+        }
+    },
+    "priorityInstanceLabel": {
+        "message": "Подразумевана инстанца"
     }
 }

@@ -483,5 +483,16 @@
     },
     "openEmbedsInFreeTube": {
         "message": "Otevírat vložená videa ve FreeTube"
+    },
+    "useInstanceByDefault": {
+        "message": "Používat $INSTANCE$ jako výchozí instanci",
+        "placeholders": {
+            "instance": {
+                "content": "$1"
+            }
+        }
+    },
+    "priorityInstanceLabel": {
+        "message": "Výchozí instance"
     }
 }

@@ -483,5 +483,16 @@
     },
     "openEmbedsInFreeTube": {
         "message": "এম্বেড করা ভিডিও FreeTube-এ খুলুন"
+    },
+    "useInstanceByDefault": {
+        "message": "ডিফল্ট হিসেবে $INSTANCE$ ব্যবহার করুন",
+        "placeholders": {
+            "instance": {
+                "content": "$1"
+            }
+        }
+    },
+    "priorityInstanceLabel": {
+        "message": "ডিফল্ট ইনস্ট্যান্স"
     }
 }

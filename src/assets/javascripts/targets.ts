@@ -1,5 +1,5 @@
 import { desktopVideoTargets } from "./desktop-apps.ts"
-import { configuredInstances, serviceSettings } from "./types.ts"
+import { configuredInstances, priorityInstance, serviceSettings } from "./types.ts"
 import { instanceUrl } from "./utils.ts"
 import type {
   Config,
@@ -21,14 +21,31 @@ export function isTwitterWidgetHost(hostname: string) {
   return hostname === "platform.x.com" || hostname === "platform.twitter.com"
 }
 
-export function twitterEmbedInstance(frontend: string, instances: readonly string[], localhost: boolean) {
+export function firstEligibleInstance(
+  instances: readonly string[],
+  preferred: string | undefined,
+  accepts?: (url: URL) => boolean
+) {
+  const isEligible = (url?: URL): url is URL => !!url && !url.username && !url.password && (!accepts || accepts(url))
+  const pinned = preferred ? instanceUrl(preferred) : undefined
+  if (isEligible(pinned)) return pinned
+  for (const value of instances) {
+    if (value === preferred) continue
+    const url = instanceUrl(value)
+    if (isEligible(url)) return url
+  }
+}
+
+export function twitterEmbedInstance(
+  frontend: string,
+  instances: readonly string[],
+  localhost: boolean,
+  preferred?: string
+) {
   if (frontend !== "nitter" && frontend !== "shitter") return
   if (localhost) return new URL(`http://${frontend}.localhost:8080`)
-  // The widget script and iframe should use the same instance. Use HTTPS for public scripts.
-  for (const value of instances) {
-    const url = instanceUrl(value)
-    if (url?.protocol === "https:" && !url.username && !url.password) return url
-  }
+  // The widget script and iframe share an instance. Public embeds require HTTPS.
+  return firstEligibleInstance(instances, preferred, url => url.protocol === "https:")
 }
 
 export function exceptionUrl(value: URL | string) {
@@ -136,8 +153,7 @@ export function staticDestination(frontend: string): string | undefined {
 
 const ruleRevisions = new WeakMap<Settings, { config: Config; revision: string }>()
 
-// Keep the revision independent of presentation settings. Include disabled
-// services because a per-tab override can still make their rules active.
+// Keep the revision independent of presentation settings.
 export function ruleRevision(config: Config, options: Settings) {
   const cached = ruleRevisions.get(options)
   if (cached?.config === config) return cached.revision
@@ -157,7 +173,9 @@ export function ruleRevision(config: Config, options: Settings) {
       settings.disableTwimg,
       settings.instance,
       configuredInstances(options, settings.frontend),
+      priorityInstance(options, settings.frontend),
       imageFrontend !== settings.frontend && configuredInstances(options, imageFrontend),
+      imageFrontend !== settings.frontend && priorityInstance(options, imageFrontend),
     ]
   })
   const revision = JSON.stringify([

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test"
 import config from "../src/config.json"
 import { replaceSettings as replaceTestSettings } from "../src/assets/javascripts/settings.ts"
-import { ruleStatusKey, serviceSettings } from "../src/assets/javascripts/types.ts"
+import { priorityInstance, ruleStatusKey, serviceSettings } from "../src/assets/javascripts/types.ts"
 import type { NavigationMessage, NavigationResponse, RuleStatuses, Settings } from "../src/assets/javascripts/types.ts"
 
 type Rule = chrome.declarativeNetRequest.Rule
@@ -796,6 +796,113 @@ describe("MV3 navigation", () => {
     expect(rules.widgetScriptRules(bundledConfig, options, { privateOnly: true })).toHaveLength(1)
     options.exceptions.url.push("https://platform.x.com/widgets.js")
     expect(rules.exceptionRules(options).find(script)?.action.type).toBe("allow")
+  })
+
+  test("uses the default instance for fresh navigations and updates the installed media rules", async () => {
+    const { writeSetting } = await import("../src/assets/javascripts/settings.ts")
+    const first = "https://redlib-first.example/mirror"
+    const preferred = "https://redlib-default.example/base"
+    const reddit = "https://www.reddit.com/r/privacy"
+    const pinnedUrl = `${preferred}/r/privacy`
+    const imageRule = async () =>
+      (await dynamic.get()).find(
+        ({ condition }) =>
+          condition.resourceTypes?.includes(rules.ResourceType.IMAGE) &&
+          condition.regexFilter &&
+          new RegExp(condition.regexFilter).test("https://i.redd.it/photo.png")
+      )
+    await changeOptions(options => {
+      Object.assign(serviceSettings(options, "reddit"), { enabled: true, frontend: "redlib", redirectType: "both" })
+      options.redlib = [first, preferred]
+      options.priorityInstances = { redlib: preferred }
+    })
+    const before = await optionsRequest({ message: "getRuleStatus" })
+    expect(before.status?.reddit).toBe("active")
+    expect((await imageRule())?.action.redirect?.regexSubstitution).toBe(`${preferred}/img\\1`)
+    expect(await route(reddit)).toEqual({ url: pinnedUrl })
+
+    const tabsGet = mockChrome.tabs.get
+    try {
+      mockChrome.tabs.get = async id => ({ id, url: pinnedUrl, incognito: false })
+      const switched = await new Promise<NavigationReply>(resolve =>
+        extensionEvents.message.emit(
+          { message: "switchInstance", tabId, expectedUrl: pinnedUrl },
+          { url: `${extension}/pages/popup/index.html`, id },
+          resolve
+        )
+      )
+      expect(switched.ready).toBe(true)
+      expect(navigations.at(-1)?.url).toBe(`${first}/r/privacy`)
+      expect(await route(reddit)).toEqual({ url: pinnedUrl })
+    } finally {
+      mockChrome.tabs.get = tabsGet
+      delete sessionStorage["instanceRotation/regular/redlib"]
+    }
+
+    await writeSetting("priorityInstances", first, "redlib")
+    const after = await optionsRequest({ message: "getRuleStatus" })
+    expect(after.revision).not.toBe(before.revision)
+    expect((await imageRule())?.action.redirect?.regexSubstitution).toBe(`${first}/img\\1`)
+    expect(await route(reddit)).toEqual({ url: `${first}/r/privacy` })
+  })
+
+  test("uses eligible media destinations when a default cannot serve a request", async () => {
+    const { bundledConfig } = await import("../src/assets/javascripts/utils.ts")
+    const options = await services.getDefaults()
+    const twitter = serviceSettings(options, "twitter")
+    Object.assign(twitter, { enabled: true, frontend: "nitter", redirectType: "both" })
+    const https = "https://nitter.example"
+    const http = "http://nitter-default.example"
+    const preferred = "https://nitter-default.example/base"
+    options.nitter = [https, http, preferred]
+    options.priorityInstances = { nitter: preferred }
+    const embed = new URL("https://platform.x.com/embed/Tweet.html?id=123")
+    const embedDestination = () =>
+      services.redirect(
+        embed,
+        "sub_frame",
+        null,
+        new URL("https://publisher.example"),
+        false,
+        false,
+        options,
+        bundledConfig
+      )
+    expect(await embedDestination()).toBe(`${preferred}/embed/Tweet.html?id=123`)
+    expect(rules.widgetScriptRules(bundledConfig, options)[0]?.condition.excludedInitiatorDomains).toContain(
+      "nitter-default.example"
+    )
+    options.priorityInstances.nitter = http
+    expect(await embedDestination()).toBe(`${https}/embed/Tweet.html?id=123`)
+    expect(rules.widgetScriptRules(bundledConfig, options)[0]?.condition.excludedInitiatorDomains).toContain(
+      "nitter.example"
+    )
+
+    Object.assign(serviceSettings(options, "youtube"), { enabled: true, frontend: "invidious", redirectType: "both" })
+    const preferredVideo = "https://invidious-default.example/base"
+    options.invidious = ["https://invidious.example", preferredVideo]
+    options.priorityInstances.invidious = preferredVideo
+    const thumbnail = rules.imageRules(bundledConfig, options).find(({ condition }) => {
+      const filter = condition.regexFilter
+      return filter && new RegExp(filter).test("https://i.ytimg.com/vi/example/0.jpg?si=tracking")
+    })
+    expect(thumbnail?.action.redirect?.transform?.host).toBe("invidious.example")
+  })
+
+  test("clears the default when the saved instance is removed", async () => {
+    const { editSettingList, readSettings } = await import("../src/assets/javascripts/settings.ts")
+    const instance = "https://redlib-default.example"
+    await changeOptions(options => {
+      options.redlib = [instance]
+      options.priorityInstances = { redlib: instance }
+    })
+    await editSettingList("redlib", () => [])
+    expect((await readSettings())?.priorityInstances?.redlib).toBeNull()
+    await editSettingList("redlib", current => [...current, instance])
+    const restored = await readSettings()
+    expect(restored?.redlib).toEqual([instance])
+    if (!restored) throw new Error("Settings have not loaded")
+    expect(priorityInstance(restored, "redlib")).toBeUndefined()
   })
 
   test("uses the saved scheme for exact URL exceptions", async () => {
@@ -1911,6 +2018,7 @@ describe("MV3 navigation", () => {
       { youtube: { redirectType: "invalid" } },
       { youtube: { frontend: "unknown" } },
       { youtubeMusic: { embedFrontend: "freetubeMusic" } },
+      { priorityInstances: [] },
       { invidious: ["not a URL"] },
       { invidious: ["file:///tmp/instance"] },
       { exceptions: { regex: ["["] } },
@@ -1931,13 +2039,20 @@ describe("MV3 navigation", () => {
         youtube: { enabled: false, frontend: "invidious" },
         invidious: ["https://video.example/base/", "https://video.example/base"],
         tekstoLibre: ["https://davilarek.github.io/TekstoLibr", "https://music.example/TekstoLibr"],
+        priorityInstances: {
+          invidious: "https://video.example/base/",
+          nitter: "https://unsaved.example",
+          unknownFrontend: "https://unsaved.example",
+        },
       })
       expect(await readSettings()).toMatchObject({
         theme: "dark",
         youtube: { enabled: false, frontend: "invidious" },
         invidious: ["https://video.example/base"],
         tekstoLibre: ["https://davilarek.github.io/TekstoLibre", "https://music.example/TekstoLibr"],
+        priorityInstances: { invidious: "https://video.example/base" },
       })
+      expect((await readSettings())?.priorityInstances).toEqual({ invidious: "https://video.example/base" })
     } finally {
       await replaceSettings(initial)
     }

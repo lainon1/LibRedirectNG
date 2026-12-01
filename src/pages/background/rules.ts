@@ -1,8 +1,9 @@
-import { configuredInstances, serviceSettings } from "../../assets/javascripts/types.ts"
+import { configuredInstances, priorityInstance, serviceSettings } from "../../assets/javascripts/types.ts"
 import type { Config, RouteTarget, Settings } from "../../assets/javascripts/types.ts"
 import {
   effectiveRedirectType,
   exceptionUrl,
+  firstEligibleInstance,
   selectedFrontend,
   serviceTargets,
   staticDestination,
@@ -373,7 +374,8 @@ export function widgetScriptRules(config: Config, options: Settings, scope: Rule
 
   const instances = configuredInstances(options, settings.frontend) ?? []
   const localhost = !!service.frontends[settings.frontend]?.localhost && settings.instance === "localhost"
-  const destination = twitterEmbedInstance(settings.frontend, instances, localhost)
+  const preferred = priorityInstance(options, settings.frontend, instances)
+  const destination = twitterEmbedInstance(settings.frontend, instances, localhost, preferred)
   if (!destination) return []
 
   const excludedInitiatorDomains = [destination.hostname]
@@ -434,26 +436,33 @@ export function imageRules(config: Config, options: Settings, scope: RuleScope =
       continue
     }
 
-    const instance =
+    const rewrites = imageRewrites[frontend]
+    if (!rewrites?.length) continue
+    const preferred = priorityInstance(options, frontend, instanceList)
+    const destination =
       info?.localhost && settings.instance === "localhost"
-        ? `http://${frontend}.localhost:8080`
-        : instanceList.find(value => URL.canParse(value) && /^https?:/.test(value))
-    if (!instance) continue
-    const destination = new URL(instance)
-    if (destination.username || destination.password || destination.search || destination.hash) continue
+        ? new URL(`http://${frontend}.localhost:8080`)
+        : firstEligibleInstance(instanceList, preferred)
+    if (!destination) continue
     const base = destination.href.replace(/\/$/, "")
-    for (const [index, pattern, path, transform] of imageRewrites[frontend] ?? []) {
+    const rootInstance =
+      destination.pathname === "/"
+        ? destination
+        : preferred && rewrites.some(([, , , transform]) => transform === "removeSi")
+          ? firstEligibleInstance(instanceList, undefined, url => url.pathname === "/")
+          : undefined
+    for (const [index, pattern, path, transform] of rewrites) {
       const target = targets.get(index)
       if (!target) continue
       const filter = `^https?://${pattern}${pattern.endsWith("$") ? "" : ".*"}`
       let redirect: chrome.declarativeNetRequest.Redirect
       if (transform === "removeSi") {
-        if (destination.pathname !== "/") continue
+        if (!rootInstance) continue
         redirect = {
           transform: {
-            scheme: destination.protocol === "https:" ? "https" : "http",
-            host: destination.hostname,
-            port: destination.port,
+            scheme: rootInstance.protocol === "https:" ? "https" : "http",
+            host: rootInstance.hostname,
+            port: rootInstance.port,
             queryTransform: { removeParams: ["si"] },
           },
         }

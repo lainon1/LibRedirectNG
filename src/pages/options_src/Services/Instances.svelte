@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Settings, ServiceDefinition, PingCache, PingResult } from "../../../assets/javascripts/types.ts"
-  import { configuredInstances } from "../../../assets/javascripts/types.ts"
+  import { configuredInstances, priorityInstance } from "../../../assets/javascripts/types.ts"
   const browser = globalThis.chrome
 
   import Button from "../../components/Button.svelte"
@@ -32,6 +32,7 @@
   let directory = $state.raw<InstanceDirectory>()
   let redirects = $derived(directory?.list)
   let selectedInstances = $derived([...new Set(configuredInstances(settings, selectedFrontend) ?? [])])
+  let preferred = $derived(priorityInstance(settings, selectedFrontend, selectedInstances))
   let selectedSet = $derived(new Set(selectedInstances))
   let publicInstanceSet = $derived.by(() => {
     // eslint-disable-next-line svelte/prefer-svelte-reactivity -- Rebuilt when the public lists change.
@@ -272,6 +273,7 @@
 
 {#snippet instanceRow(instance: string, publicList: boolean)}
   {@const selected = selectedSet.has(instance)}
+  {@const isPreferred = preferred === instance}
   {@const action = browser.i18n.getMessage(selected ? "removeInstance" : "addInstance")}
   <div class="instance-row">
     <span>
@@ -296,21 +298,46 @@
       {#if pingCache?.[instance]?.value}
         <span style:color={pingCache[instance].color}>{pingCache[instance].value}</span>
       {/if}
-    </span>
-    <button
-      type="button"
-      class="add"
-      aria-label={browser.i18n.getMessage(selected ? "removeItem" : "addItem", instance)}
-      title={action}
-      onclick={() =>
-        selected ? removeInstance(instance) : options.updateList(selectedFrontend, current => [...current, instance])}
-    >
-      {#if selected}
-        <CloseIcon />
-      {:else}
-        <AddIcon />
+      {#if !publicList && isPreferred}
+        <span class="priority-label">{browser.i18n.getMessage("priorityInstanceLabel")}</span>
       {/if}
-    </button>
+    </span>
+    <div class="instance-row-actions">
+      {#if !publicList}
+        {@const label = browser.i18n.getMessage("useInstanceByDefault", instance)}
+        <button
+          type="button"
+          class="add priority"
+          aria-label={label}
+          title={label}
+          aria-pressed={isPreferred}
+          onclick={() => options.save("priorityInstances", isPreferred ? null : instance, selectedFrontend)}
+        >
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path
+              d="m12 3 2.8 5.6 6.2.9-4.5 4.4 1.1 6.1-5.6-2.9-5.6 2.9 1.1-6.1L3 9.5l6.2-.9L12 3Z"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      {/if}
+      <button
+        type="button"
+        class="add"
+        aria-label={browser.i18n.getMessage(selected ? "removeItem" : "addItem", instance)}
+        title={action}
+        onclick={() =>
+          selected ? removeInstance(instance) : options.updateList(selectedFrontend, current => [...current, instance])}
+      >
+        {#if selected}
+          <CloseIcon />
+        {:else}
+          <AddIcon />
+        {/if}
+      </button>
+    </div>
   </div>
 {/snippet}
 
@@ -326,6 +353,30 @@
   .instance-row :global(input) {
     inline-size: 100%;
     max-inline-size: 400px;
+  }
+
+  .instance-row-actions {
+    display: flex;
+    align-items: center;
+  }
+
+  .add.priority {
+    display: grid;
+    place-items: center;
+  }
+
+  .priority-label,
+  .priority[aria-pressed="true"] {
+    color: var(--active);
+  }
+
+  .priority-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .priority[aria-pressed="true"] svg {
+    fill: currentColor;
   }
 
   .add {

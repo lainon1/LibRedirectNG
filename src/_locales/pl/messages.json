@@ -483,5 +483,16 @@
     },
     "openEmbedsInFreeTube": {
         "message": "Otwieraj osadzone filmy w FreeTube"
+    },
+    "useInstanceByDefault": {
+        "message": "Używaj domyślnie instancji $INSTANCE$",
+        "placeholders": {
+            "instance": {
+                "content": "$1"
+            }
+        }
+    },
+    "priorityInstanceLabel": {
+        "message": "Domyślna instancja"
     }
 }

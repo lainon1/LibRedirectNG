@@ -32,7 +32,7 @@ import {
 } from "./targets.ts"
 import { instancePath } from "./utils.ts"
 import utils from "./utils.ts"
-import { configuredInstances, serviceSettings } from "./types.ts"
+import { configuredInstances, priorityInstance, serviceSettings } from "./types.ts"
 import type { Config, InstanceSwitchRequest, RequestType, Settings } from "./types.ts"
 
 function searchQuery(url: URL): string {
@@ -907,10 +907,11 @@ async function redirect(
     rewriteUrl = normalized
   }
   const instanceList = configuredInstances(options, frontend)
+  const preferred = priorityInstance(options, frontend, instanceList)
   const fixedInstance = info?.fixedInstance
   let randomInstance = fixedInstance
   if (type === "sub_frame" && isTwitterWidgetHost(url.hostname)) {
-    const instance = twitterEmbedInstance(frontend, instanceList ?? [], !!info?.localhost && localhost)
+    const instance = twitterEmbedInstance(frontend, instanceList ?? [], !!info?.localhost && localhost, preferred)
     if (instance) randomInstance = utils.protocolHost(instance)
   }
   if (!randomInstance && instanceList) {
@@ -918,7 +919,7 @@ async function redirect(
     else if (!instanceList.length) {
       return `${noInstanceOrigin}/?${new URLSearchParams({ frontend, url: url.href })}`
     } else {
-      randomInstance = utils.getRandomInstance(instanceList)
+      randomInstance = preferred ?? utils.getRandomInstance(instanceList)
     }
   }
   if (

@@ -460,5 +460,16 @@
     },
     "openEmbedsInFreeTube": {
         "message": "உட்பொதிக்கப்பட்ட காணொளிகளை FreeTube-இல் திற"
+    },
+    "useInstanceByDefault": {
+        "message": "$INSTANCE$ ஐ இயல்புநிலையாகப் பயன்படுத்தவும்",
+        "placeholders": {
+            "instance": {
+                "content": "$1"
+            }
+        }
+    },
+    "priorityInstanceLabel": {
+        "message": "இயல்புநிலை நிகழ்வு"
     }
 }

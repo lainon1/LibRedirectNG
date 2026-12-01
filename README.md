@@ -54,9 +54,17 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) for testing and reporting changes.
 - Supported GET navigations, including iframe navigations, are intercepted by Chromium rules and resolved through a local extension page using the upstream URL transformations. The intermediate page can affect navigation history, referrers, and which embeds are accepted by a site’s Content Security Policy.
 - Persisted navigation rules cover incognito-only services when a new private tab opens. The extension checks the tab's profile before choosing a destination. Regular tabs can bypass the local page once their tab rules are ready. Incognito-only image rules use the tab's session rules.
 - Image redirects use declarative rules for supported URL patterns and a single configured instance. Some image transformations require JavaScript, such as percent-encoding a complete source URL into a proxy query, and remain unavailable. RE2-compatible exceptions can apply to these rules, while the navigation engine supports the original JavaScript regex syntax.
-- 𝕏 post embeds use a widget script bundled with the extension. The iframe loads from the first configured HTTPS Nitter or Shitter instance that you select in Settings.
+- 𝕏 post embeds use a widget script bundled with the extension. Public embeds load from the default Nitter or Shitter instance if it uses HTTPS, or from the first saved HTTPS instance.
 - Non-GET navigation is passed through so form submissions retain their methods and bodies. Chromium may require a click to open a desktop frontend via its external protocol handler.
 - The address bar uses the `@libredirect` keyword. The upstream Chromium build’s default service and instance choices are preserved.
+
+## Default instance
+
+Select the star next to a saved instance in a service’s settings to use it by
+default. Each frontend can have its own default for automatic redirects and
+compatible images and embeds. You can still use **Switch Instance** for the
+current tab. Opening the original site again uses your default. Select the
+star again or remove the saved instance to clear the preference.
 
 ## Desktop video handlers
 

@@ -109,6 +109,7 @@ export async function getDefaults(): Promise<Settings> {
     fetchInstances: "github",
     redirectOnlyInIncognito: false,
     linkContextMenu: true,
+    priorityInstances: {},
   }
   for (const [service, definition] of Object.entries(config.services)) {
     options[service] = { ...definition.options }
@@ -248,6 +249,19 @@ export async function processUpdate(importedOptions?: unknown, beforeSave?: (set
         return false
       })
     }
+  }
+  if (Object.hasOwn(previous, "priorityInstances")) {
+    if (isRecord(previous.priorityInstances)) {
+      options.priorityInstances = Object.fromEntries(
+        Object.entries(previous.priorityInstances).flatMap(([frontend, value]) => {
+          const instance = typeof value === "string" && instanceUrl(value)
+          const list = options[frontend]
+          if (!instance || !Array.isArray(list)) return []
+          const normalized = utils.protocolHost(instance)
+          return list.includes(normalized) ? [[frontend, normalized]] : []
+        })
+      )
+    } else invalid("priorityInstances")
   }
   await beforeSave?.(options)
   await replaceSettings(options, { preserveInstanceHistory: !importing })

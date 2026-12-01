@@ -460,5 +460,16 @@
     },
     "openEmbedsInFreeTube": {
         "message": "Atvērt iegultos video lietotnē FreeTube"
+    },
+    "useInstanceByDefault": {
+        "message": "Izmantot $INSTANCE$ pēc noklusējuma",
+        "placeholders": {
+            "instance": {
+                "content": "$1"
+            }
+        }
+    },
+    "priorityInstanceLabel": {
+        "message": "Noklusējuma instance"
     }
 }

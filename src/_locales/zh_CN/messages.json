@@ -483,5 +483,16 @@
     },
     "openEmbedsInFreeTube": {
         "message": "在 FreeTube 中打开嵌入的视频"
+    },
+    "useInstanceByDefault": {
+        "message": "默认使用 $INSTANCE$",
+        "placeholders": {
+            "instance": {
+                "content": "$1"
+            }
+        }
+    },
+    "priorityInstanceLabel": {
+        "message": "默认实例"
     }
 }

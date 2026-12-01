@@ -483,5 +483,16 @@
     },
     "openEmbedsInFreeTube": {
         "message": "Открывать встроенные видео в FreeTube"
+    },
+    "useInstanceByDefault": {
+        "message": "Использовать $INSTANCE$ по умолчанию",
+        "placeholders": {
+            "instance": {
+                "content": "$1"
+            }
+        }
+    },
+    "priorityInstanceLabel": {
+        "message": "Экземпляр по умолчанию"
     }
 }

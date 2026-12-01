@@ -483,5 +483,16 @@
     },
     "openEmbedsInFreeTube": {
         "message": "Deschide videoclipurile încorporate în FreeTube"
+    },
+    "useInstanceByDefault": {
+        "message": "Folosește implicit $INSTANCE$",
+        "placeholders": {
+            "instance": {
+                "content": "$1"
+            }
+        }
+    },
+    "priorityInstanceLabel": {
+        "message": "Instanță implicită"
     }
 }

@@ -483,5 +483,16 @@
     },
     "openEmbedsInFreeTube": {
         "message": "Gömülü videoları FreeTube’da aç"
+    },
+    "useInstanceByDefault": {
+        "message": "Varsayılan olarak $INSTANCE$ örneğini kullan",
+        "placeholders": {
+            "instance": {
+                "content": "$1"
+            }
+        }
+    },
+    "priorityInstanceLabel": {
+        "message": "Varsayılan örnek"
     }
 }

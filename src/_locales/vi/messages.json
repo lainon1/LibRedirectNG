@@ -483,5 +483,16 @@
     },
     "openEmbedsInFreeTube": {
         "message": "Mở video nhúng bằng FreeTube"
+    },
+    "useInstanceByDefault": {
+        "message": "Dùng $INSTANCE$ theo mặc định",
+        "placeholders": {
+            "instance": {
+                "content": "$1"
+            }
+        }
+    },
+    "priorityInstanceLabel": {
+        "message": "Máy chủ mặc định"
     }
 }

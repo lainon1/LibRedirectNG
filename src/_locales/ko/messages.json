@@ -483,5 +483,16 @@
     },
     "openEmbedsInFreeTube": {
         "message": "삽입된 동영상을 FreeTube로 열기"
+    },
+    "useInstanceByDefault": {
+        "message": "$INSTANCE$를 기본 인스턴스로 사용",
+        "placeholders": {
+            "instance": {
+                "content": "$1"
+            }
+        }
+    },
+    "priorityInstanceLabel": {
+        "message": "기본 인스턴스"
     }
 }

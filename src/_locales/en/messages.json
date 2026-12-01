@@ -483,5 +483,16 @@
     },
     "openEmbedsInFreeTube": {
         "message": "Open embeds in FreeTube"
+    },
+    "useInstanceByDefault": {
+        "message": "Use $INSTANCE$ by default",
+        "placeholders": {
+            "instance": {
+                "content": "$1"
+            }
+        }
+    },
+    "priorityInstanceLabel": {
+        "message": "Default instance"
     }
 }

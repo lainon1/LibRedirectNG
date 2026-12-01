@@ -483,5 +483,16 @@
     },
     "openEmbedsInFreeTube": {
         "message": "Buka video yang disematkan di FreeTube"
+    },
+    "useInstanceByDefault": {
+        "message": "Gunakan $INSTANCE$ secara bawaan",
+        "placeholders": {
+            "instance": {
+                "content": "$1"
+            }
+        }
+    },
+    "priorityInstanceLabel": {
+        "message": "Instans bawaan"
     }
 }

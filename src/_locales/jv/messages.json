@@ -483,5 +483,16 @@
     },
     "openEmbedsInFreeTube": {
         "message": "Bukak video sing ditempel ing FreeTube"
+    },
+    "useInstanceByDefault": {
+        "message": "Gunakna $INSTANCE$ minangka gawan",
+        "placeholders": {
+            "instance": {
+                "content": "$1"
+            }
+        }
+    },
+    "priorityInstanceLabel": {
+        "message": "Instans gawan"
     }
 }

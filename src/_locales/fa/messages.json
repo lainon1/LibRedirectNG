@@ -460,5 +460,16 @@
     },
     "openEmbedsInFreeTube": {
         "message": "باز کردن ویدیوهای جاسازی‌شده در FreeTube"
+    },
+    "useInstanceByDefault": {
+        "message": "از $INSTANCE$ به‌صورت پیش‌فرض استفاده شود",
+        "placeholders": {
+            "instance": {
+                "content": "$1"
+            }
+        }
+    },
+    "priorityInstanceLabel": {
+        "message": "نمونهٔ پیش‌فرض"
     }
 }

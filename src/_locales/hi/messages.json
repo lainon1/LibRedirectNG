@@ -460,5 +460,16 @@
     },
     "openEmbedsInFreeTube": {
         "message": "एम्बेड किए गए वीडियो FreeTube में खोलें"
+    },
+    "useInstanceByDefault": {
+        "message": "डिफ़ॉल्ट रूप से $INSTANCE$ का उपयोग करें",
+        "placeholders": {
+            "instance": {
+                "content": "$1"
+            }
+        }
+    },
+    "priorityInstanceLabel": {
+        "message": "डिफ़ॉल्ट इंस्टेंस"
     }
 }

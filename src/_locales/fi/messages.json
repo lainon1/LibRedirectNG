@@ -483,5 +483,16 @@
     },
     "openEmbedsInFreeTube": {
         "message": "Avaa upotetut videot FreeTubessa"
+    },
+    "useInstanceByDefault": {
+        "message": "Käytä instanssia $INSTANCE$ oletuksena",
+        "placeholders": {
+            "instance": {
+                "content": "$1"
+            }
+        }
+    },
+    "priorityInstanceLabel": {
+        "message": "Oletusinstanssi"
     }
 }

@@ -62,6 +62,7 @@ export interface Settings extends Record<string, unknown> {
   fetchInstances: string
   redirectOnlyInIncognito: boolean
   linkContextMenu?: boolean
+  priorityInstances?: Record<string, string | null>
 }
 
 export type InstanceLists = Record<string, Record<string, string[]>>
@@ -81,6 +82,15 @@ export function serviceSettings(settings: Settings, service: string): ServiceSet
 export function configuredInstances(settings: Settings, frontend: string): string[] | undefined {
   const instances = settings[frontend]
   return Array.isArray(instances) ? instances : undefined
+}
+
+export function priorityInstance(
+  settings: Settings,
+  frontend: string,
+  instances = configuredInstances(settings, frontend)
+) {
+  const value = settings.priorityInstances?.[frontend]
+  return typeof value === "string" && instances?.includes(value) ? value : undefined
 }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {

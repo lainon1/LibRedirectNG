@@ -484,5 +484,16 @@
     },
     "openEmbedsInFreeTube": {
         "message": "فتح مقاطع الفيديو المضمّنة في FreeTube"
+    },
+    "useInstanceByDefault": {
+        "message": "استخدم $INSTANCE$ افتراضيًا",
+        "placeholders": {
+            "instance": {
+                "content": "$1"
+            }
+        }
+    },
+    "priorityInstanceLabel": {
+        "message": "الخادم الافتراضي"
     }
 }

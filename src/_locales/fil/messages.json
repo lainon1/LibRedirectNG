@@ -460,5 +460,16 @@
     },
     "openEmbedsInFreeTube": {
         "message": "Buksan ang mga naka-embed na video sa FreeTube"
+    },
+    "useInstanceByDefault": {
+        "message": "Gamitin ang $INSTANCE$ bilang default",
+        "placeholders": {
+            "instance": {
+                "content": "$1"
+            }
+        }
+    },
+    "priorityInstanceLabel": {
+        "message": "Default na instance"
     }
 }

@@ -181,14 +181,19 @@ export async function editSettingList(
   const before = new Set(settingList(snapshot.settings, section, field))
   const after = new Set(edit([...before]))
   const prefix = `${listKeyPrefix(snapshot.generation)}${section}/${field ?? ""}/`
-  const changes: Record<string, boolean> = {}
+  const changes: Record<string, boolean | null> = {}
   // Store membership independently so overlapping edits of different items
   // can merge even when they originate in different extension contexts.
   for (const value of after) if (!before.has(value)) changes[prefix + value] = true
   for (const value of before) if (!after.has(value)) changes[prefix + value] = false
   if (Object.keys(changes).length === 0) return
+  const priority = field === undefined ? snapshot.settings.priorityInstances?.[section] : undefined
+  if (priority && (!after.has(priority) || !before.has(priority))) {
+    changes[`${patchPrefix(snapshot.generation)}priorityInstances/${section}`] = null
+  }
   if (validate) {
-    await validate(applyListPatches(snapshot.settings, Object.entries(changes), snapshot.generation))
+    const pending = Object.fromEntries(Object.entries(changes).map(([key, newValue]) => [key, { newValue }]))
+    await validate(applySettingsChanges(snapshot.settings, pending, snapshot.generation))
   }
   await storage.set(changes)
 }

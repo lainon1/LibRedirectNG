@@ -483,5 +483,16 @@
     },
     "openEmbedsInFreeTube": {
         "message": "埋め込み動画を FreeTube で開く"
+    },
+    "useInstanceByDefault": {
+        "message": "$INSTANCE$ を既定のインスタンスにする",
+        "placeholders": {
+            "instance": {
+                "content": "$1"
+            }
+        }
+    },
+    "priorityInstanceLabel": {
+        "message": "既定のインスタンス"
     }
 }

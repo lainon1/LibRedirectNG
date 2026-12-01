@@ -483,5 +483,16 @@
     },
     "openEmbedsInFreeTube": {
         "message": "Åpne innebygde videoer i FreeTube"
+    },
+    "useInstanceByDefault": {
+        "message": "Bruk $INSTANCE$ som standard",
+        "placeholders": {
+            "instance": {
+                "content": "$1"
+            }
+        }
+    },
+    "priorityInstanceLabel": {
+        "message": "Standardinstans"
     }
 }

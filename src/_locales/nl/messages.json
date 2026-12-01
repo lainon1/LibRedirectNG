@@ -483,5 +483,16 @@
     },
     "openEmbedsInFreeTube": {
         "message": "Ingesloten video’s openen in FreeTube"
+    },
+    "useInstanceByDefault": {
+        "message": "$INSTANCE$ standaard gebruiken",
+        "placeholders": {
+            "instance": {
+                "content": "$1"
+            }
+        }
+    },
+    "priorityInstanceLabel": {
+        "message": "Standaardinstantie"
     }
 }

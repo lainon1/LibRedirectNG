@@ -460,5 +460,16 @@
     },
     "openEmbedsInFreeTube": {
         "message": "Beágyazott videók megnyitása a FreeTube-ban"
+    },
+    "useInstanceByDefault": {
+        "message": "A(z) $INSTANCE$ használata alapértelmezettként",
+        "placeholders": {
+            "instance": {
+                "content": "$1"
+            }
+        }
+    },
+    "priorityInstanceLabel": {
+        "message": "Alapértelmezett példány"
     }
 }
