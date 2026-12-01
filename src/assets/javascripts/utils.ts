@@ -3,8 +3,6 @@ import { readSettings } from "./settings.ts"
 import type { Config, InstanceBlacklist, InstanceChallenge, InstanceLists, PingCache } from "./types.ts"
 import { isRecord } from "./types.ts"
 
-const browser = globalThis.chrome
-
 function getRandomInstance<T>(instances: readonly T[]): T | undefined {
   return instances[~~(instances.length * Math.random())]
 }
@@ -52,7 +50,7 @@ function getConfig() {
 }
 
 async function getPingCache(): Promise<PingCache> {
-  const { pingCache } = await browser.storage.local.get("pingCache")
+  const { pingCache } = await globalThis.chrome.storage.local.get("pingCache")
   return (pingCache as PingCache | undefined) ?? {}
 }
 
@@ -66,6 +64,23 @@ export type InstanceDirectory = {
   list: InstanceLists
   blacklist?: InstanceBlacklist
   updatedAt: number
+}
+
+async function readDirectory(cache: Cache | undefined, url: string): Promise<InstanceDirectory | undefined> {
+  const response = await cache?.match(url)
+  if (!response) return
+  const data: unknown = await response.json()
+  if (isRecord(data) && isRecord(data.list) && typeof data.updatedAt === "number") return data as InstanceDirectory
+}
+
+async function getCachedInstanceDirectory(source: string) {
+  if (source !== "github" && source !== "codeberg") return
+  try {
+    const cache = await globalThis.caches?.open("public-instances-v1")
+    return await readDirectory(cache, `${instanceSources[source]}/data.json`)
+  } catch {
+    // Some private contexts do not expose the cache.
+  }
 }
 
 async function fetchInstancesFile(url: string, { refresh, signal }: DirectoryRequest) {
@@ -92,7 +107,8 @@ function normalizeInstanceList(raw: Record<string, unknown>) {
     for (const [name, urls] of Object.entries(network)) {
       if (!Object.hasOwn(bundledConfig.networks, name) || !Array.isArray(urls)) continue
       if (!groups.has(name)) groups.set(name, new Set())
-      for (const value of urls) {
+      const values: unknown[] = urls
+      for (const value of values) {
         const url = typeof value === "string" ? instanceUrl(value) : undefined
         if (!url || url.username || url.password || url.hostname.endsWith(".loki")) continue
         const group = url.hostname.endsWith(".ygg") ? "ygg" : name
@@ -115,7 +131,8 @@ function normalizeBlacklist(raw: Record<string, unknown> | undefined): InstanceB
     const urls = raw[provider]
     if (!Array.isArray(urls)) continue
     const instances = new Set<string>()
-    for (const value of urls) {
+    const values: unknown[] = urls
+    for (const value of values) {
       const url = typeof value === "string" ? instanceUrl(value) : undefined
       if (url) instances.add(protocolHost(url))
     }
@@ -136,8 +153,7 @@ async function getInstanceDirectory(
   try {
     // Keep the directory outside storage.local so settings reads stay small.
     cache = await globalThis.caches?.open("public-instances-v1")
-    const response = await cache?.match(url)
-    if (response) previous = (await response.json()) as InstanceDirectory
+    previous = await readDirectory(cache, url)
   } catch {
     // CacheStorage can be unavailable in some browsing contexts.
   }
@@ -309,6 +325,7 @@ export default {
   getRandomInstance,
   protocolHost,
   getInstanceDirectory,
+  getCachedInstanceDirectory,
   getConfig,
   getOptions: readSettings,
   getPingCache,

@@ -462,5 +462,17 @@
                 "content": "$1"
             }
         }
+    },
+    "linkContextMenu": {
+        "message": "Visa LibRedirectNG-åtgärder i länkarnas snabbmeny"
+    },
+    "desktopProtocolTemplate": {
+        "message": "URI-mall för skrivbordsappen"
+    },
+    "invalidDesktopProtocol": {
+        "message": "Ange en registrerad app-URI med en {url}-platshållare."
+    },
+    "openEmbedsInFreeTube": {
+        "message": "Öppna inbäddade videor i FreeTube"
     }
 }

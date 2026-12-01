@@ -40,7 +40,9 @@ if (firefox) {
 }
 
 const background = await Bun.build({
-  entrypoints: ["background", "redirect", "clipboard"].map(name => `src/pages/background/${name}.ts`),
+  entrypoints: ["background", "redirect", "clipboard", "twitter-widgets"].map(
+    name => `src/pages/background/${name}.ts`
+  ),
   outdir: join(output, "pages", "background"),
   naming: "[name].[ext]",
   target: "browser",

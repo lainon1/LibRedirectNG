@@ -462,5 +462,17 @@
                 "content": "$1"
             }
         }
+    },
+    "linkContextMenu": {
+        "message": "Show LibRedirectNG actions in the link context menu"
+    },
+    "desktopProtocolTemplate": {
+        "message": "Desktop app URI template"
+    },
+    "invalidDesktopProtocol": {
+        "message": "Enter a registered app URI with one {url} placeholder."
+    },
+    "openEmbedsInFreeTube": {
+        "message": "Open embeds in FreeTube"
     }
 }

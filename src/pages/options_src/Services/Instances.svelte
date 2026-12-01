@@ -97,17 +97,12 @@
     invalidInstance = !url
     if (!url) return
     const instance = utils.protocolHost(url)
-    if (!selectedInstances.includes(instance)) {
-      await options.save(selectedFrontend, [...selectedInstances, instance])
-    }
+    await options.updateList(selectedFrontend, current => [...current, instance])
     addInstanceValue = ""
   }
 
   function removeInstance(instance: string) {
-    void options.save(
-      selectedFrontend,
-      selectedInstances.filter(value => value !== instance)
-    )
+    void options.updateList(selectedFrontend, current => current.filter(value => value !== instance))
   }
 
   let autoPicking = $state(false)
@@ -151,8 +146,7 @@
           const clearnet = (redirects?.[frontend]?.clearnet ?? []).filter(instance => !selected.has(instance))
           const instance = await utils.autoPickInstance(clearnet)
           if (instance) {
-            const latest = configuredInstances(settings, frontend) ?? []
-            if (!latest.includes(instance)) await options.save(frontend, [...latest, instance])
+            await options.updateList(frontend, current => [...current, instance])
           } else if (selectedFrontend === frontend) {
             failedFrontend = frontend
           }
@@ -173,7 +167,7 @@
   <div class="list-heading">
     <h3>{browser.i18n.getMessage("selectedInstances")}</h3>
     <button
-      onclick={() => options.save(selectedFrontend, [])}
+      onclick={() => options.updateList(selectedFrontend, () => [])}
       class="add"
       disabled={selectedInstances.length === 0}
       aria-label={browser.i18n.getMessage("clearSelectedInstances")}
@@ -246,7 +240,7 @@
           <Row>
             <Button
               disabled={network.urls.every(instance => selectedSet.has(instance))}
-              onclick={() => options.save(selectedFrontend, [...new Set([...selectedInstances, ...network.urls])])}
+              onclick={() => options.updateList(selectedFrontend, current => [...current, ...network.urls])}
               >{browser.i18n.getMessage("addAllInstances")}</Button
             >
           </Row>
@@ -296,7 +290,7 @@
       aria-label={browser.i18n.getMessage(selected ? "removeItem" : "addItem", instance)}
       title={action}
       onclick={() =>
-        selected ? removeInstance(instance) : options.save(selectedFrontend, [...selectedInstances, instance])}
+        selected ? removeInstance(instance) : options.updateList(selectedFrontend, current => [...current, instance])}
     >
       {#if selected}
         <CloseIcon />

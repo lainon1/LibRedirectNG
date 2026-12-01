@@ -1,12 +1,23 @@
 import { getDefaults, initDefaults, processUpdate } from "./preferences.ts"
-import { addressToLatLng, appleMapUrl, mapCentre, mapPosition, parseCoordinates } from "./maps.ts"
+import { customDesktopDestination, desktopVideoSource } from "./desktop-apps.ts"
+import {
+  addressToLatLng,
+  appleMapUrl,
+  decodeMapText,
+  googleMapPin,
+  mapCentre,
+  mapPosition,
+  parseCoordinates,
+} from "./maps.ts"
 import {
   canRedirect,
   findServiceFrontend,
   instanceSwitchPlan,
   originalUrl,
   planRedirect,
+  previousInstanceRequest,
   regexArray,
+  soundCloudWidgetTarget,
   tabActions,
 } from "./service-selection.ts"
 import {
@@ -21,7 +32,7 @@ import {
 } from "./targets.ts"
 import { instancePath } from "./utils.ts"
 import utils from "./utils.ts"
-import { configuredInstances } from "./types.ts"
+import { configuredInstances, serviceSettings } from "./types.ts"
 import type { Config, InstanceSwitchRequest, RequestType, Settings } from "./types.ts"
 
 function searchQuery(url: URL): string {
@@ -206,7 +217,7 @@ async function rewrite(
         const name = key === "sl" ? "source" : key === "tl" ? "target" : key === "text" ? "q" : key
         query.append(name, value)
       }
-      return `${randomInstance}/${query.size ? "?" + query : ""}`
+      return query.size ? `${randomInstance}/?${query.toString()}` : `${randomInstance}/`
     }
     case "cartes":
     case "wikimapia": {
@@ -246,45 +257,39 @@ async function rewrite(
             bicycling: "fossgis_osrm_bike",
             transit: "fossgis_osrm_car", // not implemented on OSM, default to car.
           }
-          prefs.engine = String(travelModes[url.searchParams.get("travelmode") ?? ""])
+          const mode = url.searchParams.get("travelmode") ?? ""
+          if (Object.hasOwn(travelModes, mode)) prefs.engine = travelModes[mode]
         }
         const regex1 = /\/dir\/([^@/]+)\/([^@/]+)\/@-?\d[0-9.]*,-?\d[0-9.]*,\d{1,2}[.z]/.exec(url.pathname)
         const regex2 = /\/dir\/([^@/]+)\//.exec(url.pathname)
-        if (regex1) {
-          // https://www.google.com/maps/dir/92+Rue+Moncey,+69003+Lyon,+France/M%C3%A9dip%C3%B4le+Lyon-Villeurbanne/@45.760254,4.8486298,13z?travelmode=bicycling
-          const origin = (await addressToLatLng(decodeURIComponent(regex1[1]))).coordinate ?? ""
-          const destination = (await addressToLatLng(decodeURIComponent(regex1[2]))).coordinate ?? ""
-          prefs.route = `${origin};${destination}`
-        } else if (regex2) {
-          // https://www.google.com/maps/dir/92+Rue+Moncey,+69003+Lyon,+France/@45.760254,4.8486298,13z?travelmode=bicycling
-          const origin = (await addressToLatLng(decodeURIComponent(regex2[1]))).coordinate ?? ""
-          prefs.route = `${origin};`
-        } else {
-          // https://www.google.com/maps/dir/?api=1&origin=Space+Needle+Seattle+WA&destination=Pike+Place+Market+Seattle+WA&travelmode=bicycling
-          const origin = (await addressToLatLng(url.searchParams.get("origin"))).coordinate ?? ""
-          const destination = (await addressToLatLng(url.searchParams.get("destination"))).coordinate ?? ""
-          prefs.route = `${origin};${destination}`
-        }
+        const originQuery = regex1 || regex2 ? decodeMapText((regex1 ?? regex2)![1]) : url.searchParams.get("origin")
+        const destinationQuery = regex1 ? decodeMapText(regex1[2]) : regex2 ? null : url.searchParams.get("destination")
+        if (originQuery === undefined || destinationQuery === undefined || (!originQuery && !destinationQuery)) return
+        const origin = (await addressToLatLng(originQuery)).coordinate
+        if (originQuery && !origin) return
+        const destination =
+          originQuery === destinationQuery ? origin : (await addressToLatLng(destinationQuery)).coordinate
+        if (destinationQuery && !destination) return
+        prefs.route = `${origin ?? ""};${destination ?? ""}`
         return `${randomInstance}/directions?${utils.prefsEncoded(prefs)}${fragment}`
       }
 
-      const place = /\/place\/(.*?)\//.exec(url.pathname)
+      const pin = googleMapPin(url)
+      if (pin) {
+        const params = new URLSearchParams({ mlat: String(pin.lat), mlon: String(pin.lon) })
+        return `${randomInstance}/?${params}#map=${centre?.zoom ?? "17"}/${pin.lat}/${pin.lon}`
+      }
+      const place = /\/place\/([^/]+)(?:\/|$)/.exec(url.pathname)
       if (place) {
         // https://www.google.com/maps/place/H%C3%B4tel+de+Londres+Eiffel/@40.9845265,28.7081268,14z
-        const query = place[1]
-        return `${randomInstance}/search?query=${query}${fragment}`
+        const query = decodeMapText(place[1])
+        return query ? `${randomInstance}/search?${new URLSearchParams({ query })}${fragment}` : undefined
       }
 
-      if (url.searchParams.has("ll")) {
-        // https://maps.google.com/?ll=38.882147,-76.99017
-        const [mlat, mlon] = url.searchParams.get("ll")!.split(",")
-        return `${randomInstance}/search?query=${mlat}%2C${mlon}`
-      }
-
-      if (url.searchParams.has("viewpoint")) {
-        // https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.857832,2.295226&heading=-45&pitch=38&fov=80
-        const [mlat, mlon] = url.searchParams.get("viewpoint")!.split(",")
-        return `${randomInstance}/search?query=${mlat}%2C${mlon}`
+      const location = url.searchParams.get("ll") ?? url.searchParams.get("viewpoint")
+      if (location !== null) {
+        const point = parseCoordinates(location)
+        return point ? `${randomInstance}/search?query=${point.lat}%2C${point.lon}` : undefined
       }
 
       const query = utils.getQuery(url)
@@ -326,13 +331,13 @@ async function rewrite(
         const regex1 = /\/dir\/([^@/]+)\/([^@/]+)\/@-?\d[0-9.]*,-?\d[0-9.]*,\d{1,2}[.z]/.exec(url.pathname)
         const regex2 = /\/dir\/([^@/]+)\//.exec(url.pathname)
         if (regex1) {
-          const origin = (await addressToLatLng(decodeURIComponent(regex1[1]))).coordinate ?? ""
+          const origin = (await addressToLatLng(decodeMapText(regex1[1]))).coordinate ?? ""
           if (origin) {
             const [lat, lon] = origin.split(",")
             return `geo:${lat},${lon}?z=15`
           }
         } else if (regex2) {
-          const origin = (await addressToLatLng(decodeURIComponent(regex2[1]))).coordinate ?? ""
+          const origin = (await addressToLatLng(decodeMapText(regex2[1]))).coordinate ?? ""
           if (origin) {
             const [lat, lon] = origin.split(",")
             return `geo:${lat},${lon}?z=15`
@@ -347,10 +352,12 @@ async function rewrite(
         return fallback
       }
 
-      const place = /\/place\/(.*?)\//.exec(url.pathname)
+      const pin = googleMapPin(url)
+      if (pin) return `geo:${pin.lat},${pin.lon}?z=${centre?.zoom ?? "17"}`
+      const place = /\/place\/([^/]+)(?:\/|$)/.exec(url.pathname)
       if (place) {
         const query = place[1]
-        const { coordinate } = await addressToLatLng(decodeURIComponent(query))
+        const { coordinate } = await addressToLatLng(decodeMapText(query))
         if (coordinate) {
           const [lat, lon] = coordinate.split(",")
           return `geo:${lat},${lon}?z=15`
@@ -358,26 +365,10 @@ async function rewrite(
         return fallback
       }
 
-      if (url.searchParams.has("ll")) {
-        const [mlat, mlon] = url.searchParams.get("ll")!.split(",")
-        return `geo:${mlat},${mlon}?z=15`
-      }
-
-      if (url.searchParams.has("viewpoint")) {
-        const [mlat, mlon] = url.searchParams.get("viewpoint")!.split(",")
-        return `geo:${mlat},${mlon}?z=15`
-      }
-
-      if (url.searchParams.has("q")) {
-        const qParam = url.searchParams.get("q")
-        const coordMatch = qParam?.match(/^(-?\d+\.?\d*),(-?\d+\.?\d*)/)
-        if (coordMatch) {
-          const [, lat, lon] = coordMatch
-          return `geo:${lat},${lon}?z=15`
-        }
-      }
-
-      return fallback
+      const point = parseCoordinates(
+        url.searchParams.get("ll") ?? url.searchParams.get("viewpoint") ?? url.searchParams.get("q")?.split("(", 1)[0]
+      )
+      return point ? `geo:${point.lat},${point.lon}?z=15` : fallback
     }
     case "phantom":
     case "breezeWiki": {
@@ -407,6 +398,7 @@ async function rewrite(
       if (url.href.search(/^https?:\/{2}(?:[im]\.)?stack\./) > -1)
         return `${randomInstance}/stack${url.pathname}${url.search}`
       return `${randomInstance}${url.pathname}${url.search}`
+    case "downdoot":
     case "redlib":
     case "libreddit": {
       const subdomain = url.hostname.match(/^(?:((?:external-)?preview|i)\.)?redd\.it/)
@@ -526,6 +518,7 @@ async function rewrite(
       if (url.hostname == "gist.github.com") return `${randomInstance}/gist${url.pathname}${url.search}`
       if (url.hostname == "raw.githubusercontent.com") return `${randomInstance}/raw${url.pathname}${url.search}`
       return `${randomInstance}${url.pathname}${url.search}`
+    case "mikuInvidiousApicalshark":
     case "mikuInvidious":
       if (url.hostname == "space.bilibili.com") return `${randomInstance}/space${url.pathname}${url.search}`
       return `${randomInstance}${url.pathname}${url.search}`
@@ -606,10 +599,11 @@ async function rewrite(
       }
       return `${randomInstance}${url.pathname}${url.search}`
     }
+    case "vividMusic":
     case "vivid":
     case "typetype":
     case "typetypeMusic": {
-      const vivid = frontend === "vivid"
+      const vivid = frontend === "vivid" || frontend === "vividMusic"
       if (!vivid && type === "sub_frame") return
       url.searchParams.delete("si")
       if (url.hostname === "youtu.be" || url.hostname === "www.youtu.be") {
@@ -716,6 +710,7 @@ async function rewrite(
       if (url.pathname == "/") return randomInstance
       return `${randomInstance}?url=${encodeURIComponent(url.href)}`
     case "twitterViewer":
+    case "teapot":
       return `${randomInstance}${url.pathname}${twitterQuery(url)}${url.hash}`
     case "shitter":
     case "nitter": {
@@ -735,10 +730,6 @@ async function rewrite(
       }
       if (url.pathname.split("/").includes("tweets"))
         return `${randomInstance}${url.pathname.replace("/tweets", "")}${search}`
-      if (url.host == "t.co") {
-        if (url.pathname == "/") return randomInstance
-        return `${randomInstance}/t.co${url.pathname}`
-      }
       return `${randomInstance}${url.pathname}${search}#m`
     }
     case "priviblur": {
@@ -839,6 +830,11 @@ async function rewrite(
       return staticDestination(frontend)
 
     case "soundcloak":
+      if (url.hostname === "w.soundcloud.com") {
+        const track = soundCloudWidgetTarget(url)
+        if (track) return `${randomInstance}/w/player?${new URLSearchParams({ url: track })}`
+        return
+      }
       if (url.pathname.startsWith("/feed") || url.pathname.startsWith("/stream")) {
         // this feature requires authentication and is unsupported, so just redirect to main page
         return randomInstance
@@ -897,6 +893,19 @@ async function redirect(
   const plan = planRedirect(url, type, documentUrl, incognito, forceRedirection, options, config)
   if (!plan || plan === "CANCEL") return plan
   const { frontend, info, localhost } = plan
+  const youtube = serviceSettings(options, "youtube")
+  if (type === "main_frame" && frontend === "customDesktopApp") {
+    return customDesktopDestination(url, youtube?.desktopProtocol)
+  }
+  if (type === "main_frame" && frontend === "mpv") {
+    const source = desktopVideoSource(url)
+    if (source) return `mpv://${encodeURIComponent(source)}`
+    return
+  }
+  if (type === "sub_frame" && youtube?.openEmbedsInFreeTube && regexArray("youtube", url, config, options)) {
+    const video = /^\/embed\/([\w-]{11})\/?$/.exec(url.pathname)
+    if (video) return `freetube:https://www.youtube.com/watch?v=${video[1]}`
+  }
   let rewriteUrl = url
   if (url.hostname === "maps.apple.com" || url.hostname === "www.maps.apple.com") {
     const normalized = appleMapUrl(url, frontend)
@@ -920,9 +929,11 @@ async function redirect(
   }
   if (
     originUrl &&
-    (fixedInstance ? instancePath(originUrl, fixedInstance) !== undefined : instanceList?.includes(originUrl.origin))
+    (fixedInstance
+      ? instancePath(originUrl, fixedInstance) !== undefined
+      : instanceList?.some(instance => URL.parse(instance)?.origin === originUrl.origin))
   )
-    return type === "main_frame" ? "BYPASSTAB" : null
+    return null
   return rewrite(rewriteUrl, originUrl, frontend, randomInstance, type, config)
 }
 
@@ -945,7 +956,11 @@ async function computeServiceFrontend(url: URL): Promise<{ service: string; fron
 
 async function switchInstance(url: URL, request: InstanceSwitchRequest = {}) {
   const [options, config] = await Promise.all([utils.getOptions(), utils.getConfig()])
-  if (options) return instanceSwitchPlan(url, options, config, request)
+  if (!options) return
+  const direct = instanceSwitchPlan(url, options, config, request)
+  if (direct || request.service) return direct
+  const known = await previousInstanceRequest(url, options, config)
+  if (known) return instanceSwitchPlan(url, options, config, known)
 }
 
 async function reverse(url: URL): Promise<string | undefined> {

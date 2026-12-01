@@ -1,3 +1,5 @@
+import { isRecord } from "./types.ts"
+
 const coordinatePair = /^\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+))\s*,\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+))\s*$/
 
 export function parseCoordinates(value?: string | null) {
@@ -13,6 +15,14 @@ export function mapCentre(url: URL) {
   const point = parseCoordinates(path?.[1] ?? url.searchParams.get("center"))
   const zoom = path?.[2] ?? url.searchParams.get("zoom") ?? "17"
   if (point && /^\d{1,2}$/.test(zoom)) return { ...point, zoom }
+}
+
+export function googleMapPin(url: URL) {
+  if (!url.pathname.includes("/place/")) return
+  const data = url.searchParams.get("data") ?? url.pathname
+  // Place data encodes the pin separately from the camera's @lat,lon position.
+  const marker = /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)(?=!|\/|$)/.exec(data)
+  if (marker) return parseCoordinates(`${marker[1]},${marker[2]}`)
 }
 
 export function appleMapUrl(url: URL, frontend: string) {
@@ -57,11 +67,21 @@ export function appleMapUrl(url: URL, frontend: string) {
 }
 
 export function mapPosition(url: URL) {
+  const pin = googleMapPin(url)
+  if (pin) return { ...pin, zoom: mapCentre(url)?.zoom ?? "17" }
   const centre = mapCentre(url)
   if (centre) return centre
   const query = url.searchParams
   const point = parseCoordinates(query.get("ll") ?? query.get("viewpoint") ?? query.get("q") ?? query.get("query"))
   if (point) return { ...point, zoom: "17" }
+}
+
+export function decodeMapText(value: string) {
+  try {
+    return decodeURIComponent(value.replaceAll("+", " "))
+  } catch {
+    return undefined
+  }
 }
 
 export async function addressToLatLng(address?: string | null): Promise<{ coordinate?: string; boundingbox?: string }> {
@@ -84,15 +104,24 @@ export async function addressToLatLng(address?: string | null): Promise<{ coordi
       signal: AbortSignal.timeout(5000),
     })
     if (response.ok) {
-      const [result] = (await response.json()) as {
-        lat: string
-        lon: string
-        boundingbox: [string, string, string, string]
-      }[]
-      if (result) {
-        const [south, north, west, east] = result.boundingbox
-        return { coordinate: `${result.lat},${result.lon}`, boundingbox: `${west},${north},${east},${south}` }
+      const results: unknown = await response.json()
+      const result: unknown = Array.isArray(results) ? results[0] : undefined
+      if (!isRecord(result) || typeof result.lat !== "string" || typeof result.lon !== "string") return {}
+      const coordinate = `${result.lat},${result.lon}`
+      if (!parseCoordinates(coordinate)) return {}
+      const bounds: unknown[] = Array.isArray(result.boundingbox) ? result.boundingbox : []
+      const [south, north, west, east] = bounds
+      if (
+        typeof south === "string" &&
+        typeof north === "string" &&
+        typeof west === "string" &&
+        typeof east === "string" &&
+        parseCoordinates(`${south},${west}`) &&
+        parseCoordinates(`${north},${east}`)
+      ) {
+        return { coordinate, boundingbox: `${west},${south},${east},${north}` }
       }
+      return { coordinate }
     }
   } catch {
     return {}

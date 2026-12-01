@@ -1,7 +1,7 @@
 {
   "name": "__MSG_extensionName__",
   "description": "__MSG_extensionDescription__",
-  "version": "3.5.1.15",
+  "version": "3.5.1.16",
   "manifest_version": 3,
   "background": {
     "service_worker": "pages/background/background.js",
@@ -76,7 +76,7 @@
   },
   "web_accessible_resources": [
     {
-      "resources": ["pages/background/redirect.html"],
+      "resources": ["pages/background/redirect.html", "pages/background/twitter-widgets.js"],
       "matches": ["http://*/*", "https://*/*"]
     }
   ]

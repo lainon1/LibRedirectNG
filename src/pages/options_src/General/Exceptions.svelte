@@ -19,11 +19,7 @@
   let inputPlaceholder = $derived(inputType === "url" ? "https://www.google.com" : "https?://(www.|)youtube.com/")
 
   function removeException(field: "url" | "regex", exception: string) {
-    void options.save(
-      "exceptions",
-      settings.exceptions[field].filter(value => value !== exception),
-      field
-    )
+    void options.updateList("exceptions", current => current.filter(value => value !== exception), field)
   }
 
   async function addException() {
@@ -49,11 +45,9 @@
       }
     }
     if (!settings.exceptions[field].includes(value)) {
-      const entries = [...settings.exceptions[field], value]
       saving = true
       try {
-        await validateRuleBudget({ ...settings, exceptions: { ...settings.exceptions, [field]: entries } })
-        await options.save("exceptions", entries, field)
+        await options.updateList("exceptions", current => [...current, value], field, validateRuleBudget)
       } catch (error) {
         inputError = error instanceof Error ? error.message : String(error)
         return

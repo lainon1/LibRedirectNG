@@ -1,3 +1,4 @@
+import { desktopVideoTargets } from "./desktop-apps.ts"
 import { configuredInstances, serviceSettings } from "./types.ts"
 import { instanceUrl } from "./utils.ts"
 import type {
@@ -64,7 +65,9 @@ export function serviceTargets(
   frontend?: string
 ) {
   const metadata = frontend ? definition.frontends[frontend] : undefined
-  const entries = metadata?.targets ?? definition.targets
+  if (frontend === "customDesktopApp" && !settings?.desktopProtocol) return []
+  const desktopVideo = frontend === "mpv" || frontend === "customDesktopApp"
+  const entries = desktopVideo ? desktopVideoTargets : (metadata?.targets ?? definition.targets)
   let targets = normalizedTargets.get(entries)
   if (!targets) {
     targets = entries.map((entry, index) => ({
@@ -76,10 +79,21 @@ export function serviceTargets(
   if (!frontend) return targets
   const excluded = service === "search" && settings?.redirectGoogle ? undefined : metadata?.excludeTargets
   const disableTwimg = service === "twitter" && settings?.disableTwimg
-  if (!excluded?.length && !disableTwimg) return targets
-  return targets.filter(
-    ({ index, target }) => !excluded?.includes(index) && !(disableTwimg && target.pattern.includes("twimg"))
-  )
+  if (excluded?.length || disableTwimg) {
+    targets = targets.filter(
+      ({ index, target }) => !excluded?.includes(index) && !(disableTwimg && target.pattern.includes("twimg"))
+    )
+  }
+  const exclusions = metadata?.targetExclusions
+  if (!exclusions) return targets
+  return targets.map(entry => {
+    const extra = exclusions[entry.index]
+    if (!extra?.length) return entry
+    return {
+      index: entry.index,
+      target: { ...entry.target, excludeUrls: [...(entry.target.excludeUrls ?? []), ...extra] },
+    }
+  })
 }
 
 export function effectiveRedirectType(definition: ServiceDefinition, settings: ServiceSettings): RedirectType {
@@ -135,6 +149,7 @@ export function ruleRevision(config: Config, options: Settings) {
       settings.enabled,
       settings.frontend,
       settings.embedFrontend,
+      !!settings.desktopProtocol,
       settings.redirectType,
       settings.unsupportedUrls,
       settings.redirectOnlyInIncognito,

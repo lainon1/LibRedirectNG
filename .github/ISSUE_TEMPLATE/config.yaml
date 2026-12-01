@@ -2,5 +2,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Docs
-    url: https://libredirect.manerakai.com/docs.html
-    about: Documentation
+    url: https://github.com/lainon1/LibRedirectNG#readme
+    about: LibRedirectNG documentation
+  - name: Security reporting
+    url: https://github.com/lainon1/LibRedirectNG/security/policy
+    about: Private reporting instructions for security issues

@@ -14,6 +14,7 @@
   const themeLabel = browser.i18n.getMessage("theme") || "Theme"
   const instanceSourceLabel = browser.i18n.getMessage("fetchPublicInstances") || "Fetch public instances"
   const incognitoLabel = browser.i18n.getMessage("redirectOnlyInIncognito") || "Redirect Only in Incognito"
+  const linkMenuLabel = browser.i18n.getMessage("linkContextMenu")
 </script>
 
 <div class="sections">
@@ -59,6 +60,16 @@
         checked={settings.redirectOnlyInIncognito}
         onchange={e => {
           void options.save("redirectOnlyInIncognito", e.currentTarget.checked)
+        }}
+      />
+    </Row>
+    <Row>
+      <Label>{linkMenuLabel}</Label>
+      <Checkbox
+        aria-label={linkMenuLabel}
+        checked={settings.linkContextMenu !== false}
+        onchange={event => {
+          void options.save("linkContextMenu", event.currentTarget.checked)
         }}
       />
     </Row>

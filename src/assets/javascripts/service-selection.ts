@@ -1,7 +1,30 @@
 import { effectiveRedirectType, matchesTarget, redditImageHost, selectedFrontend, serviceTargets } from "./targets.ts"
 import { configuredInstances, serviceSettings } from "./types.ts"
-import type { Config, InstanceSwitchRequest, RequestType, Settings } from "./types.ts"
-import { findInstance, instancePath } from "./utils.ts"
+import type { Config, InstanceLists, InstanceSwitchRequest, RequestType, Settings } from "./types.ts"
+import { removedInstances } from "./settings.ts"
+import utils, { findInstance, instancePath } from "./utils.ts"
+
+// These frontends keep the original URL in a query parameter instead of the path.
+const embeddedUrlFrontends = new Set(["skyview", "tuboSoundcloud", "tuboYoutube"])
+
+export function soundCloudWidgetTarget(url: URL) {
+  const track = URL.parse(url.searchParams.get("url") ?? "")
+  if (!track || !["https:", "http:"].includes(track.protocol) || track.username || track.password || track.port) return
+  const valid =
+    track.hostname === "api.soundcloud.com"
+      ? /^\/(?:tracks|playlists)\/\d+\/?$/.test(track.pathname)
+      : track.hostname === "soundcloud.com" && /^\/[^/]+\/[^/]+\/?$/.test(track.pathname)
+  if (valid) return `${track.origin}${track.pathname}`
+}
+
+function embeddedOriginalUrl(url: URL, frontend: string, config: Config) {
+  const embedded = URL.parse(url.searchParams.get("url") ?? "")
+  if (!embedded || embedded.username || embedded.password) return
+  if (frontend === "skyview") return regexArray("bluesky", embedded, config) ? embedded.href : undefined
+  if (!/^\/(?:channel|stream)\/?$/.test(url.pathname)) return
+  // Both Tubo frontends share the same instance and route format.
+  if (regexArray("youtube", embedded, config) || regexArray("soundcloud", embedded, config)) return embedded.href
+}
 
 export function regexArray(service: string, url: URL, config: Config, options?: Settings, frontend?: string) {
   const definition = config.services[service]
@@ -84,10 +107,42 @@ export function instanceSwitchPlan(
   const previousPath = previousInstance && instancePath(url, previousInstance)
   const current = previousPath ? previousInstance : match && instances[match.index]
   const path = previousPath || match?.path
-  if (!requestedService && path === undefined) return
+  if (path === undefined) return
   const candidates = [...new Set(instances)].filter(instance => instance !== current)
-  if (candidates.length)
-    return { frontend, current, candidates, suffix: `${path ?? url.pathname}${url.search}${url.hash}` }
+  if (candidates.length) return { frontend, current, candidates, suffix: `${path}${url.search}${url.hash}` }
+}
+
+export function knownInstanceSwitchRequest(
+  url: URL,
+  options: Settings,
+  config: Config,
+  removed: Record<string, string[]>,
+  directory?: InstanceLists
+) {
+  let match: { service: string; frontend: string; previousInstance: string; pathLength: number } | undefined
+  for (const [service, definition] of Object.entries(config.services)) {
+    for (const frontend of Object.keys(definition.frontends)) {
+      if (!configuredInstances(options, frontend)?.length) continue
+      const known = [...(removed[frontend] ?? []), ...Object.values(directory?.[frontend] ?? {}).flat()]
+      const result = findInstance(url, known)
+      if (result && (!match || result.path.length < match.pathLength)) {
+        match = { service, frontend, previousInstance: known[result.index], pathLength: result.path.length }
+      }
+    }
+  }
+  if (match) {
+    const { service, frontend, previousInstance } = match
+    return { service, frontend, previousInstance }
+  }
+}
+
+export async function previousInstanceRequest(url: URL, settings: Settings, config: Config) {
+  if ((url.protocol !== "http:" && url.protocol !== "https:") || findServiceFrontend(url, settings, config)) return
+  const [removed, cached] = await Promise.all([
+    removedInstances(),
+    utils.getCachedInstanceDirectory(settings.fetchInstances),
+  ])
+  return knownInstanceSwitchRequest(url, settings, config, removed, cached?.list)
 }
 
 export function originalUrl(
@@ -96,6 +151,16 @@ export function originalUrl(
   config: Config,
   selection = findServiceFrontend(url, options, config)
 ) {
+  // There is no path to map back for these frontends, the original URL is in the query.
+  if (selection?.frontend && embeddedUrlFrontends.has(selection.frontend)) {
+    const instances = configuredInstances(options, selection.frontend) ?? []
+    const match = findInstance(url, instances)
+    if (match) {
+      const wrapper = new URL(url)
+      wrapper.pathname = match.path
+      return embeddedOriginalUrl(wrapper, selection.frontend, config)
+    }
+  }
   for (const service in config.services) {
     const frontend =
       (selection?.service === service ? selection.frontend : undefined) ?? serviceSettings(options, service)?.frontend
@@ -136,6 +201,10 @@ export function originalUrl(
         }
         return `${config.services.youtube.url}${url.pathname}${url.search}`
       case "youtubeMusic":
+        if (frontend === "vividMusic" && url.hash.startsWith("#/")) {
+          const route = URL.parse(url.hash.slice(1), config.services.youtubeMusic.url)
+          if (route?.origin === new URL(config.services.youtubeMusic.url).origin) return route.href
+        }
         if (frontend === "typetypeMusic") return `${config.services.youtubeMusic.url}${url.pathname}${url.search}`
         return
       case "reddit":
@@ -249,6 +318,11 @@ export function originalUrl(
         return `https://goodreads.com${url.pathname}${url.search}`
       case "soundcloud":
         if (frontend == "soundcloak") {
+          if (url.pathname === "/w/player" || url.pathname === "/w/player/") {
+            const track = soundCloudWidgetTarget(url)
+            if (track) return `https://w.soundcloud.com/player/?${new URLSearchParams({ url: track })}`
+            return
+          }
           if (url.pathname.includes("/_/")) {
             // soundcloak-specific pages
             return `${config.services[service].url}${url.pathname.split("/_/")[0]}`

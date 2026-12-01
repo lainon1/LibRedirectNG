@@ -2,9 +2,11 @@ import {
   applySettingsSnapshot,
   readSettingsSnapshot,
   settingsChanged,
+  settingsListChanged,
   writeSetting,
 } from "../../assets/javascripts/settings.ts"
 import type { SettingsSnapshot } from "../../assets/javascripts/settings.ts"
+import { customDesktopDestination } from "../../assets/javascripts/desktop-apps.ts"
 import { noInstanceOrigin, ruleRevision } from "../../assets/javascripts/targets.ts"
 import { findServiceFrontend } from "../../assets/javascripts/service-selection.ts"
 import utils from "../../assets/javascripts/utils.ts"
@@ -72,7 +74,7 @@ const profilePolicies: ("private" | "regular")[] = isGecko
   : [isIncognito ? "private" : "regular"]
 const asUrl = (value?: string | null) => (value ? URL.parse(value) : null)
 const isWeb = (url: URL | null): url is URL => url?.protocol === "https:" || url?.protocol === "http:"
-const appProtocols = new Set(["freetube:", "opentubex:", "yattee:", "geo:"])
+const appProtocols = new Set(["freetube:", "opentubex:", "yattee:", "geo:", "mpv:"])
 
 let pendingRuleUpdate: Promise<unknown> = Promise.resolve()
 function updateRules<T>(update: () => Promise<T>): Promise<T> {
@@ -380,7 +382,9 @@ function setOverride(tabId: number, force: boolean) {
 let refreshQueued = false
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local" || !settingsChanged(changes)) return
-  if (optionsSnapshot) optionsSnapshot = optionsSnapshot.then(old => applySettingsSnapshot(old, changes))
+  if (settingsListChanged(changes)) optionsSnapshot = undefined
+  else if (optionsSnapshot) optionsSnapshot = optionsSnapshot.then(old => applySettingsSnapshot(old, changes))
+  if (!isIncognito && chrome.contextMenus) void refreshMenus().catch(console.error)
   if (refreshQueued) return
   refreshQueued = true
   void updateRules(() => {
@@ -397,15 +401,14 @@ chrome.runtime.onInstalled.addListener(details => {
       else if (
         details.reason === "update" &&
         (details.previousVersion !== chrome.runtime.getManifest().version ||
-          !Object.hasOwn(saved, "spanishDict") ||
-          !Object.hasOwn(saved, "patchy"))
+          Object.keys(await services.getDefaults()).some(key => !Object.hasOwn(saved, key)))
       ) {
         await services.processUpdate()
       }
       optionsSnapshot = undefined
     }
     await refreshRules()
-    if (!isIncognito && chrome.contextMenus) await createMenus()
+    if (!isIncognito && chrome.contextMenus) await refreshMenus()
   })
 })
 chrome.runtime.onStartup.addListener(() => void updateRules(refreshRules))
@@ -416,6 +419,7 @@ chrome.tabs.onCreated.addListener(tab => {
   }
 })
 chrome.tabs.onRemoved.addListener(tabId => {
+  childNavigations.delete(tabId)
   void updateRules(async () => {
     const index = await sessionRules()
     const updates: Partial<Record<Policy, PolicyUpdate>> = {}
@@ -432,9 +436,26 @@ chrome.tabs.onRemoved.addListener(tabId => {
 })
 
 const redirects = new Map<string, RedirectReceipt>()
+const childNavigations = new Map<number, { url: string; opener: Promise<URL | null> }>()
 const frameKey = ({ tabId, frameId }: { tabId: number; frameId: number }) => `${tabId}:${frameId}`
 const isExtensionPage = (url: URL | null, path: string): url is URL =>
   url?.protocol === extensionUrl.protocol && url.host === extensionUrl.host && url.pathname === path
+
+chrome.webNavigation.onCreatedNavigationTarget?.addListener(({ tabId, sourceTabId, sourceFrameId, url }) => {
+  if (childNavigations.size >= 256) {
+    const oldest = childNavigations.keys().next().value
+    if (oldest !== undefined) childNavigations.delete(oldest)
+  }
+  const opener = activeOptions()
+    .then(async options => {
+      if (!options.exceptions.url.length && !options.exceptions.regex.length) return null
+      const frame = await chrome.webNavigation.getFrame({ tabId: sourceTabId, frameId: sourceFrameId })
+      const source = asUrl(frame?.url)
+      return services.isException(source, options) ? source : null
+    })
+    .catch(() => null)
+  childNavigations.set(tabId, { url: url.split("#")[0], opener })
+})
 
 // Browser events and the router page's runtime message can arrive on
 // different channels. Give the network event time to reach the worker.
@@ -481,7 +502,7 @@ chrome.webRequest.onBeforeRedirect.addListener(
   },
   {
     urls: ["http://*/*", "https://*/*"],
-    types: ["main_frame" as chrome.webRequest.ResourceType, "sub_frame" as chrome.webRequest.ResourceType],
+    types: ["main_frame", "sub_frame"],
   }
 )
 
@@ -512,6 +533,7 @@ function allowOriginal(tabId: number, url: URL, type: FrameType) {
 
 async function finishNavigation({ tabId, frameId, url }: WebNavigation) {
   const mainFrame = frameId === 0
+  if (mainFrame) childNavigations.delete(tabId)
   const resourceType = mainFrame ? ResourceType.MAIN_FRAME : ResourceType.SUB_FRAME
   const tabRules = (await sessionRules()).byTab.get(tabId)
   if (
@@ -544,12 +566,19 @@ function messagePage(message: "disabled" | "no_instance", url: URL, frontend?: s
   return chrome.runtime.getURL(`pages/messages/index.html?${params}`)
 }
 
-function navigationResult(url: URL | null, original: URL) {
+function navigationResult(url: URL | null, original: URL, options?: Settings) {
   if (url?.origin === noInstanceOrigin) {
     const missing = asUrl(url.searchParams.get("url"))
     return messagePage("no_instance", isWeb(missing) ? missing : original, url.searchParams.get("frontend"))
   }
   if (url && (url.protocol === "http:" || url.protocol === "https:" || appProtocols.has(url.protocol))) return url.href
+  if (
+    url &&
+    options &&
+    customDesktopDestination(original, serviceSettings(options, "youtube")?.desktopProtocol) === url.href
+  ) {
+    return url.href
+  }
 }
 
 async function retryNavigation(value: string, enable: boolean | undefined): Promise<NavigationResponse> {
@@ -564,7 +593,7 @@ async function retryNavigation(value: string, enable: boolean | undefined): Prom
     await writeSetting(selection.service, true, "enabled")
   }
   const destination = await services.redirect(url, "main_frame", null, null, false, true, settings, config)
-  return destination ? { url: navigationResult(asUrl(destination), url) } : {}
+  return destination ? { url: navigationResult(asUrl(destination), url, settings) } : {}
 }
 
 async function resolveNavigation(
@@ -592,6 +621,17 @@ async function resolveNavigation(
       // The parent may have navigated while the worker was waking up.
     }
   }
+  if (type === "main_frame") {
+    const child = childNavigations.get(tabId)
+    childNavigations.delete(tabId)
+    if (child?.url === original.href.split("#")[0]) {
+      const opener = await child.opener
+      if (opener) {
+        const service = findServiceFrontend(original, options, config)?.service
+        if (service && findServiceFrontend(opener, options, config, service)?.frontend === null) parent = opener
+      }
+    }
+  }
   const excepted = services.isException(original, options)
   let destination
   if (
@@ -612,10 +652,6 @@ async function resolveNavigation(
     )
   }
 
-  if (destination === "BYPASSTAB") {
-    await setOverride(tabId, false)
-    return { url: original.href }
-  }
   if (destination === "CANCEL") return { blocked: true }
   if (!destination && !excepted && isVirtual(original) && type === "main_frame") {
     if (original.origin === noInstanceOrigin) {
@@ -628,8 +664,17 @@ async function resolveNavigation(
     if (type === "sub_frame" && target?.origin === noInstanceOrigin) {
       return (await allowOriginal(tabId, original, type)) ? { url: original.href } : {}
     }
-    const result = navigationResult(target, original)
-    if (result) return { url: result }
+    const result = navigationResult(target, original, options)
+    if (result) {
+      if (target && target.protocol !== "http:" && target.protocol !== "https:") {
+        const youtube = serviceSettings(options, "youtube")
+        const customApp =
+          youtube?.frontend === "customDesktopApp" &&
+          target.href === customDesktopDestination(original, youtube.desktopProtocol)
+        if (type === "sub_frame" || target.protocol === "mpv:" || customApp) return { url: result, requireClick: true }
+      }
+      return { url: result }
+    }
   }
   return (await allowOriginal(tabId, original, type)) ? { url: original.href } : {}
 }
@@ -649,10 +694,25 @@ const menus: [string, string, "action" | "link"][] = [
   ["bypassLinkInNewTab", "bypassInNewTab", "link"],
 ]
 
-async function createMenus() {
+let menuState: boolean | undefined
+let menuWork = Promise.resolve()
+function refreshMenus() {
+  const result = menuWork.then(async () => {
+    const enabled = (await activeOptions()).linkContextMenu !== false
+    if (menuState !== enabled) {
+      await createMenus(enabled)
+      menuState = enabled
+    }
+  })
+  menuWork = result.catch(() => {})
+  return result
+}
+
+async function createMenus(contextLinks: boolean) {
   await chrome.contextMenus.removeAll()
   for (const [id, label, context] of menus) {
-    chrome.contextMenus.create({ id, title: chrome.i18n.getMessage(label), contexts: [context] })
+    if (contextLinks || context !== "link")
+      chrome.contextMenus.create({ id, title: chrome.i18n.getMessage(label), contexts: [context] })
   }
 }
 
@@ -732,8 +792,9 @@ function switchTabInstance(tabId: number, expectedUrl: string, request: Instance
     const key = `instanceRotation/${tab.incognito ? "private" : "regular"}/${plan.frontend}`
     const storage = chrome.storage.session
     const saved = (await storage.get(key))[key] as Rotation | undefined
+    const candidates = new Set(plan.candidates)
     const visited = new Set(
-      saved && saved.expires > Date.now() ? saved.visited.filter(instance => plan.candidates.includes(instance)) : []
+      saved && saved.expires > Date.now() ? saved.visited.filter(instance => candidates.has(instance)) : []
     )
     let choices = plan.candidates.filter(instance => !visited.has(instance))
     if (!choices.length) {
@@ -769,12 +830,16 @@ async function handleAction(action: string, tab?: chrome.tabs.Tab, linkUrl?: str
     return tab?.id === undefined ? false : switchTabInstance(tab.id, url.href)
   }
   let result
+  let options: Settings | undefined
   if (operation === "reverse") result = await services.reverse(url)
   else if (operation === "bypass") result = url.href
-  else if (operation === "redirect")
-    result = await services.redirectAsync(url, "main_frame", null, null, tab?.incognito, true)
+  else if (operation === "redirect") {
+    const [config, saved] = await settings()
+    options = saved
+    result = await services.redirect(url, "main_frame", null, null, tab?.incognito, true, saved, config)
+  }
   if (!result) return false
-  const destination = navigationResult(asUrl(result), url)
+  const destination = navigationResult(asUrl(result), url, options)
   if (!destination) return false
   if (action.endsWith("InNewTab"))
     tab = await chrome.tabs.create({ windowId: tab?.windowId, index: tab ? tab.index + 1 : undefined })

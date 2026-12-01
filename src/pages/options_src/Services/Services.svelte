@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { ruleRevision, selectedFrontend } from "../../../assets/javascripts/targets.ts"
+  import { effectiveRedirectType, ruleRevision, selectedFrontend } from "../../../assets/javascripts/targets.ts"
+  import { customDesktopProtocol } from "../../../assets/javascripts/desktop-apps.ts"
   import { ruleStatusKey, serviceSettings } from "../../../assets/javascripts/types.ts"
   import type { Settings, NavigationMessage, RuleStatusSnapshot } from "../../../assets/javascripts/types.ts"
   const browser = globalThis.chrome
@@ -21,6 +22,7 @@
   import ServiceIcon from "../../components/ServiceIcon.svelte"
   import FrontendIcon from "./FrontendIcon.svelte"
   import Checkbox from "../../components/Checkbox.svelte"
+  import Input from "../../components/Input.svelte"
   import SettingsSection from "../SettingsSection.svelte"
   import MobileServicePicker from "./MobileServicePicker.svelte"
 
@@ -53,6 +55,7 @@
   let frontendChoices = $derived(
     Object.entries(serviceConf.frontends).map(([value, frontend]) => ({ value, label: frontend.name }))
   )
+  let invalidDesktopProtocol = $state(false)
   const viewportPadding = 8
   const selectorPosition: Partial<ComputePositionConfig> = {
     strategy: "fixed",
@@ -218,13 +221,10 @@
         aria-label={browser.i18n.getMessage("showInPopup") || "Show in popup"}
         checked={settings.popupServices.includes(selectedService)}
         onchange={e => {
-          const shown = settings.popupServices.includes(selectedService)
-          if (e.currentTarget.checked === shown) return
-          void options.save(
-            "popupServices",
-            shown
-              ? settings.popupServices.filter(service => service !== selectedService)
-              : [...settings.popupServices, selectedService]
+          const checked = e.currentTarget.checked
+          const service = selectedService
+          void options.updateList("popupServices", current =>
+            checked ? [...current, service] : current.filter(value => value !== service)
           )
         }}
       />
@@ -280,6 +280,42 @@
     </Row>
 
     <RedirectType {selectedService} {serviceConf} {serviceOptions} {dark} />
+
+    {#if selectedService === "youtube" && serviceOptions.frontend === "customDesktopApp"}
+      <Row>
+        <Label>{browser.i18n.getMessage("desktopProtocolTemplate")}</Label>
+        <Input
+          type="text"
+          dir="ltr"
+          value={serviceOptions.desktopProtocol ?? ""}
+          placeholder={"app://open?url={url}"}
+          aria-label={browser.i18n.getMessage("desktopProtocolTemplate")}
+          aria-invalid={invalidDesktopProtocol}
+          oninput={() => (invalidDesktopProtocol = false)}
+          onchange={event => {
+            const template = event.currentTarget.value.trim()
+            invalidDesktopProtocol = !!template && !customDesktopProtocol(template)
+            if (!invalidDesktopProtocol) void options.save("youtube", template, "desktopProtocol")
+          }}
+        />
+      </Row>
+      {#if invalidDesktopProtocol}
+        <p role="status">{browser.i18n.getMessage("invalidDesktopProtocol")}</p>
+      {/if}
+    {/if}
+
+    {#if selectedService === "youtube" && effectiveRedirectType(serviceConf, serviceOptions) !== "main_frame"}
+      <Row>
+        <Label>{browser.i18n.getMessage("openEmbedsInFreeTube")}</Label>
+        <Checkbox
+          aria-label={browser.i18n.getMessage("openEmbedsInFreeTube")}
+          checked={serviceOptions.openEmbedsInFreeTube}
+          onchange={event => {
+            void options.save("youtube", event.currentTarget.checked, "openEmbedsInFreeTube")
+          }}
+        />
+      </Row>
+    {/if}
 
     {#if serviceConf.embeddable}
       <Row>

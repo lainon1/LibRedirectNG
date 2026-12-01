@@ -33,7 +33,7 @@
     "svelte": "5.59.2",
     "svelte-select": "6.0.0"
   },
-  "version": "3.5.1-mv3.15",
+  "version": "3.5.1-mv3.16",
   "devDependencies": {
     "@biomejs/biome": "2.6.3",
     "@rsvelte/lint": "0.12.6",

@@ -24,7 +24,7 @@ try {
       open.href = url.href
       open.hidden = false
     }
-    location.replace(url.href)
+    if (!result.requireClick) location.replace(url.href)
   } else {
     failure = chrome.i18n.getMessage(result?.blocked ? "redirectBlocked" : "redirectFailed")
   }

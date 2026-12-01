@@ -6,15 +6,13 @@ labels: ["Kind: Bug"]
 body:
   - type: markdown
     attributes:
-      value: Is LibRedirect not behaving as expected? Report a bug so that it can be fixed as soon as possible.
+      value: Describe what you observed in LibRedirectNG. Reproduce the behavior yourself before submitting an AI-assisted report.
   - type: checkboxes
     id: duplicates
     attributes:
       label: Duplicates
       options:
-        - label: I have checked on [Codeberg](https://codeberg.org/LibRedirect/browser_extension/issues) and can confirm this issue is not a duplicate.
-          required: true
-        - label: I have checked on [GitHub](https://github.com/libredirect/browser_extension/issues) and can confirm this issue is not a duplicate.
+        - label: I checked the [LibRedirectNG issue tracker](https://github.com/lainon1/LibRedirectNG/issues) for duplicates.
           required: true
   - type: dropdown
     id: can-reproduce
@@ -30,7 +28,7 @@ body:
     attributes:
       label: Description
       description: |
-        Please describe your problem as a first-hand experience. Try to focus on the problem. You do not have to find a solution, you can leave this to us.
+        Include the affected service, selected frontend, steps you ran, and what you expected to see. Use a public example URL without private parameters or credentials.
         <details><summary>Further instructions</summary>
 
          * Start by explaining what you want to achieve ("I wanted to find an issue to work on").
@@ -55,8 +53,8 @@ body:
   - type: input
     id: lr-ver
     attributes:
-      label: LibRedirect Version
-      description: LibRedirect version (or commit reference).
+      label: LibRedirectNG version
+      description: Extension version or commit reference.
   - type: textarea
     id: versions
     attributes:

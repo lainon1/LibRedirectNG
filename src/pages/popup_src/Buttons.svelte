@@ -11,13 +11,14 @@
   import SettingsIcon from "../icons/SettingsIcon.svelte"
   import { options } from "./stores"
   import { onMount } from "svelte"
-  import { canRedirect, tabActions } from "../../assets/javascripts/service-selection.ts"
+  import { canRedirect, previousInstanceRequest, tabActions } from "../../assets/javascripts/service-selection.ts"
   import Switch from "./components/Switch.svelte"
   import AutoPickIcon from "../icons/AutoPickIcon.svelte"
   import utils, { bundledConfig, findInstance } from "../../assets/javascripts/utils.ts"
 
   let { settings, dark }: { settings: Settings; dark: boolean } = $props()
   let url = $state.raw<URL>()
+  let previousInstance = $state.raw<InstanceSwitchRequest>()
   let actions = $derived(url ? tabActions(url, settings, bundledConfig) : undefined)
   let canSwitch = $derived(actions?.canSwitch ?? false)
   let redirectToOriginal = $derived(actions?.original)
@@ -44,6 +45,7 @@
     if (!pageUrl) return
     tabId = tab.id
     url = pageUrl
+    previousInstance = await previousInstanceRequest(pageUrl, settings, bundledConfig)
   }
 
   let autoPicking = $state(false)
@@ -64,13 +66,13 @@
         autoPickError = browser.i18n.getMessage("autoPickFailed")
         return
       }
-      const saved = (await utils.getOptions()) ?? settings
-      const configured = configuredInstances(saved, selectedFrontend) ?? []
-      const match = findInstance(current, configured)
-      const previous = match ? configured[match.index] : undefined
-      const latest = removeCurrent && match ? configured.filter((_, index) => index !== match.index) : configured
-      if (!latest.includes(instance)) await options.save(selectedFrontend, [...latest, instance])
-      else if (latest !== configured) await options.save(selectedFrontend, latest)
+      let previous: string | undefined
+      await options.updateList(selectedFrontend, configured => {
+        const match = findInstance(current, configured)
+        previous = match ? configured[match.index] : undefined
+        const latest = removeCurrent && match ? configured.filter((_, index) => index !== match.index) : configured
+        return [...latest, instance]
+      })
       return { previous }
     } finally {
       autoPicking = false
@@ -82,10 +84,7 @@
     const match = findInstance(url, instances)
     if (!match) return
     const previous = instances[match.index]
-    await options.save(
-      frontend,
-      instances.filter((_, index) => index !== match.index)
-    )
+    await options.updateList(frontend, current => current.filter(instance => instance !== previous))
     return previous
   }
 
@@ -139,8 +138,19 @@
   </button>
 </header>
 
-{#if redirect || (service && frontend) || redirectToOriginal}
+{#if redirect || (service && frontend) || redirectToOriginal || previousInstance}
   <div class="actions">
+    {#if previousInstance}
+      <button
+        type="button"
+        class="interactive"
+        disabled={actionPending}
+        onclick={() => execute("switchInstance", previousInstance)}
+      >
+        <Label class="margin">{browser.i18n.getMessage("switchInstance")}</Label>
+        <SwitchInstanceIcon />
+      </button>
+    {/if}
     {#if redirect}
       <button type="button" class="interactive primary" disabled={actionPending} onclick={() => execute("redirect")}>
         <Label class="margin">{browser.i18n.getMessage("redirect") || "Redirect"}</Label>
@@ -256,11 +266,10 @@
         <h2>{browser.i18n.getMessage("popupCurrentService") || "Current service"}</h2>
         <Switch
           serviceKey={service}
-          {url}
           {settings}
           {dark}
           {actionPending}
-          switchAvailable={frontend ? canSwitch : undefined}
+          switchAvailable={canSwitch}
           actionsOpen={openActions === service}
           ontoggleactions={toggleActions}
           onswitch={switchService}
@@ -273,7 +282,6 @@
         {#each pinned as serviceKey (serviceKey)}
           <Switch
             {serviceKey}
-            {url}
             {settings}
             {dark}
             {actionPending}

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { configuredInstances, serviceSettings } from "../../../assets/javascripts/types.ts"
+  import { serviceSettings } from "../../../assets/javascripts/types.ts"
   import type { Settings } from "../../../assets/javascripts/types.ts"
   const browser = globalThis.chrome
 
@@ -14,7 +14,6 @@
 
   let {
     serviceKey,
-    url,
     settings,
     dark,
     actionPending,
@@ -24,7 +23,6 @@
     onswitch,
   }: {
     serviceKey: string
-    url?: URL
     settings: Settings
     dark: boolean
     actionPending: boolean
@@ -36,14 +34,11 @@
   let service = $derived(bundledConfig.services[serviceKey])
   let name = $derived(serviceName(service))
   let configuration = $derived(serviceSettings(settings, serviceKey))
-  let canSwitch = $derived(
-    switchAvailable ?? (!!url && !!configuredInstances(settings, configuration.frontend)?.length)
-  )
   const switchLabel = browser.i18n.getMessage("switchInstance") || "Switch Instance"
   const settingsLabel = browser.i18n.getMessage("settings") || "Settings"
   let moreLabel = $derived(browser.i18n.getMessage("moreServiceActions", name) || `More actions for ${name}`)
   let actionsId = $derived(`popup-actions-${serviceKey}`)
-  let moreButton = $state<HTMLButtonElement>()
+  let moreButton: HTMLButtonElement | undefined
 
   function closeOnEscape(event: KeyboardEvent) {
     if (!actionsOpen || event.key !== "Escape") return
@@ -83,7 +78,9 @@
       aria-label={moreLabel}
       aria-expanded={actionsOpen}
       aria-controls={actionsId}
-      bind:this={moreButton}
+      {@attach element => {
+        moreButton = element
+      }}
       onclick={() => ontoggleactions(serviceKey)}
       onkeydown={closeOnEscape}
     >
@@ -93,7 +90,7 @@
   <div id={actionsId} class="more-actions" hidden={!actionsOpen} data-service-actions>
     <button
       type="button"
-      disabled={!canSwitch || actionPending}
+      disabled={!switchAvailable || actionPending}
       onclick={() => onswitch(serviceKey)}
       onkeydown={closeOnEscape}
     >

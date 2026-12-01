@@ -1,6 +1,5 @@
 <script lang="ts">
   import { MediaQuery } from "svelte/reactivity"
-  import { configuredInstances } from "../../assets/javascripts/types.ts"
   import utils, { style } from "../../assets/javascripts/utils.ts"
   import type { NavigationMessage, NavigationResponse } from "../../assets/javascripts/types.ts"
   import { options } from "./stores"
@@ -29,8 +28,7 @@
       if (!clearnet?.length) return false
       const instance = await utils.autoPickInstance(clearnet)
       if (!instance) return false
-      const instances = configuredInstances($options, frontend) ?? []
-      await options.save(frontend, [...new Set([...instances, instance])])
+      await options.updateList(frontend, current => [...current, instance])
       return true
     } finally {
       autoPicking = false

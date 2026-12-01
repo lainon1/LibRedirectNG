@@ -11,6 +11,8 @@ export interface ServiceSettings {
   unsupportedUrls?: UnsupportedUrls
   redirectOnlyInIncognito?: boolean
   redirectGoogle?: boolean
+  desktopProtocol?: string
+  openEmbedsInFreeTube?: boolean
   disableTwimg?: boolean
   instance?: string
 }
@@ -24,6 +26,7 @@ export interface FrontendDefinition {
   desktopApp?: boolean
   localhost?: boolean
   excludeTargets?: number[]
+  targetExclusions?: Record<number, string[]>
   targets?: (string | RouteTarget)[]
   imageType?: string
 }
@@ -58,6 +61,7 @@ export interface Settings extends Record<string, unknown> {
   popupServices: string[]
   fetchInstances: string
   redirectOnlyInIncognito: boolean
+  linkContextMenu?: boolean
 }
 
 export type InstanceLists = Record<string, Record<string, string[]>>
@@ -86,6 +90,7 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
 export interface NavigationResponse {
   url?: string
   blocked?: boolean
+  requireClick?: boolean
 }
 
 export type RuleStatus = "active" | "partial" | "unavailable" | "incognito" | "error"

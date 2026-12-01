@@ -1,0 +1,85 @@
+type PostOptions = { theme?: string; width?: string | number }
+type WidgetApi = {
+  ready?: (callback: (api: WidgetApi) => void) => void
+  _e?: Array<(api: WidgetApi) => void>
+  widgets?: {
+    createTweet: (id: string, container: HTMLElement, options?: PostOptions) => Promise<HTMLIFrameElement | undefined>
+    load: (root?: Document | Element) => void
+  }
+}
+
+// This script runs on the publisher page as a replacement for widgets.js.
+// The browser redirects the iframe navigation separately, keeping instance
+// code in the embedded browsing context.
+;(() => {
+  const page = window as Window & { twttr?: WidgetApi }
+  const api = (page.twttr ??= {})
+  if (api.widgets) {
+    api.widgets.load?.()
+    return
+  }
+  const converted = new WeakSet<Element>()
+
+  async function createTweet(id: string, container: HTMLElement, options: PostOptions = {}) {
+    if (typeof id !== "string" || !/^\d{1,20}$/.test(id) || !(container instanceof HTMLElement)) return
+    const url = new URL("https://platform.twitter.com/embed/Tweet.html")
+    url.searchParams.set("id", id)
+    if (options.theme === "dark") url.searchParams.set("theme", "dark")
+    const frame = document.createElement("iframe")
+    frame.title = "𝕏 post"
+    frame.src = url.href
+    frame.loading = "lazy"
+    frame.referrerPolicy = "no-referrer"
+    frame.sandbox.add("allow-scripts", "allow-same-origin", "allow-popups")
+    frame.style.width = "100%"
+    frame.style.maxWidth = "550px"
+    const width = Number(options.width)
+    if (Number.isFinite(width) && width >= 220 && width <= 550) frame.style.maxWidth = `${width}px`
+    frame.height = "400"
+    frame.style.border = "0"
+    container.append(frame)
+    return frame
+  }
+
+  function load(root: Document | Element = document) {
+    for (const quote of root.querySelectorAll<HTMLElement>("blockquote.twitter-tweet")) {
+      if (converted.has(quote)) continue
+      for (const link of quote.querySelectorAll<HTMLAnchorElement>("a[href]")) {
+        const url = URL.parse(link.href)
+        if (!url || !["https:", "http:"].includes(url.protocol)) continue
+        if (!["x.com", "twitter.com", "www.x.com", "www.twitter.com", "mobile.twitter.com"].includes(url.hostname))
+          continue
+        const post = /^\/(?:[a-z\d_]+|i\/web)\/status\/(\d{1,20})(?:\/|$)/i.exec(url.pathname)
+        if (!post) continue
+        const container = document.createElement("div")
+        quote.before(container)
+        // Keep the original quote available if the publisher blocks the iframe.
+        const original = document.createElement("details")
+        const summary = document.createElement("summary")
+        summary.textContent = "Original post"
+        container.after(original)
+        original.append(summary, quote)
+        converted.add(quote)
+        void createTweet(post[1], container, { theme: quote.dataset.theme, width: quote.dataset.width })
+        break
+      }
+    }
+  }
+
+  api.widgets = { createTweet, load }
+  const callbacks = Array.isArray(api._e) ? api._e.splice(0) : []
+  api.ready = callback => callback(api)
+  const render = () => {
+    load()
+    for (const callback of callbacks) {
+      if (typeof callback !== "function") continue
+      try {
+        callback(api)
+      } catch (error) {
+        console.error(error)
+      }
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render, { once: true })
+  else render()
+})()

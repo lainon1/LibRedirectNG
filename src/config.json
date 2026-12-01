@@ -81,6 +81,16 @@
           "instanceList": false,
           "url": "https://github.com/FreeTubeApp/FreeTube"
         },
+        "mpv": {
+          "name": "mpv",
+          "desktopApp": true,
+          "url": "https://mpv.io/manual/stable/#protocols"
+        },
+        "customDesktopApp": {
+          "name": "Custom desktop app",
+          "desktopApp": true,
+          "url": "https://github.com/lainon1/LibRedirectNG#desktop-video-handlers"
+        },
         "opentubex": {
           "excludeTargets": [2, 3],
           "name": "OpenTubeX",
@@ -148,6 +158,8 @@
         "redirectType": "main_frame",
         "frontend": "invidious",
         "embedFrontend": "invidious",
+        "openEmbedsInFreeTube": false,
+        "desktopProtocol": "",
         "unsupportedUrls": "bypass",
         "redirectOnlyInIncognito": false
       },
@@ -186,6 +198,12 @@
           "embeddable": false,
           "instanceList": true,
           "url": "https://github.com/TypeType-Video/TypeType"
+        },
+        "vividMusic": {
+          "name": "Vivid",
+          "embeddable": true,
+          "instanceList": true,
+          "url": "https://github.com/TeamVivid/Vivid"
         }
       },
       "targets": ["^https?:\\/{2}music\\.youtube\\.com\\/"],
@@ -218,6 +236,23 @@
           "url": "https://codeberg.org/shitter/shitter",
           "localhost": true
         },
+        "teapot": {
+          "name": "Teapot",
+          "instanceList": true,
+          "url": "https://github.com/amaanq/teapot",
+          "targets": [
+            {
+              "pattern": "^https?://(?:www\\.|mobile\\.)?(?:x|twitter)\\.com/[a-zA-Z0-9_]+(?:/status/[0-9]+(?:/(?:photo|video)/[0-9]+)?)?/?(?:[?#]|$)",
+              "excludeUrls": [
+                "^https?://(?:www\\.|mobile\\.)?(?:x|twitter)\\.com/(?:about|account|bookmarks|compose|download|explore|help)/?(?:[?#]|$)",
+                "^https?://(?:www\\.|mobile\\.)?(?:x|twitter)\\.com/(?:home|i|intent|jobs|login|logout|messages)/?(?:[?#]|$)",
+                "^https?://(?:www\\.|mobile\\.)?(?:x|twitter)\\.com/(?:notifications|privacy|search|settings|share|signup|tos)/?(?:[?#]|$)"
+              ]
+            },
+            "^https?://(?:www\\.|mobile\\.)?(?:x|twitter)\\.com/i/(?:web/)?status/[0-9]+(?:[?#]|$)",
+            "^https?://(?:www\\.|mobile\\.)?(?:x|twitter)\\.com/[a-zA-Z0-9_]+/(?:media|with_replies)(?:[?#]|$)"
+          ]
+        },
         "twitterViewer": {
           "name": "TwitterViewer.net",
           "fixedInstance": "https://twitterviewer.net",
@@ -239,8 +274,7 @@
         "^https?:\\/{2}(www\\.|mobile\\.)?x\\.com\\/",
         "^https?:\\/{2}(pbs\\.|video\\.)twimg\\.com\\/",
         "^https?:\\/{2}platform\\.x\\.com/embed\\/",
-        "^https?:\\/{2}platform\\.twitter\\.com/embed\\/",
-        "^https?:\\/{2}t\\.co\\/"
+        "^https?:\\/{2}platform\\.twitter\\.com/embed\\/"
       ],
       "name": "𝕏",
       "options": {
@@ -314,8 +348,15 @@
         "redlib": {
           "name": "Redlib",
           "instanceList": true,
+          "targetExclusions": { "0": ["^https?://[^/?#]+/(?:r/[^/?#]+/)?commentstats(?:[/?#]|$)"] },
           "url": "https://github.com/redlib-org/redlib",
           "localhost": false
+        },
+        "downdoot": {
+          "name": "Downdoot",
+          "instanceList": true,
+          "targetExclusions": { "0": ["^https?://[^/?#]+/(?:r/[^/?#]+/)?commentstats(?:[/?#]|$)"] },
+          "url": "https://downdoot.com/"
         },
         "teddit": {
           "name": "Teddit",
@@ -534,6 +575,11 @@
           "name": "MikuInvidious",
           "instanceList": true,
           "url": "https://0xacab.org/johnxina/mikuinvidious"
+        },
+        "mikuInvidiousApicalshark": {
+          "name": "MikuInvidious (apicalshark)",
+          "instanceList": true,
+          "url": "https://github.com/apicalshark/mikuinvidious"
         }
       },
       "targets": ["^https?:\\/{2}(www\\.|space\\.)?bilibili\\.com\\/", "^https?:\\/{2}b23\\.tv\\/"],
@@ -676,16 +722,17 @@
           "name": "Tubo",
           "embeddable": false,
           "instanceList": true,
+          "excludeTargets": [1],
           "url": "https://github.com/migalmoreno/tubo"
         },
         "soundcloak": {
           "name": "soundcloak",
-          "embeddable": false,
+          "embeddable": true,
           "instanceList": true,
           "url": "https://git.maid.zone/stuff/soundcloak"
         }
       },
-      "targets": ["^https?:\\/{2}soundcloud\\.com\\/"],
+      "targets": ["^https?:\\/{2}soundcloud\\.com\\/", "^https?://w\\.soundcloud\\.com/player/?(?:[?#]|$)"],
       "name": "SoundCloud",
       "options": {
         "enabled": false,
@@ -695,7 +742,7 @@
         "redirectOnlyInIncognito": false
       },
       "imageType": "svg",
-      "embeddable": false,
+      "embeddable": true,
       "url": "https://soundcloud.com"
     },
     "bandcamp": {

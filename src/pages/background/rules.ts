@@ -36,6 +36,7 @@ export const RuleActionType = {
 }
 const GET = "get" as chrome.declarativeNetRequest.RequestMethod
 export const routerPath = "pages/background/redirect.html"
+const widgetPath = "/pages/background/twitter-widgets.js"
 const navigationBatches = new WeakMap<RuleDraft, NavigationCandidate[]>()
 const ruleServices = new WeakMap<RuleDraft, Set<string>>()
 const requiredExclusions = new WeakMap<RuleDraft, readonly string[]>()
@@ -340,6 +341,8 @@ const imageRewrites: Record<string, ImageRewrite[]> = {
   tent: [[1, String.raw`f4\.bcbits\.com/img/([^?#]+)`, "/image.php?file=\\1"]],
   nitter: [[2, String.raw`(?:pbs|video)\.twimg\.com(/[^?#]*)(?:#.*)?$`, "/pic\\1"]],
   mezzo: [[1, String.raw`(media(?:1)?\.tenor\.com)(/[^?#]*)`, "/media/\\1\\2"]],
+  // Only unreserved path characters can be substituted safely into Soprano's query value.
+  soprano: [[1, String.raw`media(?:1)?\.tenor\.com/[a-zA-Z0-9._~/-]+$`, "/proxy?url=\\0"]],
   booruview: [0, 1].map(index => [
     index,
     String.raw`${index === 0 ? "(?:www\\.)?gelbooru" : "img[0-9]+\\.gelbooru"}\.com/(?:images|samples)/([0-9a-f]{2}/[0-9a-f]{2}/(?:sample_)?[0-9a-f]+)\.(?:jpe?g|png|bmp)(?:[?#]|$)`,
@@ -361,6 +364,7 @@ for (const frontend of [
   imageRewrites[frontend] = youtubeImages
 }
 imageRewrites.libreddit = imageRewrites.redlib
+imageRewrites.downdoot = imageRewrites.redlib
 imageRewrites.shitter = imageRewrites.nitter
 
 export function widgetScriptRules(config: Config, options: Settings, scope: RuleScope = {}): RuleDraft[] {
@@ -377,14 +381,13 @@ export function widgetScriptRules(config: Config, options: Settings, scope: Rule
 
   const excludedInitiatorDomains = [destination.hostname]
   if (mode === "sub_frame") excludedInitiatorDomains.push("twitter.com", "x.com")
-  const base = destination.href.replace(/\/+$/, "")
   return [
     serviceRule(
       {
         priority: rulePriority(scope),
-        action: { type: RuleActionType.REDIRECT, redirect: { regexSubstitution: `${base}\\1` } },
+        action: { type: RuleActionType.REDIRECT, redirect: { extensionPath: widgetPath } },
         condition: regexCondition(
-          String.raw`^https?://platform\.(?:twitter|x)\.com(/widgets\.js(?:\?[^#]*)?)(?:#.*)?$`,
+          String.raw`^https?://platform\.(?:twitter|x)\.com/widgets\.js(?:[?#]|$)`,
           [ResourceType.SCRIPT],
           { requestMethods: [GET], excludedInitiatorDomains }
         ),

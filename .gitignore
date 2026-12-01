@@ -3,6 +3,7 @@ web-ext-artifacts/
 nod
 node_modules
 .vscode
+/.svelte-check/
 src/pages/options/build
 src/pages/popup/build
 src/pages/messages/build

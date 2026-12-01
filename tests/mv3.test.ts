@@ -1,5 +1,6 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test"
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test"
 import config from "../src/config.json"
+import { replaceSettings as replaceTestSettings } from "../src/assets/javascripts/settings.ts"
 import { ruleStatusKey, serviceSettings } from "../src/assets/javascripts/types.ts"
 import type { NavigationMessage, NavigationResponse, RuleStatuses, Settings } from "../src/assets/javascripts/types.ts"
 
@@ -75,6 +76,7 @@ function savedOptions(): Settings {
 const extensionEvents = {
   installed: event<[{ reason: "install" | "update"; previousVersion?: string }]>(),
   beforeRedirect: event<[RequestRedirect]>(),
+  navigationTarget: event<[{ tabId: number; sourceTabId: number; sourceFrameId: number; url: string }]>(),
   committed: event<[FrameNavigation]>(),
   message: event<[NavigationMessage, MockSender, (response: NavigationReply) => void]>(),
   menu: event(),
@@ -159,6 +161,7 @@ const mockChrome = {
   },
   webRequest: { onBeforeRedirect: extensionEvents.beforeRedirect },
   webNavigation: {
+    onCreatedNavigationTarget: extensionEvents.navigationTarget,
     onCommitted: extensionEvents.committed,
     onErrorOccurred: event(),
     getFrame: async () => ({ url: "https://parent.example/" }),
@@ -277,6 +280,8 @@ async function ruleStatus() {
 
 let services: typeof import("../src/assets/javascripts/services.ts").default
 let rules: typeof import("../src/pages/background/rules.ts")
+let installedDefaults: Settings
+let navigationProfile: Settings
 beforeAll(async () => {
   globalThis.chrome = mockChrome as unknown as typeof globalThis.chrome
   globalThis.fetch = Object.assign(
@@ -296,6 +301,12 @@ beforeAll(async () => {
   await import("../src/pages/background/background.ts")
   extensionEvents.installed.emit({ reason: "install" })
   await until(async () => (await dynamic.get()).length > 0)
+  installedDefaults = structuredClone(savedOptions())
+  navigationProfile = {
+    ...installedDefaults,
+    youtube: { ...serviceSettings(installedDefaults, "youtube"), redirectType: "both" },
+    invidious: ["https://invidious.example"],
+  }
 })
 afterAll(() => {
   globalThis.fetch = realFetch
@@ -304,7 +315,16 @@ afterAll(() => {
 })
 
 describe("MV3 navigation", () => {
+  beforeEach(async () => {
+    const tabs = new Set((await session.get()).flatMap(rule => rule.condition.tabIds ?? []))
+    for (const id of tabs) extensionEvents.removed.emit(id)
+    await replaceTestSettings(navigationProfile)
+    await ruleStatus()
+  })
+
   test("installs matching rules and reports a missing upstream default instance", async () => {
+    await replaceTestSettings(installedDefaults)
+    await ruleStatus()
     const installed = await dynamic.get()
     expect(
       installed.some(
@@ -396,6 +416,8 @@ describe("MV3 navigation", () => {
             ...defaults,
             [service]: { ...definition.options, frontend, redirectType, enabled: true, unsupportedUrls: "block" },
           }
+          if (frontend === "customDesktopApp")
+            serviceSettings(options, service).desktopProtocol = "player://open?url={url}"
           if (metadata.instanceList) options[frontend] = ["https://redirect.example"]
           const drafts = [
             ...rules.navigationRules(singleService, options),
@@ -422,13 +444,7 @@ describe("MV3 navigation", () => {
   })
 
   test("rewrites YouTube links and embeds with the original transformations", async () => {
-    await changeOptions(options => {
-      options.invidious = ["https://invidious.example"]
-    })
     expect(await route(source)).toEqual({ url: "https://invidious.example/watch?v=example" })
-    await changeOptions(options => {
-      serviceSettings(options, "youtube").redirectType = "both"
-    })
     expect(await route("https://www.youtube-nocookie.com/embed/example?si=secret", { frameId: 5 })).toEqual({
       url: "https://invidious.example/embed/example?autoplay=0",
     })
@@ -541,6 +557,72 @@ describe("MV3 navigation", () => {
     await until(async () => (await session.get()).length === 0)
   })
 
+  test("carries a matching opener exception into the child tab's first navigation", async () => {
+    const opener = "https://www.youtube.com/"
+    const child = 239
+    const originalGetFrame = mockChrome.webNavigation.getFrame
+    const initial = structuredClone(savedOptions())
+    mockChrome.webNavigation.getFrame = async () => ({ url: opener })
+    try {
+      await changeOptions(options => {
+        options.exceptions.url = [opener]
+      })
+      extensionEvents.navigationTarget.emit({ tabId: child, sourceTabId: tabId, sourceFrameId: 0, url: source })
+      expect(await route(source, { requestTabId: child })).toEqual({ url: source })
+      extensionEvents.committed.emit({ tabId: child, frameId: 0, url: source })
+      await until(async () => !(await session.get()).some(rule => rule.condition.tabIds?.includes(child)))
+      expect(await route(source, { requestTabId: child })).toEqual({
+        url: "https://invidious.example/watch?v=example",
+      })
+    } finally {
+      mockChrome.webNavigation.getFrame = originalGetFrame
+      extensionEvents.removed.emit(child)
+      await mockChrome.storage.local.set({ options: initial })
+      await ruleStatus()
+    }
+  })
+
+  test("requires a click to open YouTube embeds or a configured desktop handler", async () => {
+    const initial = structuredClone(savedOptions())
+    const video = "https://www.youtube.com/watch?v=abcdefghijk&si=track"
+    try {
+      await changeOptions(options => {
+        const youtube = serviceSettings(options, "youtube")
+        youtube.enabled = true
+        youtube.frontend = "customDesktopApp"
+        youtube.desktopProtocol = "player://open?url={url}"
+        youtube.redirectType = "both"
+        youtube.openEmbedsInFreeTube = true
+      })
+      const web = "https://www.youtube.com/watch?v=abcdefghijk"
+      expect(await route(video)).toEqual({
+        url: `player://open?url=${encodeURIComponent(web)}`,
+        requireClick: true,
+      })
+      expect(await route("https://www.youtube-nocookie.com/embed/abcdefghijk", { frameId: 14 })).toEqual({
+        url: `freetube:${web}`,
+        requireClick: true,
+      })
+      await changeOptions(options => {
+        const youtube = serviceSettings(options, "youtube")
+        youtube.frontend = "mpv"
+      })
+      expect(await route(video)).toEqual({ url: `mpv://${encodeURIComponent(web)}`, requireClick: true })
+      const { customDesktopProtocol } = await import("../src/assets/javascripts/desktop-apps.ts")
+      expect(customDesktopProtocol("https://example.com/?url={url}")).toBeUndefined()
+      expect(customDesktopProtocol("player://open?url={url}&again={url}")).toBeUndefined()
+      const config = await (await import("../src/assets/javascripts/utils.ts")).default.getConfig()
+      const options = savedOptions()
+      expect(
+        services.regexArray("youtube", new URL("https://www.youtube.com/feed/history"), config, options, "mpv")
+      ).toBe(false)
+      expect(services.regexArray("youtube", new URL("https://youtu.be/abcdefghijk"), config, options, "mpv")).toBe(true)
+    } finally {
+      await mockChrome.storage.local.set({ options: initial })
+      await ruleStatus()
+    }
+  })
+
   test("rejects a direct router visit without a browser-observed redirect", async () => {
     expect(await route(source, { receipt: false })).toEqual({})
   })
@@ -583,7 +665,7 @@ describe("MV3 navigation", () => {
     expect(await redirect("https://sendfiles.online/")).toBe("https://files.example")
   })
 
-  test("redirects both 𝕏 widget script hosts and keeps the iframe on the same instance", async () => {
+  test("serves bundled 𝕏 widget code while sending its iframe to the configured instance", async () => {
     const { bundledConfig } = await import("../src/assets/javascripts/utils.ts")
     const options = await services.getDefaults()
     const twitter = serviceSettings(options, "twitter")
@@ -599,10 +681,10 @@ describe("MV3 navigation", () => {
       const rule = ruleset.find(script)
       expect(rule?.condition.requestMethods).toEqual(["get"])
       expect(rule?.condition.resourceTypes).toEqual(["script"])
-      expect(rule?.action.redirect?.regexSubstitution).toBe(`${target}\\1`)
+      expect(rule?.action.redirect).toEqual({ extensionPath: "/pages/background/twitter-widgets.js" })
       const pattern = new RegExp(rule?.condition.regexFilter ?? "^$")
       for (const host of ["platform.x.com", "platform.twitter.com"]) {
-        expect(pattern.exec(`https://${host}/widgets.js?v=1`)?.[1]).toBe("/widgets.js?v=1")
+        expect(pattern.test(`https://${host}/widgets.js?v=1`)).toBe(true)
         expect(pattern.test(`https://${host}/another.js`)).toBe(false)
         expect(pattern.test(`https://${host}.example/widgets.js`)).toBe(false)
         expect(
@@ -732,6 +814,54 @@ describe("MV3 navigation", () => {
       expect(lookups).toBe(0)
     } finally {
       globalThis.fetch = previousFetch
+    }
+  })
+
+  test("leaves incomplete map coordinates and unresolved routes on the original site", async () => {
+    const { bundledConfig } = await import("../src/assets/javascripts/utils.ts")
+    const options = await services.getDefaults()
+    const maps = serviceSettings(options, "maps")
+    maps.enabled = true
+    const redirect = (href: string) =>
+      services.redirect(new URL(href), "main_frame", null, null, false, false, options, bundledConfig)
+    maps.frontend = "geo"
+    for (const url of ["https://maps.google.com/?ll=51.5", "https://maps.google.com/?q=99,200"]) {
+      expect(await redirect(url)).toBeNull()
+    }
+    maps.frontend = "osm"
+    const previousFetch = globalThis.fetch
+    let lookups = 0
+    globalThis.fetch = Object.assign(
+      async () => {
+        lookups++
+        return Response.json([])
+      },
+      { preconnect: previousFetch.preconnect }
+    )
+    try {
+      expect(await redirect("https://www.google.com/maps/dir/?origin=London&destination=Westminster")).toBeUndefined()
+      expect(lookups).toBe(1)
+    } finally {
+      globalThis.fetch = previousFetch
+    }
+  })
+
+  test("resumes a link back to the original once and keeps redirects enabled for the tab", async () => {
+    const previous = savedOptions().invidious
+    try {
+      await changeOptions(options => {
+        options.invidious = ["https://invidious.example"]
+      })
+      const { url } = await route(source, { initiator: "https://invidious.example" })
+      expect(url).toBe(source)
+      expect((await session.get()).some(rule => rule.priority === rules.priority.bypass)).toBe(false)
+      extensionEvents.committed.emit({ tabId, frameId: 0, url: source })
+      await until(async () => !(await session.get()).some(rule => rule.priority === rules.priority.resume))
+      expect(await route(source)).toEqual({ url: "https://invidious.example/watch?v=example" })
+    } finally {
+      await changeOptions(options => {
+        options.invidious = previous
+      })
     }
   })
 
@@ -918,27 +1048,30 @@ describe("MV3 navigation", () => {
   test("switches and reverses path-based instances without matching sibling paths", async () => {
     const source = new URL("https://frontend.example/base/r/privacy?sort=new#top")
     const sibling = new URL("https://frontend.example/basement/r/privacy")
-    const original = savedOptions().redlib
+    const { editSettingList, readSettings, replaceSettings } = await import("../src/assets/javascripts/settings.ts")
+    const initial = await readSettings()
+    if (!initial) throw new Error("No settings")
     const first = "https://frontend.example/base"
     const second = "https://alternative.example/mirror"
     try {
-      await changeOptions(options => {
-        options.redlib = [first, second]
-      })
+      await replaceSettings({ ...initial, redlib: [first, second] })
       expect(await services.computeServiceFrontend(source)).toEqual({ service: "reddit", frontend: "redlib" })
       expect(await services.computeServiceFrontend(sibling)).toBeUndefined()
       expect(await services.reverse(source)).toBe("https://reddit.com/r/privacy?sort=new")
       expect(await services.reverse(sibling)).toBeUndefined()
       const plan = { frontend: "redlib", current: first, candidates: [second], suffix: "/r/privacy?sort=new#top" }
       expect(await services.switchInstance(source)).toEqual(plan)
-      await changeOptions(options => {
-        options.redlib = [second]
-      })
+      expect(await services.switchInstance(sibling, { service: "reddit" })).toBeUndefined()
+      expect(
+        await services.switchInstance(new URL("https://other.example/?q=private"), { service: "reddit" })
+      ).toBeUndefined()
+      await editSettingList("redlib", instances => instances.filter(instance => instance !== first))
       expect(await services.switchInstance(source, { service: "reddit", previousInstance: first })).toEqual(plan)
+      expect(await services.switchInstance(source)).toEqual(plan)
+      expect(await services.switchInstance(sibling)).toBeUndefined()
     } finally {
-      await changeOptions(options => {
-        options.redlib = original
-      })
+      await replaceSettings(initial)
+      await ruleStatus()
     }
   })
 
@@ -1003,6 +1136,66 @@ describe("MV3 navigation", () => {
     }
   })
 
+  test("routes SoundCloud embeds and exact map pins without resolving arbitrary URLs", async () => {
+    const config = await (await import("../src/assets/javascripts/utils.ts")).default.getConfig()
+    const options = structuredClone(savedOptions())
+    const redirect = (url: string, type: "main_frame" | "sub_frame" = "main_frame") =>
+      services.redirect(new URL(url), type, null, null, false, true, options, config)
+    const soundcloud = serviceSettings(options, "soundcloud")
+    soundcloud.frontend = "soundcloak"
+    soundcloud.redirectType = "both"
+    options.soundcloak = ["https://soundcloak.example/base"]
+    const widget = new URL("https://w.soundcloud.com/player/")
+    widget.searchParams.set("url", "https://api.soundcloud.com/tracks/123?tracking=1")
+    const result = await redirect(widget.href, "sub_frame")
+    expect(result).toBe("https://soundcloak.example/base/w/player?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F123")
+    expect(services.tabActions(new URL(result!), options, config).original).toBe(
+      "https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F123"
+    )
+    widget.searchParams.set("url", "https://api.soundcloud.com.example/tracks/123")
+    expect(await redirect(widget.href, "sub_frame")).toBeUndefined()
+    soundcloud.frontend = "tuboSoundcloud"
+    expect(await redirect(widget.href, "sub_frame")).toBeUndefined()
+
+    serviceSettings(options, "maps").frontend = "osm"
+    options.osm = ["https://osm.example"]
+    expect(await redirect("https://www.google.com/maps/place/Park/@51.5,-0.13,14z/data=!3d51.501!4d-0.124")).toBe(
+      "https://osm.example/?mlat=51.501&mlon=-0.124#map=14/51.501/-0.124"
+    )
+  })
+
+  test("adds opt-in frontends and preserves unsupported or unresolved links", async () => {
+    const config = await (await import("../src/assets/javascripts/utils.ts")).default.getConfig()
+    const options = structuredClone(savedOptions())
+    const redirect = (url: string) =>
+      services.redirect(new URL(url), "main_frame", null, null, false, true, options, config)
+    const reddit = serviceSettings(options, "reddit")
+    reddit.frontend = "downdoot"
+    reddit.enabled = true
+    options.downdoot = ["https://downdoot.example"]
+    expect(await redirect("https://old.reddit.com/r/privacy/")).toBe("https://downdoot.example/r/privacy/")
+    expect(await redirect("https://old.reddit.com/r/privacy/commentstats")).toBeUndefined()
+    expect(await redirect("https://redd.it/commentstats")).toBe("https://downdoot.example/comments/commentstats")
+    const allow = rules
+      .navigationRules(config, options)
+      .find(rule => rule.action.type === "allow" && rule.condition.regexFilter?.includes("commentstats"))
+    expect(allow?.condition.requestDomains).toContain("reddit.com")
+    serviceSettings(options, "youtubeMusic").frontend = "vividMusic"
+    options.vividMusic = ["https://vivid.example"]
+    expect(await redirect("https://music.youtube.com/watch?v=abcdefghijk&si=tracker")).toBe(
+      "https://vivid.example/#/watch?v=abcdefghijk"
+    )
+    serviceSettings(options, "bilibili").frontend = "mikuInvidiousApicalshark"
+    options.mikuInvidiousApicalshark = ["https://miku.example"]
+    expect(await redirect("https://www.bilibili.com/video/BV123")).toBe("https://miku.example/video/BV123")
+    serviceSettings(options, "twitter").frontend = "teapot"
+    options.teapot = ["https://teapot.example"]
+    expect(await redirect("https://t.co/short")).toBeUndefined()
+    expect(await redirect("https://x.com/example/status/123?s=20")).toBe("https://teapot.example/example/status/123")
+    expect(await redirect("https://x.com/settings")).toBeUndefined()
+    expect(await redirect("https://pbs.twimg.com/media/example.jpg")).toBeUndefined()
+  })
+
   test("rewrites Lens and Tenor and preserves SafeTwitch originals", async () => {
     const config = await (await import("../src/assets/javascripts/utils.ts")).default.getConfig()
     const options = structuredClone(savedOptions())
@@ -1021,11 +1214,12 @@ describe("MV3 navigation", () => {
       const url = `https://${host}/m/test.gif?size=small`
       tenor.frontend = "soprano"
       expect(await redirect(url)).toBe(`https://soprano.example/proxy?url=${encodeURIComponent(url)}`)
-      expect(
-        rules
-          .imageRules(config, options)
-          .some(rule => new RegExp(rule.condition.regexFilter ?? "^$").test("https://media.tenor.com/example.gif"))
-      ).toBe(false)
+      const soprano = rules.imageRules(config, options).find(rule => {
+        const filter = rule.condition.regexFilter
+        return filter && new RegExp(filter).test(`https://${host}/m/test.gif`)
+      })
+      expect(soprano?.action.redirect?.regexSubstitution).toBe("https://soprano.example/proxy?url=\\0")
+      expect(new RegExp(soprano!.condition.regexFilter!).test(url)).toBe(false)
       tenor.frontend = "mezzo"
       const image = rules
         .imageRules(config, options)
@@ -1467,6 +1661,42 @@ describe("MV3 navigation", () => {
     }
   })
 
+  test("merges overlapping instance additions and restores the merged list from storage", async () => {
+    const { editSettingList, readSettings, replaceSettings } = await import("../src/assets/javascripts/settings.ts")
+    const initial = await readSettings()
+    if (!initial) throw new Error("No saved settings")
+    try {
+      await replaceSettings({ ...initial, patchy: ["https://patchy.moe"] })
+      const started = Promise.withResolvers<void>()
+      const resume = Promise.withResolvers<void>()
+      const first = editSettingList(
+        "patchy",
+        current => [...current, "https://first.example"],
+        undefined,
+        async () => {
+          started.resolve()
+          await resume.promise
+        }
+      )
+      await started.promise
+      try {
+        await editSettingList("patchy", current => [...current, "https://second.example"])
+      } finally {
+        resume.resolve()
+        await first
+      }
+      await editSettingList("patchy", current => current.filter(value => value !== "https://patchy.moe"))
+      expect(new Set((await readSettings())?.patchy as string[])).toEqual(
+        new Set(["https://first.example", "https://second.example"])
+      )
+      await editSettingList("exceptions", current => [...current, "https://example.com/private"], "url")
+      expect((await readSettings())?.exceptions.url).toContain("https://example.com/private")
+    } finally {
+      await replaceSettings(initial)
+      await ruleStatus()
+    }
+  })
+
   test("validates imported settings before committing them", async () => {
     const { readSettings, replaceSettings } = await import("../src/assets/javascripts/settings.ts")
     const initial = await readSettings()
@@ -1713,7 +1943,7 @@ describe("MV3 navigation", () => {
       expect(await services.redirect(url, "sub_frame", null, null, false, false, options, config)).toBeUndefined()
       expect(
         await services.redirect(url, "main_frame", new URL(destination), null, false, false, options, config)
-      ).toBe("BYPASSTAB")
+      ).toBeNull()
       expect(
         drafts.some(
           rule => rule.action.redirect?.extensionPath && new RegExp(rule.condition.regexFilter ?? "^$").test(url.href)
@@ -1842,7 +2072,12 @@ describe("MV3 navigation", () => {
       storage: { ...mockChrome.storage, onChanged: event() },
       tabs: { ...mockChrome.tabs, onCreated: event(), onRemoved: event() },
       webRequest: { onBeforeRedirect: event() },
-      webNavigation: { ...mockChrome.webNavigation, onCommitted: event(), onErrorOccurred: event() },
+      webNavigation: {
+        ...mockChrome.webNavigation,
+        onCreatedNavigationTarget: event(),
+        onCommitted: event(),
+        onErrorOccurred: event(),
+      },
       contextMenus: undefined,
       commands: undefined,
       omnibox: undefined,

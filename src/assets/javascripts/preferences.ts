@@ -1,4 +1,5 @@
 import { replaceSettings } from "./settings.ts"
+import { customDesktopProtocol } from "./desktop-apps.ts"
 import { exceptionUrl } from "./targets.ts"
 import { isRecord } from "./types.ts"
 import type { Settings } from "./types.ts"
@@ -6,6 +7,7 @@ import utils, { instanceUrl } from "./utils.ts"
 
 const defaultInstances = {
   vivid: ["https://vivid.errexe.xyz"],
+  vividMusic: ["https://vivid.errexe.xyz"],
   typetype: ["https://watch.typetype.video"],
   typetypeMusic: ["https://watch.typetype.video"],
   kddit: ["https://kddit.kalli.st"],
@@ -20,6 +22,7 @@ const defaultInstances = {
   proxiTok: ["https://proxitok.pabloferreiro.es"],
   offtiktok: ["https://www.offtiktok.com"],
   redlib: ["https://safereddit.com"],
+  downdoot: ["https://downdoot.com"],
   eddrit: ["https://eddrit.com"],
   troddit: ["https://www.troddit.com"],
   scribe: ["https://scribe.rip"],
@@ -75,6 +78,7 @@ const defaultInstances = {
   nitter: ["https://nitter.privacydev.net"],
   shitter: ["https://shitter.thepixora.com"],
   patchy: ["https://patchy.moe"],
+  mikuInvidiousApicalshark: ["https://mikuinv.apicalshark.dedyn.io"],
   pasted: ["https://pasted.drakeerv.com"],
   pasty: ["https://pasty.lus.pm"],
   freetar: ["https://freetar.de"],
@@ -106,6 +110,7 @@ export async function getDefaults(): Promise<Settings> {
     popupServices: ["youtube", "tiktok", "imgur", "reddit", "quora", "translate", "googleLens", "maps"],
     fetchInstances: "github",
     redirectOnlyInIncognito: false,
+    linkContextMenu: true,
   }
   for (const [service, definition] of Object.entries(config.services)) {
     options[service] = { ...definition.options }
@@ -125,7 +130,7 @@ export async function processUpdate(importedOptions?: unknown, beforeSave?: (set
   const [config, defaults, input] = await Promise.all([
     utils.getConfig(),
     getDefaults(),
-    importing ? importedOptions : utils.getOptions(),
+    importing ? Promise.resolve(importedOptions) : utils.getOptions(),
   ])
   const previous = isRecord(input) ? input : {}
   const options = { ...defaults }
@@ -202,6 +207,9 @@ export async function processUpdate(importedOptions?: unknown, beforeSave?: (set
         case "unsupportedUrls":
           valid = value === "bypass" || value === "block"
           break
+        case "desktopProtocol":
+          valid = typeof value === "string" && (value === "" || !!customDesktopProtocol(value))
+          break
         case "instance":
           valid = value === "public" || value === "localhost"
           break
@@ -222,7 +230,8 @@ export async function processUpdate(importedOptions?: unknown, beforeSave?: (set
         invalid(`exceptions.${category}`)
         continue
       }
-      options.exceptions[category] = entries.filter(item => {
+      const values: unknown[] = entries
+      options.exceptions[category] = values.filter((item): item is string => {
         if (typeof item === "string") {
           if (category === "url") {
             if (exceptionUrl(item)) return true
