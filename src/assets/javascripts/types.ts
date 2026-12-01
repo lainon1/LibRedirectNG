@@ -102,6 +102,8 @@ export interface InstanceSwitchRequest {
   service?: string
   frontend?: string
   previousInstance?: string
+  preferredInstance?: string
+  removeCurrent?: boolean
 }
 
 export type NavigationMessage =

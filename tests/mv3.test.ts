@@ -1217,6 +1217,55 @@ describe("MV3 navigation", () => {
     }
   })
 
+  test("switches to the probed instance and removes the old instance only after navigation succeeds", async () => {
+    const { readSettings } = await import("../src/assets/javascripts/settings.ts")
+    const current = "https://current.example/base"
+    const preferred = "https://probed.example/mirror"
+    const untested = "https://untested.example"
+    const suffix = "/r/privacy/?sort=new"
+    const originalGet = mockChrome.tabs.get
+    const originalUpdate = mockChrome.tabs.update
+    const logError = console.error
+    const send = (preferredInstance: string) =>
+      new Promise<NavigationReply>(resolve =>
+        extensionEvents.message.emit(
+          {
+            message: "switchInstance",
+            tabId,
+            expectedUrl: current + suffix,
+            service: "reddit",
+            frontend: "redlib",
+            preferredInstance,
+            removeCurrent: true,
+          },
+          { id, url: `${extension}/pages/popup/index.html` },
+          resolve
+        )
+      )
+    try {
+      await changeOptions(options => {
+        options.redlib = [current, untested, preferred]
+      })
+      mockChrome.tabs.get = async id => ({ id, url: current + suffix, incognito: false })
+      expect((await send("https://unconfigured.example")).ready).toBe(false)
+      mockChrome.tabs.update = async () => {
+        throw new Error("Navigation failed")
+      }
+      console.error = () => {}
+      expect((await send(preferred)).ready).toBeUndefined()
+      expect((await readSettings())?.redlib).toContain(current)
+      mockChrome.tabs.update = originalUpdate
+      expect((await send(preferred)).ready).toBe(true)
+      expect(navigations.at(-1)).toEqual({ id: tabId, url: preferred + suffix })
+      expect((await readSettings())?.redlib).toEqual([untested, preferred])
+    } finally {
+      mockChrome.tabs.get = originalGet
+      mockChrome.tabs.update = originalUpdate
+      console.error = logError
+      delete sessionStorage["instanceRotation/regular/redlib"]
+    }
+  })
+
   test("routes SoundCloud embeds and exact map pins without resolving arbitrary URLs", async () => {
     const config = await (await import("../src/assets/javascripts/utils.ts")).default.getConfig()
     const options = structuredClone(savedOptions())
@@ -1533,9 +1582,19 @@ describe("MV3 navigation", () => {
       unavailable = false
       newInstance = true
       const refreshed = await utils.getInstanceDirectory("github", { refresh: true })
-      expect(refreshed?.list.tekstoLibre.clearnet).toContain("https://new.example")
+      if (!refreshed) throw new Error("The directory could not be refreshed")
+      expect(refreshed.list.tekstoLibre.clearnet).toContain("https://new.example")
       expect(await utils.getInstanceDirectory("github")).toEqual(refreshed)
       expect(fetches).toBe(8)
+      const [cacheKey] = entries.keys()
+      const stale = { ...refreshed, updatedAt: 1 }
+      entries.set(cacheKey, Response.json(stale))
+      unavailable = true
+      expect(await utils.getInstanceDirectory("github")).toEqual(stale)
+      expect(fetches).toBe(10)
+      unavailable = false
+      expect((await utils.getInstanceDirectory("github"))?.updatedAt).toBeGreaterThan(1)
+      expect(fetches).toBe(12)
     } finally {
       globalThis.fetch = previousFetch
       if (previousCaches) Object.defineProperty(globalThis, "caches", previousCaches)
@@ -1557,27 +1616,51 @@ describe("MV3 navigation", () => {
     expect(writes).toEqual(previousWrites)
   })
 
-  test("pings each sampled instance once per round without changing the candidate list", async () => {
+  test("checks beyond five failures, skips the current and selected instances and preserves the candidate list", async () => {
     const utils = (await import("../src/assets/javascripts/utils.ts")).default
-    const candidates = Object.freeze(Array.from({ length: 6 }, (_, index) => `https://instance${index}.example`))
-    const pings = new Map<string, number>()
+    const candidates = Object.freeze(Array.from({ length: 8 }, (_, index) => `https://instance${index}.example`))
+    const tried = new Set<string>()
     const previousFetch = globalThis.fetch
+    const previousRandom = Math.random
+    const previousCaches = Object.getOwnPropertyDescriptor(globalThis, "caches")
+    Math.random = () => 0
+    Object.defineProperty(globalThis, "caches", {
+      configurable: true,
+      value: {
+        async open() {
+          return {
+            match: async () => Response.json({ list: { nitter: { clearnet: candidates } }, updatedAt: Date.now() }),
+          }
+        },
+      },
+    })
     globalThis.fetch = Object.assign(
       async (input: string | URL | Request) => {
         const host = new URL(input instanceof Request ? input.url : String(input)).origin
-        pings.set(host, (pings.get(host) ?? 0) + 1)
-        return new Response()
+        tried.add(host)
+        return new Response(null, { status: host === candidates[7] ? 200 : 404 })
       },
       { preconnect: previousFetch.preconnect }
     )
     try {
-      const fastest = await utils.autoPickInstance(candidates, new URL(`${candidates[0]}/watch`))
-      if (!fastest) throw new Error("No instance was selected")
-      expect(candidates.slice(1)).toContain(fastest)
-      expect(pings.has(candidates[0])).toBe(false)
-      expect([...pings.values()]).toEqual([3, 3, 3, 3, 3])
+      expect(
+        await utils.pickPublicInstance("github", "nitter", {
+          current: new URL(`${candidates[0]}/watch`),
+          excluded: [candidates[1]],
+        })
+      ).toEqual({ instance: candidates[7] })
+      expect([...tried]).toEqual(candidates.slice(2))
+      expect(await utils.pickPublicInstance("disable", "nitter")).toEqual({ error: "publicInstancesDisabled" })
+      expect(await utils.pickPublicInstance("github", "unlisted")).toEqual({ error: "noPublicInstances" })
+      expect(await utils.pickPublicInstance("github", "nitter", { excluded: candidates })).toEqual({
+        error: "autoPickNoAlternatives",
+      })
+      expect(candidates[0]).toBe("https://instance0.example")
     } finally {
       globalThis.fetch = previousFetch
+      Math.random = previousRandom
+      if (previousCaches) Object.defineProperty(globalThis, "caches", previousCaches)
+      else Reflect.deleteProperty(globalThis, "caches")
     }
   })
 
@@ -1594,21 +1677,24 @@ describe("MV3 navigation", () => {
         },
         { preconnect: previousFetch.preconnect }
       )
-      expect(await utils.autoPickInstance([broken, healthy])).toBe(healthy)
-      expect(await utils.autoPickInstance([broken, "https://also-broken.example"])).toBeUndefined()
+      expect(await utils.autoPickInstance([broken, healthy])).toEqual({ instance: healthy })
+      expect(await utils.autoPickInstance([broken, "https://also-broken.example"])).toEqual({ error: "autoPickFailed" })
     } finally {
       globalThis.fetch = previousFetch
     }
   })
 
-  test("rejects protected instances, cross-origin redirects and failed warmups", async () => {
+  test("accepts canonical redirects and transient failures without contacting redirected origins", async () => {
     const utils = (await import("../src/assets/javascripts/utils.ts")).default
     const previousFetch = globalThis.fetch
-    let warmup = true
-    let redirectMode: RequestInit["redirect"]
+    let requests: string[] = []
+    const modes = new Set<RequestInit["redirect"]>()
     globalThis.fetch = Object.assign(
       async (input: string | URL | Request, init?: RequestInit) => {
         const url = new URL(input instanceof Request ? input.url : input)
+        requests.push(url.href)
+        modes.add(init?.redirect)
+        if (url.search) return new Response(null, { status: 403 })
         switch (url.hostname) {
           case "anubis.example":
             return new Response(null, { headers: { "X-Anubis-Action": "CHALLENGE" } })
@@ -1619,13 +1705,20 @@ describe("MV3 navigation", () => {
           case "cloudflare.example":
             return new Response(null, { status: 403, headers: { "cf-mitigated": "challenge" } })
           case "moved.example":
-            redirectMode = init?.redirect
-            if (redirectMode === "error") throw new TypeError("Redirect rejected by fetch")
+            return new Response(null, { status: 302, headers: { location: "https://other.example/" } })
+          case "readable.example":
+            return url.pathname === "/"
+              ? new Response(null, { status: 302, headers: { location: "/home" } })
+              : new Response()
+          case "opaque.example":
+            return url.pathname === "/base"
+              ? Object.defineProperty(new Response(null, { status: 302 }), "type", { value: "opaqueredirect" })
+              : new Response()
+          case "transient.example":
+            if (requests.length === 1) return new Response(null, { status: 503 })
             return new Response()
           default:
-            if (!warmup) return new Response()
-            warmup = false
-            return new Response(null, { status: 503 })
+            throw new Error("Unexpected probe")
         }
       },
       { preconnect: previousFetch.preconnect }
@@ -1634,15 +1727,19 @@ describe("MV3 navigation", () => {
       expect(await utils.ping("https://anubis.example")).toEqual({ kind: "challenge", provider: "anubis" })
       expect(await utils.ping("https://anubis-html.example")).toEqual({ kind: "challenge", provider: "anubis" })
       expect(await utils.ping("https://cloudflare.example")).toEqual({ kind: "challenge", provider: "cloudflare" })
-      expect(
-        await utils.autoPickInstance([
-          "https://anubis.example",
-          "https://cloudflare.example",
-          "https://moved.example",
-          "https://warmup.example",
-        ])
-      ).toBeUndefined()
-      expect(redirectMode).toBe("error")
+      requests = []
+      expect(await utils.ping("https://moved.example")).toEqual({ kind: "redirect" })
+      expect(requests).toEqual(["https://moved.example/"])
+      requests = []
+      expect((await utils.ping("https://readable.example")).kind).toBe("ok")
+      expect(requests).toEqual(["https://readable.example/", "https://readable.example/home"])
+      requests = []
+      expect((await utils.ping("https://opaque.example/base")).kind).toBe("ok")
+      expect(requests).toEqual(["https://opaque.example/base", "https://opaque.example/base/"])
+      requests = []
+      expect((await utils.ping("https://transient.example")).kind).toBe("ok")
+      expect(requests).toHaveLength(2)
+      expect([...modes]).toEqual(["manual"])
     } finally {
       globalThis.fetch = previousFetch
     }

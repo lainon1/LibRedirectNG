@@ -29,6 +29,7 @@
   let instances = $derived(frontend ? (configuredInstances(settings, frontend) ?? []) : [])
   let pinned = $derived([...new Set(settings.popupServices)].filter(key => key !== service))
   let openActions = $state<string>()
+  const probeController = new AbortController()
 
   function toggleActions(key: string) {
     openActions = openActions === key ? undefined : key
@@ -36,6 +37,7 @@
 
   onMount(() => {
     void loadTab().catch(console.error)
+    return () => probeController.abort()
   })
 
   async function loadTab() {
@@ -53,27 +55,36 @@
   let actionPending = $state(false)
   let actionError = $state(false)
   async function autoPick(removeCurrent = false) {
-    if (!frontend || !url || autoPicking) return
+    if (!service || !frontend || !url || autoPicking || actionPending) return
+    const selectedService = service
     const selectedFrontend = frontend
     const current = url
     autoPicking = true
     autoPickError = ""
     try {
-      const directory = await utils.getInstanceDirectory(settings.fetchInstances)
-      const clearnet = directory?.list[selectedFrontend]?.clearnet ?? []
-      const instance = await utils.autoPickInstance(clearnet, current)
-      if (!instance) {
-        autoPickError = browser.i18n.getMessage("autoPickFailed")
+      const { signal } = probeController
+      const picked = await utils.pickPublicInstance(settings.fetchInstances, selectedFrontend, { current, signal })
+      if (signal.aborted) return
+      if ("error" in picked) {
+        autoPickError = browser.i18n.getMessage(picked.error)
         return
       }
       let previous: string | undefined
       await options.updateList(selectedFrontend, configured => {
         const match = findInstance(current, configured)
         previous = match ? configured[match.index] : undefined
-        const latest = removeCurrent && match ? configured.filter((_, index) => index !== match.index) : configured
-        return [...latest, instance]
+        return [...configured, picked.instance]
       })
-      return { previous }
+      await execute("switchInstance", {
+        service: selectedService,
+        frontend: selectedFrontend,
+        previousInstance: previous,
+        preferredInstance: picked.instance,
+        removeCurrent,
+      })
+    } catch (problem) {
+      console.error(problem)
+      actionError = true
     } finally {
       autoPicking = false
     }
@@ -188,16 +199,7 @@
           type="button"
           class="interactive"
           disabled={autoPicking || actionPending}
-          onclick={async () => {
-            const result = await autoPick(true)
-            if (result && url) {
-              await execute("switchInstance", {
-                service,
-                frontend: frontend ?? undefined,
-                previousInstance: result.previous,
-              })
-            }
-          }}
+          onclick={() => autoPick(true)}
         >
           <Label class="margin">
             {browser.i18n.getMessage("remove")}
@@ -206,21 +208,7 @@
           </Label>
           <AutoPickIcon />
         </button>
-        <button
-          type="button"
-          class="interactive"
-          disabled={autoPicking || actionPending}
-          onclick={async () => {
-            const result = await autoPick()
-            if (result && url) {
-              await execute("switchInstance", {
-                service,
-                frontend: frontend ?? undefined,
-                previousInstance: result.previous,
-              })
-            }
-          }}
-        >
+        <button type="button" class="interactive" disabled={autoPicking || actionPending} onclick={() => autoPick()}>
           <Label class="margin">
             {browser.i18n.getMessage("autoPickInstance") || "Auto Pick Instance"}
           </Label>

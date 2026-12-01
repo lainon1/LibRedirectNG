@@ -12,7 +12,12 @@
   import Input from "../../components/Input.svelte"
   import CloseIcon from "../../icons/CloseIcon.svelte"
   import { onMount } from "svelte"
-  import utils, { bundledConfig, instanceInputUrl, type InstanceDirectory } from "../../../assets/javascripts/utils.ts"
+  import utils, {
+    bundledConfig,
+    instanceInputUrl,
+    type InstanceDirectory,
+    type InstancePickError,
+  } from "../../../assets/javascripts/utils.ts"
 
   let {
     serviceConf,
@@ -58,6 +63,8 @@
         return { challenge: result.provider }
       case "http-error":
         return { color: "var(--danger)", value: `HTTP ${result.status}` }
+      case "redirect":
+        return { color: "var(--danger)", value: browser.i18n.getMessage("instanceRedirectUnavailable") }
       case "unreachable":
         return { color: "var(--danger)", value: browser.i18n.getMessage("instanceUnreachable") }
     }
@@ -106,24 +113,49 @@
   }
 
   let autoPicking = $state(false)
-  let failedFrontend = $state<string>()
+  let failure = $state<{ frontend: string; message: InstancePickError }>()
   let pinging = $state(false)
+  async function autoPick() {
+    if (autoPicking) return
+    autoPicking = true
+    failure = undefined
+    const frontend = selectedFrontend
+    const { signal } = directoryController
+    try {
+      const picked = await utils.pickPublicInstance(instanceSource, frontend, { excluded: selectedInstances, signal })
+      if (signal.aborted) return
+      if ("error" in picked) {
+        if (selectedFrontend === frontend) failure = { frontend, message: picked.error }
+      } else {
+        await options.updateList(frontend, current => [...current, picked.instance])
+      }
+    } finally {
+      autoPicking = false
+    }
+  }
+
   async function pingInstances() {
-    pinging = true
     const instances = allInstances
-    pingCache = {}
+    if (!instances.length || pinging) return
+    pinging = true
+    const { signal } = directoryController
+    pingCache ??= {}
     const results = pingCache
     let next = 0
     async function pingBatch() {
-      while (next < instances.length) {
+      while (!signal.aborted && next < instances.length) {
         const instance = instances[next++]
         results[instance] = { color: "lightblue", value: "pinging..." }
-        results[instance] = describeProbe(await utils.ping(instance))
+        results[instance] = describeProbe(await utils.ping(instance, signal))
       }
     }
     try {
       await Promise.all(Array.from({ length: Math.min(8, instances.length) }, pingBatch))
-      await browser.storage.local.set({ pingCache: $state.snapshot(results) })
+      if (!signal.aborted) {
+        const previouslySaved = await utils.getPingCache()
+        const measured = Object.fromEntries(instances.map(instance => [instance, $state.snapshot(results[instance])]))
+        await browser.storage.local.set({ pingCache: { ...previouslySaved, ...measured } })
+      }
     } finally {
       pinging = false
     }
@@ -132,36 +164,17 @@
 
 {#if serviceConf.frontends[selectedFrontend].instanceList}
   <div class="instance-actions">
-    <Button onclick={pingInstances} disabled={pinging}>
+    <Button onclick={pingInstances} disabled={pinging || allInstances.length === 0}>
       <PingIcon class="margin margin_{document.body.dir}" />
       {browser.i18n.getMessage("pingInstances") || "Ping Instances"}
     </Button>
-    <Button
-      onclick={async () => {
-        autoPicking = true
-        failedFrontend = undefined
-        const frontend = selectedFrontend
-        try {
-          const selected = new Set(selectedInstances)
-          const clearnet = (redirects?.[frontend]?.clearnet ?? []).filter(instance => !selected.has(instance))
-          const instance = await utils.autoPickInstance(clearnet)
-          if (instance) {
-            await options.updateList(frontend, current => [...current, instance])
-          } else if (selectedFrontend === frontend) {
-            failedFrontend = frontend
-          }
-        } finally {
-          autoPicking = false
-        }
-      }}
-      disabled={autoPicking || !redirects || !redirects[selectedFrontend]}
-    >
+    <Button onclick={autoPick} disabled={autoPicking || loadingInstances || instanceSource === "disable"}>
       <AutoPickIcon class="margin margin_{document.body.dir}" />
       {browser.i18n.getMessage("autoPickInstance") || "Auto Pick Instance"}
     </Button>
   </div>
-  {#if failedFrontend === selectedFrontend}
-    <p role="status">{browser.i18n.getMessage("autoPickFailed")}</p>
+  {#if failure && failure.frontend === selectedFrontend}
+    <p role="status">{browser.i18n.getMessage(failure.message)}</p>
   {/if}
 
   <div class="list-heading">

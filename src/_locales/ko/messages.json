@@ -239,7 +239,7 @@
         "message": "자동 리디렉션 규칙 확인 중…"
     },
     "autoPickFailed": {
-        "message": "사용 가능한 인스턴스 중 정상적으로 응답한 것이 없습니다."
+        "message": "확인한 인스턴스 중 상태 확인을 통과한 인스턴스가 없습니다."
     },
     "invalidExceptionUrl": {
         "message": "올바른 HTTP 또는 HTTPS URL을 입력하세요."
@@ -431,5 +431,57 @@
     },
     "popupCurrentService": {
         "message": "현재 서비스"
+    },
+    "moreServiceActions": {
+        "message": "$service$에 대한 추가 작업",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "자동 리디렉션 규칙 적용 중…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "시도할 다른 공개 인스턴스가 없습니다."
+    },
+    "autoPickTimedOut": {
+        "message": "제한 시간 안에 상태 확인을 통과한 인스턴스가 없습니다."
+    },
+    "instanceRedirectUnavailable": {
+        "message": "상태 확인 중 리디렉션을 검증할 수 없었습니다."
+    },
+    "refreshPublicInstances": {
+        "message": "목록 새로 고침"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "새로 고침에 실패했습니다. 마지막으로 저장한 목록을 표시합니다."
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "마지막 업데이트: $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "접근할 수 없음"
+    },
+    "exceptionType": {
+        "message": "예외 유형"
+    },
+    "linkContextMenu": {
+        "message": "링크의 컨텍스트 메뉴에 LibRedirectNG 작업 표시"
+    },
+    "desktopProtocolTemplate": {
+        "message": "데스크톱 앱 URI 템플릿"
+    },
+    "invalidDesktopProtocol": {
+        "message": "{url} 자리 표시자가 하나 포함된 등록 앱의 URI를 입력하세요."
+    },
+    "openEmbedsInFreeTube": {
+        "message": "삽입된 동영상을 FreeTube로 열기"
     }
 }

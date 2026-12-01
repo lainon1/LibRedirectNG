@@ -239,7 +239,7 @@
         "message": "Đang kiểm tra các quy tắc chuyển hướng tự động…"
     },
     "autoPickFailed": {
-        "message": "Không có máy chủ khả dụng nào phản hồi thành công."
+        "message": "Không máy chủ nào đã kiểm tra vượt qua bước kiểm tra tính khả dụng."
     },
     "invalidExceptionUrl": {
         "message": "Nhập một URL HTTP hoặc HTTPS hợp lệ."
@@ -431,5 +431,57 @@
     },
     "popupCurrentService": {
         "message": "Dịch vụ hiện tại"
+    },
+    "moreServiceActions": {
+        "message": "Thêm thao tác cho $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "Đang áp dụng các quy tắc chuyển hướng tự động…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "Không còn máy chủ công khai nào khác để thử."
+    },
+    "autoPickTimedOut": {
+        "message": "Không máy chủ nào vượt qua bước kiểm tra tính khả dụng trong thời hạn."
+    },
+    "instanceRedirectUnavailable": {
+        "message": "Không xác minh được chuyển hướng khi kiểm tra tính khả dụng."
+    },
+    "refreshPublicInstances": {
+        "message": "Làm mới danh sách"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "Làm mới không thành công. Đang hiển thị danh sách đã lưu gần nhất."
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "Cập nhật lần cuối: $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "Không thể truy cập"
+    },
+    "exceptionType": {
+        "message": "Loại ngoại lệ"
+    },
+    "linkContextMenu": {
+        "message": "Hiện thao tác của LibRedirectNG trong trình đơn ngữ cảnh của liên kết"
+    },
+    "desktopProtocolTemplate": {
+        "message": "Mẫu URI ứng dụng máy tính"
+    },
+    "invalidDesktopProtocol": {
+        "message": "Nhập URI của ứng dụng đã đăng ký chứa đúng một chỗ giữ chỗ {url}."
+    },
+    "openEmbedsInFreeTube": {
+        "message": "Mở video nhúng bằng FreeTube"
     }
 }

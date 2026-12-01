@@ -255,7 +255,7 @@
         "message": "جارٍ التحقق من قواعد إعادة التوجيه التلقائية…"
     },
     "autoPickFailed": {
-        "message": "لم يستجب أي خادم متاح بنجاح."
+        "message": "لم تجتز أي من النسخ التي تم فحصها اختبار الاتصال."
     },
     "invalidExceptionUrl": {
         "message": "أدخل عنوان URL صالحًا يستخدم HTTP أو HTTPS."
@@ -432,5 +432,57 @@
     },
     "popupCurrentService": {
         "message": "الخدمة الحالية"
+    },
+    "moreServiceActions": {
+        "message": "إجراءات إضافية لخدمة $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "جارٍ تطبيق قواعد إعادة التوجيه التلقائي…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "لا توجد نسخ عامة أخرى لتجربتها."
+    },
+    "autoPickTimedOut": {
+        "message": "لم تجتز أي نسخة الفحص ضمن المهلة."
+    },
+    "instanceRedirectUnavailable": {
+        "message": "تعذّر التحقق من إعادة التوجيه أثناء الفحص."
+    },
+    "refreshPublicInstances": {
+        "message": "تحديث القائمة"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "تعذّر التحديث. تُعرض آخر قائمة محفوظة."
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "آخر تحديث: $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "يتعذّر الوصول"
+    },
+    "exceptionType": {
+        "message": "نوع الاستثناء"
+    },
+    "linkContextMenu": {
+        "message": "عرض إجراءات LibRedirectNG في قائمة سياق الروابط"
+    },
+    "desktopProtocolTemplate": {
+        "message": "قالب URI لتطبيق سطح المكتب"
+    },
+    "invalidDesktopProtocol": {
+        "message": "أدخل URI لتطبيق مسجّل يحتوي على العنصر النائب {url} مرة واحدة."
+    },
+    "openEmbedsInFreeTube": {
+        "message": "فتح مقاطع الفيديو المضمّنة في FreeTube"
     }
 }

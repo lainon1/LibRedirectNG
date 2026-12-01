@@ -231,7 +231,7 @@
         "message": "தானியங்கி வழிமாற்ற விதிகள் சரிபார்க்கப்படுகின்றன…"
     },
     "autoPickFailed": {
-        "message": "கிடைக்கும் சேவையகங்கள் எதுவும் வெற்றிகரமாகப் பதிலளிக்கவில்லை."
+        "message": "சரிபார்க்கப்பட்ட எந்தச் சேவையகமும் கிடைப்புநிலைச் சோதனையில் தேர்ச்சி பெறவில்லை."
     },
     "invalidExceptionUrl": {
         "message": "செல்லுபடியாகும் HTTP அல்லது HTTPS URL ஐ உள்ளிடவும்."
@@ -408,5 +408,57 @@
     },
     "popupCurrentService": {
         "message": "தற்போதைய சேவை"
+    },
+    "moreServiceActions": {
+        "message": "$service$ சேவைக்கான கூடுதல் செயல்கள்",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "தானியங்கி வழிமாற்று விதிகள் பயன்படுத்தப்படுகின்றன…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "முயன்று பார்க்க வேறு பொதுச் சேவையகங்கள் இல்லை."
+    },
+    "autoPickTimedOut": {
+        "message": "நேரவரம்புக்குள் எந்தச் சேவையகமும் கிடைப்புநிலைச் சோதனையில் தேர்ச்சி பெறவில்லை."
+    },
+    "instanceRedirectUnavailable": {
+        "message": "கிடைப்புநிலைச் சோதனையில் வழிமாற்றத்தை உறுதிப்படுத்த முடியவில்லை."
+    },
+    "refreshPublicInstances": {
+        "message": "பட்டியலைப் புதுப்பி"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "புதுப்பித்தல் தோல்வியுற்றது. கடைசியாகச் சேமிக்கப்பட்ட பட்டியல் காட்டப்படுகிறது."
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "கடைசியாகப் புதுப்பிக்கப்பட்டது: $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "அணுக முடியவில்லை"
+    },
+    "exceptionType": {
+        "message": "விதிவிலக்கு வகை"
+    },
+    "linkContextMenu": {
+        "message": "இணைப்புகளின் சூழல் மெனுவில் LibRedirectNG செயல்களைக் காட்டு"
+    },
+    "desktopProtocolTemplate": {
+        "message": "கணினிச் செயலிக்கான URI வார்ப்புரு"
+    },
+    "invalidDesktopProtocol": {
+        "message": "ஒரே ஒரு {url} இடநிரப்பியைக் கொண்ட, பதிவுசெய்யப்பட்ட செயலியின் URI-ஐ உள்ளிடவும்."
+    },
+    "openEmbedsInFreeTube": {
+        "message": "உட்பொதிக்கப்பட்ட காணொளிகளை FreeTube-இல் திற"
     }
 }

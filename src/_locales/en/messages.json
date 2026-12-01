@@ -256,7 +256,16 @@
         "message": "Auto-pick Instance"
     },
     "autoPickFailed": {
-        "message": "No available instance responded successfully."
+        "message": "None of the checked instances passed the health check."
+    },
+    "autoPickNoAlternatives": {
+        "message": "There are no other public instances to try."
+    },
+    "autoPickTimedOut": {
+        "message": "No instance passed the health check before the time limit."
+    },
+    "instanceRedirectUnavailable": {
+        "message": "The health check could not verify the redirect."
     },
     "invalidExceptionUrl": {
         "message": "Enter a valid HTTP or HTTPS URL."

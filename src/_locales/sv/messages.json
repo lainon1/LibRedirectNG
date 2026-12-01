@@ -256,7 +256,16 @@
         "message": "Välj instans automatiskt"
     },
     "autoPickFailed": {
-        "message": "Ingen tillgänglig instans svarade."
+        "message": "Ingen av de kontrollerade instanserna klarade hälsokontrollen."
+    },
+    "autoPickNoAlternatives": {
+        "message": "Det finns inga andra offentliga instanser att prova."
+    },
+    "autoPickTimedOut": {
+        "message": "Ingen instans klarade hälsokontrollen inom tidsgränsen."
+    },
+    "instanceRedirectUnavailable": {
+        "message": "Hälsokontrollen kunde inte verifiera omdirigeringen."
     },
     "invalidExceptionUrl": {
         "message": "Ange en giltig HTTP- eller HTTPS-adress."

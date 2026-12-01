@@ -254,7 +254,7 @@
         "message": "স্বয়ংক্রিয় পুনর্নির্দেশের নিয়ম পরীক্ষা করা হচ্ছে…"
     },
     "autoPickFailed": {
-        "message": "কোনও উপলভ্য ইনস্ট্যান্স সফলভাবে সাড়া দেয়নি।"
+        "message": "পরীক্ষা করা কোনো ইনস্ট্যান্সই স্বাস্থ্য পরীক্ষায় উত্তীর্ণ হয়নি।"
     },
     "invalidExceptionUrl": {
         "message": "একটি বৈধ HTTP বা HTTPS URL লিখুন।"
@@ -431,5 +431,57 @@
     },
     "popupCurrentService": {
         "message": "বর্তমান পরিষেবা"
+    },
+    "moreServiceActions": {
+        "message": "$service$-এর জন্য আরও কার্যক্রম",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "স্বয়ংক্রিয় পুনর্নির্দেশের নিয়ম প্রয়োগ করা হচ্ছে…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "পরীক্ষা করার মতো আর কোনো সর্বজনীন ইনস্ট্যান্স নেই।"
+    },
+    "autoPickTimedOut": {
+        "message": "সময়সীমার মধ্যে কোনো ইনস্ট্যান্সই স্বাস্থ্য পরীক্ষায় উত্তীর্ণ হয়নি।"
+    },
+    "instanceRedirectUnavailable": {
+        "message": "স্বাস্থ্য পরীক্ষায় পুনর্নির্দেশ যাচাই করা যায়নি।"
+    },
+    "refreshPublicInstances": {
+        "message": "তালিকা হালনাগাদ করুন"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "হালনাগাদ ব্যর্থ হয়েছে। সর্বশেষ সংরক্ষিত তালিকা দেখানো হচ্ছে।"
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "সর্বশেষ হালনাগাদ: $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "সংযোগ করা যায়নি"
+    },
+    "exceptionType": {
+        "message": "ব্যতিক্রমের ধরন"
+    },
+    "linkContextMenu": {
+        "message": "লিংকের প্রসঙ্গ মেনুতে LibRedirectNG-এর কার্যক্রম দেখান"
+    },
+    "desktopProtocolTemplate": {
+        "message": "ডেস্কটপ অ্যাপের URI টেমপ্লেট"
+    },
+    "invalidDesktopProtocol": {
+        "message": "নিবন্ধিত অ্যাপের একটি URI দিন, যাতে {url} স্থানধারকটি একবার থাকে।"
+    },
+    "openEmbedsInFreeTube": {
+        "message": "এম্বেড করা ভিডিও FreeTube-এ খুলুন"
     }
 }

@@ -254,7 +254,7 @@
         "message": "Tarkistetaan automaattisen uudelleenohjauksen sääntöjä…"
     },
     "autoPickFailed": {
-        "message": "Yksikään käytettävissä oleva instanssi ei vastannut onnistuneesti."
+        "message": "Yksikään tarkistetuista instansseista ei läpäissyt saatavuustarkistusta."
     },
     "invalidExceptionUrl": {
         "message": "Anna kelvollinen HTTP- tai HTTPS-osoite."
@@ -431,5 +431,57 @@
     },
     "popupCurrentService": {
         "message": "Nykyinen palvelu"
+    },
+    "moreServiceActions": {
+        "message": "Lisää toimintoja palvelulle $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "Otetaan automaattiset uudelleenohjaussäännöt käyttöön…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "Muita julkisia instansseja ei ole kokeiltavaksi."
+    },
+    "autoPickTimedOut": {
+        "message": "Yksikään instanssi ei läpäissyt saatavuustarkistusta määräajassa."
+    },
+    "instanceRedirectUnavailable": {
+        "message": "Uudelleenohjausta ei voitu vahvistaa saatavuustarkistuksessa."
+    },
+    "refreshPublicInstances": {
+        "message": "Päivitä luettelo"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "Päivitys epäonnistui. Näytetään viimeksi tallennettu luettelo."
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "Päivitetty viimeksi: $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "Ei tavoitettavissa"
+    },
+    "exceptionType": {
+        "message": "Poikkeuksen tyyppi"
+    },
+    "linkContextMenu": {
+        "message": "Näytä LibRedirectNG-toiminnot linkkien pikavalikossa"
+    },
+    "desktopProtocolTemplate": {
+        "message": "Työpöytäsovelluksen URI-malli"
+    },
+    "invalidDesktopProtocol": {
+        "message": "Anna rekisteröidyn sovelluksen URI, jossa on yksi {url}-paikkamerkki."
+    },
+    "openEmbedsInFreeTube": {
+        "message": "Avaa upotetut videot FreeTubessa"
     }
 }

@@ -1,5 +1,6 @@
 import {
   applySettingsSnapshot,
+  editSettingList,
   readSettingsSnapshot,
   settingsChanged,
   settingsListChanged,
@@ -776,6 +777,7 @@ function switchTabInstance(tabId: number, expectedUrl: string, request: Instance
     if (!url || url.href !== expectedUrl) return false
     const plan = await services.switchInstance(url, request)
     if (!plan) return false
+    if (request.preferredInstance !== undefined && !plan.candidates.includes(request.preferredInstance)) return false
 
     const key = `instanceRotation/${tab.incognito ? "private" : "regular"}/${plan.frontend}`
     const storage = chrome.storage.session
@@ -789,12 +791,15 @@ function switchTabInstance(tabId: number, expectedUrl: string, request: Instance
       visited.clear()
       choices = plan.candidates
     }
-    const next = utils.getRandomInstance(choices)
+    const next = request.preferredInstance ?? utils.getRandomInstance(choices)
     if (!next) return false
     const destination = navigationResult(asUrl(`${next.replace(/\/+$/, "")}${plan.suffix}`), url)
     if (!destination) return false
 
     await chrome.tabs.update(tabId, { url: destination })
+    if (request.preferredInstance && request.removeCurrent && plan.current) {
+      await editSettingList(plan.frontend, instances => instances.filter(instance => instance !== plan.current))
+    }
     if (plan.current) visited.add(plan.current)
     visited.add(next)
     await storage.set({ [key]: { visited: [...visited], expires: Date.now() + rotationLifetime } }).catch(console.error)

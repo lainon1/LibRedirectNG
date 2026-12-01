@@ -254,7 +254,7 @@
         "message": "自動リダイレクトルールを確認中…"
     },
     "autoPickFailed": {
-        "message": "利用可能なインスタンスから正常な応答がありませんでした。"
+        "message": "確認したインスタンスはどれも稼働確認に合格しませんでした。"
     },
     "invalidExceptionUrl": {
         "message": "有効な HTTP または HTTPS の URL を入力してください。"
@@ -431,5 +431,57 @@
     },
     "popupCurrentService": {
         "message": "現在のサービス"
+    },
+    "moreServiceActions": {
+        "message": "$service$ のその他の操作",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "自動リダイレクトのルールを適用中…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "試せる公開インスタンスはほかにありません。"
+    },
+    "autoPickTimedOut": {
+        "message": "制限時間内に稼働確認に合格したインスタンスはありませんでした。"
+    },
+    "instanceRedirectUnavailable": {
+        "message": "稼働確認でリダイレクトを検証できませんでした。"
+    },
+    "refreshPublicInstances": {
+        "message": "リストを更新"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "更新に失敗しました。最後に保存されたリストを表示しています。"
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "最終更新: $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "接続できません"
+    },
+    "exceptionType": {
+        "message": "例外の種類"
+    },
+    "linkContextMenu": {
+        "message": "リンクのコンテキストメニューに LibRedirectNG の操作を表示"
+    },
+    "desktopProtocolTemplate": {
+        "message": "デスクトップアプリの URI テンプレート"
+    },
+    "invalidDesktopProtocol": {
+        "message": "{url} プレースホルダーを 1 個含む、登録済みアプリの URI を入力してください。"
+    },
+    "openEmbedsInFreeTube": {
+        "message": "埋め込み動画を FreeTube で開く"
     }
 }

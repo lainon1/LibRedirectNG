@@ -254,7 +254,7 @@
         "message": "Перевірка правил автоматичного переспрямування…"
     },
     "autoPickFailed": {
-        "message": "Жоден доступний екземпляр не відповів успішно."
+        "message": "Жоден із перевірених екземплярів не пройшов перевірку доступності."
     },
     "invalidExceptionUrl": {
         "message": "Введіть дійсну URL-адресу HTTP або HTTPS."
@@ -431,5 +431,57 @@
     },
     "popupCurrentService": {
         "message": "Поточна служба"
+    },
+    "moreServiceActions": {
+        "message": "Більше дій для $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "Застосовуються правила автоматичного переспрямування…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "Інших публічних екземплярів для перевірки немає."
+    },
+    "autoPickTimedOut": {
+        "message": "Жоден екземпляр не пройшов перевірку доступності за відведений час."
+    },
+    "instanceRedirectUnavailable": {
+        "message": "Під час перевірки доступності не вдалося підтвердити переспрямування."
+    },
+    "refreshPublicInstances": {
+        "message": "Оновити список"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "Не вдалося оновити. Показано останній збережений список."
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "Востаннє оновлено: $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "Недоступно"
+    },
+    "exceptionType": {
+        "message": "Тип винятку"
+    },
+    "linkContextMenu": {
+        "message": "Показувати дії LibRedirectNG у контекстному меню посилань"
+    },
+    "desktopProtocolTemplate": {
+        "message": "Шаблон URI настільної програми"
+    },
+    "invalidDesktopProtocol": {
+        "message": "Введіть URI зареєстрованої програми з одним заповнювачем {url}."
+    },
+    "openEmbedsInFreeTube": {
+        "message": "Відкривати вбудовані відео у FreeTube"
     }
 }

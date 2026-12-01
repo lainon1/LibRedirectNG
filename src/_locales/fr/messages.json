@@ -254,7 +254,7 @@
         "message": "Vérification des règles de redirection automatique…"
     },
     "autoPickFailed": {
-        "message": "Aucune instance disponible n’a répondu correctement."
+        "message": "Aucune des instances vérifiées n’a réussi le contrôle de disponibilité."
     },
     "invalidExceptionUrl": {
         "message": "Saisissez une URL HTTP ou HTTPS valide."
@@ -431,5 +431,57 @@
     },
     "popupCurrentService": {
         "message": "Service actuel"
+    },
+    "moreServiceActions": {
+        "message": "Plus d’actions pour $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "Application des règles de redirection automatique…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "Il n’y a aucune autre instance publique à essayer."
+    },
+    "autoPickTimedOut": {
+        "message": "Aucune instance n’a réussi le contrôle de disponibilité dans le délai imparti."
+    },
+    "instanceRedirectUnavailable": {
+        "message": "Le contrôle de disponibilité n’a pas pu vérifier la redirection."
+    },
+    "refreshPublicInstances": {
+        "message": "Actualiser la liste"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "L’actualisation a échoué. La dernière liste enregistrée est affichée."
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "Dernière mise à jour : $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "Inaccessible"
+    },
+    "exceptionType": {
+        "message": "Type d’exception"
+    },
+    "linkContextMenu": {
+        "message": "Afficher les actions de LibRedirectNG dans le menu contextuel des liens"
+    },
+    "desktopProtocolTemplate": {
+        "message": "Modèle d’URI d’application de bureau"
+    },
+    "invalidDesktopProtocol": {
+        "message": "Saisissez un URI d’application enregistré contenant un seul paramètre fictif {url}."
+    },
+    "openEmbedsInFreeTube": {
+        "message": "Ouvrir les vidéos intégrées dans FreeTube"
     }
 }

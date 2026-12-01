@@ -254,7 +254,7 @@
         "message": "Regeln für automatische Weiterleitungen werden überprüft …"
     },
     "autoPickFailed": {
-        "message": "Keine verfügbare Instanz hat erfolgreich geantwortet."
+        "message": "Keine der geprüften Instanzen hat die Verfügbarkeitsprüfung bestanden."
     },
     "invalidExceptionUrl": {
         "message": "Geben Sie eine gültige HTTP- oder HTTPS-URL ein."
@@ -431,5 +431,57 @@
     },
     "popupCurrentService": {
         "message": "Aktueller Dienst"
+    },
+    "moreServiceActions": {
+        "message": "Weitere Aktionen für $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "Automatische Weiterleitungsregeln werden angewendet…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "Es gibt keine weiteren öffentlichen Instanzen zum Ausprobieren."
+    },
+    "autoPickTimedOut": {
+        "message": "Keine Instanz hat die Verfügbarkeitsprüfung innerhalb des Zeitlimits bestanden."
+    },
+    "instanceRedirectUnavailable": {
+        "message": "Die Weiterleitung konnte bei der Verfügbarkeitsprüfung nicht verifiziert werden."
+    },
+    "refreshPublicInstances": {
+        "message": "Liste aktualisieren"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "Aktualisierung fehlgeschlagen. Die zuletzt gespeicherte Liste wird angezeigt."
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "Zuletzt aktualisiert: $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "Nicht erreichbar"
+    },
+    "exceptionType": {
+        "message": "Ausnahmetyp"
+    },
+    "linkContextMenu": {
+        "message": "LibRedirectNG-Aktionen im Kontextmenü von Links anzeigen"
+    },
+    "desktopProtocolTemplate": {
+        "message": "URI-Vorlage für Desktop-App"
+    },
+    "invalidDesktopProtocol": {
+        "message": "Gib die URI einer registrierten App mit genau einem Platzhalter {url} ein."
+    },
+    "openEmbedsInFreeTube": {
+        "message": "Eingebettete Videos in FreeTube öffnen"
     }
 }

@@ -254,7 +254,7 @@
         "message": "Regels voor automatische omleiding controleren…"
     },
     "autoPickFailed": {
-        "message": "Geen van de beschikbare instanties heeft met succes geantwoord."
+        "message": "Geen van de gecontroleerde instanties is geslaagd voor de beschikbaarheidscontrole."
     },
     "invalidExceptionUrl": {
         "message": "Voer een geldige HTTP- of HTTPS-URL in."
@@ -431,5 +431,57 @@
     },
     "popupCurrentService": {
         "message": "Huidige dienst"
+    },
+    "moreServiceActions": {
+        "message": "Meer acties voor $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "Regels voor automatisch doorsturen worden toegepast…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "Er zijn geen andere openbare instanties om te proberen."
+    },
+    "autoPickTimedOut": {
+        "message": "Geen enkele instantie doorstond de beschikbaarheidscontrole binnen de tijdslimiet."
+    },
+    "instanceRedirectUnavailable": {
+        "message": "De omleiding kon tijdens de beschikbaarheidscontrole niet worden geverifieerd."
+    },
+    "refreshPublicInstances": {
+        "message": "Lijst vernieuwen"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "Vernieuwen is mislukt. De laatst opgeslagen lijst wordt weergegeven."
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "Laatst bijgewerkt: $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "Onbereikbaar"
+    },
+    "exceptionType": {
+        "message": "Type uitzondering"
+    },
+    "linkContextMenu": {
+        "message": "LibRedirectNG-acties in het contextmenu van links tonen"
+    },
+    "desktopProtocolTemplate": {
+        "message": "URI-sjabloon voor desktopapp"
+    },
+    "invalidDesktopProtocol": {
+        "message": "Voer een URI van een geregistreerde app in met één {url}-plaatsaanduiding."
+    },
+    "openEmbedsInFreeTube": {
+        "message": "Ingesloten video’s openen in FreeTube"
     }
 }

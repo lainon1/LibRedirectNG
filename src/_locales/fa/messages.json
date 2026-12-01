@@ -231,7 +231,7 @@
         "message": "در حال بررسی قواعد تغییر مسیر خودکار…"
     },
     "autoPickFailed": {
-        "message": "هیچ‌یک از نمونه‌های در دسترس پاسخ موفقی ندادند."
+        "message": "هیچ‌یک از نمونه‌های بررسی‌شده آزمون دسترس‌پذیری را پشت سر نگذاشت."
     },
     "invalidExceptionUrl": {
         "message": "یک نشانی معتبر HTTP یا HTTPS وارد کنید."
@@ -408,5 +408,57 @@
     },
     "popupCurrentService": {
         "message": "سرویس فعلی"
+    },
+    "moreServiceActions": {
+        "message": "عملیات بیشتر برای $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "در حال اعمال قواعد تغییر مسیر خودکار…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "نمونهٔ عمومی دیگری برای امتحان وجود ندارد."
+    },
+    "autoPickTimedOut": {
+        "message": "هیچ نمونه‌ای پیش از پایان مهلت آزمون دسترس‌پذیری را پشت سر نگذاشت."
+    },
+    "instanceRedirectUnavailable": {
+        "message": "در آزمون دسترس‌پذیری، تأیید تغییر مسیر ممکن نبود."
+    },
+    "refreshPublicInstances": {
+        "message": "تازه‌سازی فهرست"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "تازه‌سازی ناموفق بود. آخرین فهرست ذخیره‌شده نمایش داده می‌شود."
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "آخرین به‌روزرسانی: $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "دور از دسترس"
+    },
+    "exceptionType": {
+        "message": "نوع استثنا"
+    },
+    "linkContextMenu": {
+        "message": "نمایش عملیات LibRedirectNG در منوی زمینهٔ پیوندها"
+    },
+    "desktopProtocolTemplate": {
+        "message": "الگوی URI برنامهٔ رومیزی"
+    },
+    "invalidDesktopProtocol": {
+        "message": "یک URI برنامهٔ ثبت‌شده با یک جای‌نگهدار {url} وارد کنید."
+    },
+    "openEmbedsInFreeTube": {
+        "message": "باز کردن ویدیوهای جاسازی‌شده در FreeTube"
     }
 }

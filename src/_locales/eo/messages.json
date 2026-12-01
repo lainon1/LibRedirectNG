@@ -254,7 +254,7 @@
         "message": "Kontrolante la regulojn por aŭtomata alidirekto…"
     },
     "autoPickFailed": {
-        "message": "Neniu disponebla nodo sukcese respondis."
+        "message": "Neniu el la kontrolitaj instancoj pasis la kontrolon de havebleco."
     },
     "invalidExceptionUrl": {
         "message": "Enigu validan retadreson HTTP aŭ HTTPS."
@@ -431,5 +431,57 @@
     },
     "popupCurrentService": {
         "message": "Nuna servo"
+    },
+    "moreServiceActions": {
+        "message": "Pliaj agoj por $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "Aplikante regulojn de aŭtomata alidirektado…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "Ne estas aliaj publikaj instancoj por provi."
+    },
+    "autoPickTimedOut": {
+        "message": "Neniu instanco pasis la kontrolon de havebleco antaŭ la tempolimo."
+    },
+    "instanceRedirectUnavailable": {
+        "message": "La kontrolo de havebleco ne povis konfirmi la alidirekton."
+    },
+    "refreshPublicInstances": {
+        "message": "Refreŝigi la liston"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "Refreŝigo malsukcesis. Montriĝas la laste konservita listo."
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "Lasta ĝisdatigo: $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "Neatingebla"
+    },
+    "exceptionType": {
+        "message": "Tipo de escepto"
+    },
+    "linkContextMenu": {
+        "message": "Montri agojn de LibRedirectNG en la kunteksta menuo de ligiloj"
+    },
+    "desktopProtocolTemplate": {
+        "message": "URI-ŝablono por labortabla aplikaĵo"
+    },
+    "invalidDesktopProtocol": {
+        "message": "Enigu URI de registrita aplikaĵo kun unu {url}-lokokupilo."
+    },
+    "openEmbedsInFreeTube": {
+        "message": "Malfermi enkorpigitajn filmetojn en FreeTube"
     }
 }

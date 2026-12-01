@@ -254,7 +254,7 @@
         "message": "Sprawdzanie reguł automatycznych przekierowań…"
     },
     "autoPickFailed": {
-        "message": "Żadna dostępna instancja nie odpowiedziała poprawnie."
+        "message": "Żadna ze sprawdzonych instancji nie przeszła kontroli dostępności."
     },
     "invalidExceptionUrl": {
         "message": "Wpisz prawidłowy adres URL HTTP lub HTTPS."
@@ -431,5 +431,57 @@
     },
     "popupCurrentService": {
         "message": "Bieżąca usługa"
+    },
+    "moreServiceActions": {
+        "message": "Więcej działań dla $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "Stosowanie reguł automatycznego przekierowania…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "Nie ma innych publicznych instancji do wypróbowania."
+    },
+    "autoPickTimedOut": {
+        "message": "Żadna instancja nie przeszła kontroli dostępności w wyznaczonym czasie."
+    },
+    "instanceRedirectUnavailable": {
+        "message": "Podczas kontroli dostępności nie udało się zweryfikować przekierowania."
+    },
+    "refreshPublicInstances": {
+        "message": "Odśwież listę"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "Nie udało się odświeżyć listy. Wyświetlana jest ostatnia zapisana lista."
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "Ostatnia aktualizacja: $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "Nieosiągalna"
+    },
+    "exceptionType": {
+        "message": "Typ wyjątku"
+    },
+    "linkContextMenu": {
+        "message": "Pokaż działania LibRedirectNG w menu kontekstowym odnośników"
+    },
+    "desktopProtocolTemplate": {
+        "message": "Szablon URI aplikacji desktopowej"
+    },
+    "invalidDesktopProtocol": {
+        "message": "Wpisz URI zarejestrowanej aplikacji z jednym symbolem zastępczym {url}."
+    },
+    "openEmbedsInFreeTube": {
+        "message": "Otwieraj osadzone filmy w FreeTube"
     }
 }

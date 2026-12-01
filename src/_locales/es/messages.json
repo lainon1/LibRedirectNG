@@ -254,7 +254,7 @@
         "message": "Comprobando las reglas de redirección automática…"
     },
     "autoPickFailed": {
-        "message": "Ninguna instancia disponible respondió correctamente."
+        "message": "Ninguna de las instancias comprobadas superó la comprobación de disponibilidad."
     },
     "invalidExceptionUrl": {
         "message": "Introduce una URL HTTP o HTTPS válida."
@@ -431,5 +431,57 @@
     },
     "popupCurrentService": {
         "message": "Servicio actual"
+    },
+    "moreServiceActions": {
+        "message": "Más acciones para $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "Aplicando las reglas de redirección automática…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "No hay otras instancias públicas que probar."
+    },
+    "autoPickTimedOut": {
+        "message": "Ninguna instancia superó la comprobación de disponibilidad antes del límite de tiempo."
+    },
+    "instanceRedirectUnavailable": {
+        "message": "No se pudo verificar la redirección durante la comprobación de disponibilidad."
+    },
+    "refreshPublicInstances": {
+        "message": "Actualizar lista"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "No se pudo actualizar. Se muestra la última lista guardada."
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "Última actualización: $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "Inaccesible"
+    },
+    "exceptionType": {
+        "message": "Tipo de excepción"
+    },
+    "linkContextMenu": {
+        "message": "Mostrar las acciones de LibRedirectNG en el menú contextual de los enlaces"
+    },
+    "desktopProtocolTemplate": {
+        "message": "Plantilla de URI de la aplicación de escritorio"
+    },
+    "invalidDesktopProtocol": {
+        "message": "Introduce un URI de aplicación registrado con un solo marcador {url}."
+    },
+    "openEmbedsInFreeTube": {
+        "message": "Abrir vídeos integrados en FreeTube"
     }
 }

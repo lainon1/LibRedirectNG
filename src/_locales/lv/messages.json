@@ -225,7 +225,7 @@
         "message": "Pārbauda automātiskās novirzīšanas kārtulas…"
     },
     "autoPickFailed": {
-        "message": "Neviena pieejamā instance neatbildēja sekmīgi."
+        "message": "Neviena no pārbaudītajām instancēm neizturēja pieejamības pārbaudi."
     },
     "invalidExceptionUrl": {
         "message": "Ievadiet derīgu HTTP vai HTTPS adresi."
@@ -408,5 +408,57 @@
     },
     "popupCurrentService": {
         "message": "Pašreizējais pakalpojums"
+    },
+    "moreServiceActions": {
+        "message": "Vairāk darbību pakalpojumam $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "Tiek piemēroti automātiskās pāradresācijas noteikumi…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "Nav citu publisku instanču, ko izmēģināt."
+    },
+    "autoPickTimedOut": {
+        "message": "Neviena instance neizturēja pieejamības pārbaudi noteiktajā laikā."
+    },
+    "instanceRedirectUnavailable": {
+        "message": "Pāradresāciju neizdevās apstiprināt pieejamības pārbaudes laikā."
+    },
+    "refreshPublicInstances": {
+        "message": "Atsvaidzināt sarakstu"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "Atsvaidzināšana neizdevās. Tiek rādīts pēdējais saglabātais saraksts."
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "Pēdējoreiz atjaunināts: $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "Nesasniedzams"
+    },
+    "exceptionType": {
+        "message": "Izņēmuma veids"
+    },
+    "linkContextMenu": {
+        "message": "Rādīt LibRedirectNG darbības saišu kontekstizvēlnē"
+    },
+    "desktopProtocolTemplate": {
+        "message": "Darbvirsmas lietotnes URI veidne"
+    },
+    "invalidDesktopProtocol": {
+        "message": "Ievadiet reģistrētas lietotnes URI ar vienu vietturi {url}."
+    },
+    "openEmbedsInFreeTube": {
+        "message": "Atvērt iegultos video lietotnē FreeTube"
     }
 }

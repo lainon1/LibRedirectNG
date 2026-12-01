@@ -254,7 +254,7 @@
         "message": "Verifica delle regole di reindirizzamento automatico…"
     },
     "autoPickFailed": {
-        "message": "Nessuna istanza disponibile ha risposto correttamente."
+        "message": "Nessuna delle istanze controllate ha superato la verifica di disponibilità."
     },
     "invalidExceptionUrl": {
         "message": "Inserisci un URL HTTP o HTTPS valido."
@@ -431,5 +431,57 @@
     },
     "popupCurrentService": {
         "message": "Servizio corrente"
+    },
+    "moreServiceActions": {
+        "message": "Altre azioni per $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "Applicazione delle regole di reindirizzamento automatico…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "Non ci sono altre istanze pubbliche da provare."
+    },
+    "autoPickTimedOut": {
+        "message": "Nessuna istanza ha superato la verifica di disponibilità entro il tempo limite."
+    },
+    "instanceRedirectUnavailable": {
+        "message": "Non è stato possibile verificare il reindirizzamento durante il controllo di disponibilità."
+    },
+    "refreshPublicInstances": {
+        "message": "Aggiorna elenco"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "Aggiornamento non riuscito. Viene mostrato l’ultimo elenco salvato."
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "Ultimo aggiornamento: $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "Non raggiungibile"
+    },
+    "exceptionType": {
+        "message": "Tipo di eccezione"
+    },
+    "linkContextMenu": {
+        "message": "Mostra le azioni di LibRedirectNG nel menu contestuale dei link"
+    },
+    "desktopProtocolTemplate": {
+        "message": "Modello URI dell’applicazione desktop"
+    },
+    "invalidDesktopProtocol": {
+        "message": "Inserisci un URI di un’app registrata con un solo segnaposto {url}."
+    },
+    "openEmbedsInFreeTube": {
+        "message": "Apri i video incorporati in FreeTube"
     }
 }

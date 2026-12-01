@@ -239,7 +239,7 @@
         "message": "Mriksa aturan pangalihan otomatis…"
     },
     "autoPickFailed": {
-        "message": "Ora ana instans sing kasedhiya sing bisa nanggapi kanthi becik."
+        "message": "Ora ana instans sing dipriksa sing lulus pamriksan kasedhiyan."
     },
     "invalidExceptionUrl": {
         "message": "Lebokaké URL HTTP utawa HTTPS sing sah."
@@ -431,5 +431,57 @@
     },
     "popupCurrentService": {
         "message": "Layanan saiki"
+    },
+    "moreServiceActions": {
+        "message": "Tumindak liyane kanggo $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "Ngetrapake aturan pangalihan otomatis…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "Ora ana instans umum liyane sing bisa dicoba."
+    },
+    "autoPickTimedOut": {
+        "message": "Ora ana instans sing lulus pamriksan kasedhiyan sadurunge wates wektu."
+    },
+    "instanceRedirectUnavailable": {
+        "message": "Pangalihan ora bisa dipesthekake nalika pamriksan kasedhiyan."
+    },
+    "refreshPublicInstances": {
+        "message": "Segerake dhaptar"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "Gagal nyegerake. Nampilake dhaptar pungkasan sing disimpen."
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "Dianyari pungkasan: $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "Ora bisa digayuh"
+    },
+    "exceptionType": {
+        "message": "Jinis pangecualian"
+    },
+    "linkContextMenu": {
+        "message": "Tampilake tumindak LibRedirectNG ing menu konteks pranala"
+    },
+    "desktopProtocolTemplate": {
+        "message": "Cithakan URI aplikasi desktop"
+    },
+    "invalidDesktopProtocol": {
+        "message": "Lebokna URI aplikasi sing wis kadhaptar kanthi siji placeholder {url}."
+    },
+    "openEmbedsInFreeTube": {
+        "message": "Bukak video sing ditempel ing FreeTube"
     }
 }

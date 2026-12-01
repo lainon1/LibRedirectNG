@@ -254,7 +254,7 @@
         "message": "正在檢查自動重新導向規則…"
     },
     "autoPickFailed": {
-        "message": "沒有可用的執行個體成功回應。"
+        "message": "已檢查的站點均未通過可用性檢查。"
     },
     "invalidExceptionUrl": {
         "message": "請輸入有效的 HTTP 或 HTTPS 網址。"
@@ -431,5 +431,57 @@
     },
     "popupCurrentService": {
         "message": "目前服務"
+    },
+    "moreServiceActions": {
+        "message": "$service$ 的更多操作",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "正在套用自動重新導向規則…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "沒有其他可嘗試的公開站點。"
+    },
+    "autoPickTimedOut": {
+        "message": "沒有站點在時限內通過可用性檢查。"
+    },
+    "instanceRedirectUnavailable": {
+        "message": "可用性檢查無法驗證重新導向。"
+    },
+    "refreshPublicInstances": {
+        "message": "重新整理清單"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "重新整理失敗。正在顯示上次儲存的清單。"
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "上次更新：$TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "無法連線"
+    },
+    "exceptionType": {
+        "message": "例外類型"
+    },
+    "linkContextMenu": {
+        "message": "在連結的快顯選單中顯示 LibRedirectNG 操作"
+    },
+    "desktopProtocolTemplate": {
+        "message": "桌面應用程式 URI 範本"
+    },
+    "invalidDesktopProtocol": {
+        "message": "請輸入已註冊應用程式的 URI，並且只包含一個 {url} 預留位置。"
+    },
+    "openEmbedsInFreeTube": {
+        "message": "在 FreeTube 中開啟內嵌影片"
     }
 }

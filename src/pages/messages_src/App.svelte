@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from "svelte"
   import { MediaQuery } from "svelte/reactivity"
   import utils, { style } from "../../assets/javascripts/utils.ts"
   import type { NavigationMessage, NavigationResponse } from "../../assets/javascripts/types.ts"
@@ -12,6 +13,8 @@
   let dark = $derived($options?.theme === "dark" || ($options?.theme === "detect" && prefersDark.current))
   let autoPicking = $state(false)
   let error = $state("")
+  const probeController = new AbortController()
+  onDestroy(() => probeController.abort())
 
   const params = new URLSearchParams(window.location.search)
   const source = params.get("url")
@@ -19,17 +22,22 @@
 
   async function autoPick() {
     const frontend = params.get("frontend")
-    if (!frontend || !$options || autoPicking) return false
+    if (!frontend || !$options || autoPicking) return
     autoPicking = true
     error = ""
     try {
-      const directory = await utils.getInstanceDirectory($options.fetchInstances)
-      const clearnet = directory?.list[frontend]?.clearnet
-      if (!clearnet?.length) return false
-      const instance = await utils.autoPickInstance(clearnet)
-      if (!instance) return false
-      await options.updateList(frontend, current => [...current, instance])
-      return true
+      const { signal } = probeController
+      const picked = await utils.pickPublicInstance($options.fetchInstances, frontend, { signal })
+      if (signal.aborted) return
+      if ("error" in picked) {
+        error = browser.i18n.getMessage(picked.error)
+        return
+      }
+      await options.updateList(frontend, current => [...current, picked.instance])
+      await redirectUrl()
+    } catch (problem) {
+      console.error(problem)
+      error = browser.i18n.getMessage("settingsSaveFailed")
     } finally {
       autoPicking = false
     }
@@ -69,13 +77,7 @@
           <p role="status">{error}</p>
         {/if}
         <h1>{browser.i18n.getMessage("noSelectedInstances")}</h1>
-        <Button
-          onclick={async () => {
-            if (await autoPick()) await redirectUrl()
-            else error = browser.i18n.getMessage("autoPickFailed")
-          }}
-          disabled={autoPicking}
-        >
+        <Button onclick={autoPick} disabled={autoPicking}>
           <AutoPickIcon class="margin margin_{document.body.dir}" />
           {browser.i18n.getMessage("autoPickInstance") || "Auto Pick Instance"}
         </Button>

@@ -58,6 +58,7 @@ const instanceSources = {
   github: "https://raw.githubusercontent.com/libredirect/instances/main",
   codeberg: "https://codeberg.org/LibRedirect/instances/raw/branch/main",
 }
+const directoryMaxAge = 24 * 60 * 60 * 1000
 
 type DirectoryRequest = { refresh?: boolean; signal?: AbortSignal }
 export type InstanceDirectory = {
@@ -83,11 +84,11 @@ async function getCachedInstanceDirectory(source: string) {
   }
 }
 
-async function fetchInstancesFile(url: string, { refresh, signal }: DirectoryRequest) {
+async function fetchInstancesFile(url: string, signal?: AbortSignal) {
   try {
     const timeout = AbortSignal.timeout(10000)
     const response = await fetch(url, {
-      cache: refresh ? "reload" : "default",
+      cache: "reload",
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     })
     if (response.ok) {
@@ -120,7 +121,16 @@ function normalizeInstanceList(raw: Record<string, unknown>) {
       list[frontend] = Object.fromEntries(Array.from(groups, ([name, urls]) => [name, [...urls]]))
     }
   }
-  if (list.invidious) list.invidiousMusic = list.invidious
+  for (const [alias, frontend] of [
+    ["invidiousMusic", "invidious"],
+    ["vividMusic", "vivid"],
+    ["typetypeMusic", "typetype"],
+    ["ytifyMusic", "ytify"],
+    ["tuboSoundcloud", "tubo"],
+    ["tuboYoutube", "tubo"],
+  ]) {
+    if (!list[alias] && list[frontend]) list[alias] = list[frontend]
+  }
   return list
 }
 
@@ -158,14 +168,15 @@ async function getInstanceDirectory(
     // CacheStorage can be unavailable in some browsing contexts.
   }
   if (request.signal?.aborted) return
-  if (previous && !request.refresh) return previous
+  const age = previous ? Date.now() - previous.updatedAt : Infinity
+  if (!request.refresh && age >= 0 && age < directoryMaxAge) return previous
   const [raw, blocked] = await Promise.all([
-    fetchInstancesFile(url, request),
-    fetchInstancesFile(`${base}/blacklist.json`, request),
+    fetchInstancesFile(url, request.signal),
+    fetchInstancesFile(`${base}/blacklist.json`, request.signal),
   ])
-  if (!raw || request.signal?.aborted) return
-  const list = normalizeInstanceList(raw)
-  if (!Object.keys(list).length) return
+  if (request.signal?.aborted) return
+  const list = raw && normalizeInstanceList(raw)
+  if (!list || !Object.keys(list).length) return request.refresh ? undefined : previous
   const directory = { list, blacklist: normalizeBlacklist(blocked) ?? previous?.blacklist, updatedAt: Date.now() }
   try {
     await cache?.put(url, Response.json(directory))
@@ -179,6 +190,7 @@ type ProbeResult =
   | { kind: "ok"; time: number }
   | { kind: "challenge"; provider: InstanceChallenge }
   | { kind: "http-error"; status: number }
+  | { kind: "redirect" }
   | { kind: "unreachable" }
 
 async function hasAnubisChallenge(response: Response) {
@@ -203,39 +215,67 @@ async function hasAnubisChallenge(response: Response) {
   )
 }
 
-async function pingOnce(href: string, inspectBody: boolean): Promise<ProbeResult> {
+async function ping(href: string, signal?: AbortSignal): Promise<ProbeResult> {
+  const base = instanceUrl(href)
+  if (!base || base.username || base.password) return { kind: "unreachable" }
   const controller = new AbortController()
+  const timeout = AbortSignal.timeout(5000)
+  const deadline = AbortSignal.any(signal ? [controller.signal, timeout, signal] : [controller.signal, timeout])
   const started = performance.now()
+  const visited = new Set([base.href])
+  let url = base
+  let retried = false
   try {
-    const url = new URL(href)
-    url.searchParams.set("_", String(Date.now()))
-    const response = await fetch(url, {
-      redirect: "error",
-      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]),
-    })
-    if (response.headers.get("x-anubis-action")?.toLowerCase() === "challenge")
-      return { kind: "challenge", provider: "anubis" }
-    if (response.headers.get("cf-mitigated")?.toLowerCase() === "challenge")
-      return { kind: "challenge", provider: "cloudflare" }
-    if (inspectBody && (await hasAnubisChallenge(response))) return { kind: "challenge", provider: "anubis" }
-    return response.ok
-      ? { kind: "ok", time: performance.now() - started }
-      : { kind: "http-error", status: response.status }
+    while (!deadline.aborted) {
+      const response = await fetch(url, {
+        redirect: "manual",
+        cache: "no-store",
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        signal: deadline,
+      }).catch(() => undefined)
+      if (!response) {
+        if (retried || deadline.aborted) return { kind: "unreachable" }
+        retried = true
+        continue
+      }
+      if (response.headers.get("x-anubis-action")?.toLowerCase() === "challenge")
+        return { kind: "challenge", provider: "anubis" }
+      if (response.headers.get("cf-mitigated")?.toLowerCase() === "challenge")
+        return { kind: "challenge", provider: "cloudflare" }
+      if (response.type === "opaqueredirect" || [301, 302, 303, 307, 308].includes(response.status)) {
+        const location = response.headers.get("location")
+        let next = location ? URL.parse(location, url) : null
+        // Browsers hide Location on manual redirects. Try the other slash
+        // form of the same base path without following an unverified target.
+        if (!location && visited.size === 1 && base.pathname !== "/") {
+          next = new URL(base)
+          next.pathname = base.pathname.endsWith("/") ? base.pathname.slice(0, -1) : `${base.pathname}/`
+        }
+        if (!next || next.protocol !== base.protocol || next.origin !== base.origin || next.username || next.password)
+          return { kind: "redirect" }
+        next.hash = ""
+        if (visited.size >= 4 || visited.has(next.href)) return { kind: "redirect" }
+        void response.body?.cancel().catch(() => {})
+        visited.add(next.href)
+        url = next
+        continue
+      }
+      if (await hasAnubisChallenge(response)) return { kind: "challenge", provider: "anubis" }
+      if (response.ok) return { kind: "ok", time: Math.trunc(performance.now() - started) }
+      if (!retried && (response.status === 408 || response.status >= 500)) {
+        void response.body?.cancel().catch(() => {})
+        retried = true
+        continue
+      }
+      return { kind: "http-error", status: response.status }
+    }
   } catch {
     return { kind: "unreachable" }
   } finally {
     controller.abort()
   }
-}
-
-async function ping(href: string): Promise<ProbeResult> {
-  let average = 0
-  for (let i = 0; i < 3; i++) {
-    const result = await pingOnce(href, i === 0)
-    if (result.kind !== "ok") return result
-    if (i > 0) average += result.time
-  }
-  return { kind: "ok", time: Math.trunc(average / 2) }
+  return { kind: "unreachable" }
 }
 
 function getQuery(url: URL) {
@@ -248,31 +288,54 @@ function prefsEncoded(prefs: Record<string, string>) {
   return new URLSearchParams(prefs).toString()
 }
 
-function sampleInstances(instances: readonly string[], count: number, excludedIndex: number) {
-  const size = instances.length - (excludedIndex >= 0 ? 1 : 0)
-  const sample: string[] = []
-  const moved = new Map<number, number>()
-  // Track only the positions swapped by a partial Fisher-Yates shuffle.
-  for (let i = 0; i < Math.min(count, size); i++) {
-    const pick = i + Math.floor(Math.random() * (size - i))
-    const index = moved.get(pick) ?? pick
-    moved.set(pick, moved.get(i) ?? i)
-    sample.push(instances[excludedIndex >= 0 && index >= excludedIndex ? index + 1 : index])
-  }
-  return sample
+type InstancePick = { instance: string } | { error: InstancePickError }
+export type InstancePickError =
+  | "publicInstancesDisabled"
+  | "publicInstancesUnavailable"
+  | "noPublicInstances"
+  | "autoPickNoAlternatives"
+  | "autoPickFailed"
+  | "autoPickTimedOut"
+
+async function autoPickInstance(clearnet: readonly string[], signal?: AbortSignal): Promise<InstancePick> {
+  if (!clearnet.length) return { error: "autoPickNoAlternatives" }
+  const candidates = [...new Set(clearnet)]
+  const stop = new AbortController()
+  const timeout = AbortSignal.timeout(20000)
+  const deadline = AbortSignal.any(signal ? [stop.signal, timeout, signal] : [stop.signal, timeout])
+  let next = 0
+  let winner: string | undefined
+  await Promise.all(
+    Array.from({ length: Math.min(5, candidates.length) }, async () => {
+      while (!deadline.aborted && next < candidates.length) {
+        const index = next++
+        const pick = index + Math.floor(Math.random() * (candidates.length - index))
+        const candidate = candidates[pick]
+        candidates[pick] = candidates[index]
+        candidates[index] = candidate
+        if ((await ping(candidate, deadline)).kind === "ok" && !deadline.aborted) {
+          winner = candidate
+          stop.abort()
+        }
+      }
+    })
+  )
+  return winner ? { instance: winner } : { error: timeout.aborted ? "autoPickTimedOut" : "autoPickFailed" }
 }
 
-async function autoPickInstance(clearnet: readonly string[], url?: URL) {
-  const excludedIndex = url ? (findInstance(url, clearnet)?.index ?? -1) : -1
-  const candidates = new Set(sampleInstances(clearnet, 5, excludedIndex))
-  const results = await Promise.all(
-    Array.from(candidates, async instance => ({ instance, probe: await ping(instance) }))
-  )
-  let fastest: { instance: string; time: number } | undefined
-  for (const { instance, probe } of results) {
-    if (probe.kind === "ok" && (!fastest || probe.time < fastest.time)) fastest = { instance, time: probe.time }
-  }
-  return fastest?.instance
+async function pickPublicInstance(
+  source: string,
+  frontend: string,
+  { current, excluded = [], signal }: { current?: URL; excluded?: readonly string[]; signal?: AbortSignal } = {}
+): Promise<InstancePick> {
+  if (source === "disable") return { error: "publicInstancesDisabled" }
+  const directory = await getInstanceDirectory(source, { signal })
+  if (!directory) return { error: "publicInstancesUnavailable" }
+  const clearnet = directory.list[frontend]?.clearnet
+  if (!clearnet?.length) return { error: "noPublicInstances" }
+  const skip = new Set(excluded)
+  const candidates = clearnet.filter(instance => !skip.has(instance) && (!current || !instancePath(current, instance)))
+  return autoPickInstance(candidates, signal)
 }
 
 export function style(dark: boolean) {
@@ -336,4 +399,5 @@ export default {
   prefsEncoded,
   style,
   autoPickInstance,
+  pickPublicInstance,
 }

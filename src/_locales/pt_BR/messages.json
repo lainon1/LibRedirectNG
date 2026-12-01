@@ -254,7 +254,7 @@
         "message": "Verificando as regras de redirecionamento automático…"
     },
     "autoPickFailed": {
-        "message": "Nenhuma instância disponível respondeu com sucesso."
+        "message": "Nenhuma das instâncias verificadas passou no teste de disponibilidade."
     },
     "invalidExceptionUrl": {
         "message": "Digite um URL HTTP ou HTTPS válido."
@@ -431,5 +431,57 @@
     },
     "popupCurrentService": {
         "message": "Serviço atual"
+    },
+    "moreServiceActions": {
+        "message": "Mais ações para $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "Aplicando as regras de redirecionamento automático…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "Não há outras instâncias públicas para tentar."
+    },
+    "autoPickTimedOut": {
+        "message": "Nenhuma instância passou no teste de disponibilidade dentro do limite de tempo."
+    },
+    "instanceRedirectUnavailable": {
+        "message": "Não foi possível verificar o redirecionamento no teste de disponibilidade."
+    },
+    "refreshPublicInstances": {
+        "message": "Atualizar lista"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "Não foi possível atualizar. Exibindo a última lista salva."
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "Última atualização: $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "Inacessível"
+    },
+    "exceptionType": {
+        "message": "Tipo de exceção"
+    },
+    "linkContextMenu": {
+        "message": "Mostrar ações do LibRedirectNG no menu de contexto dos links"
+    },
+    "desktopProtocolTemplate": {
+        "message": "Modelo de URI do aplicativo de desktop"
+    },
+    "invalidDesktopProtocol": {
+        "message": "Digite um URI de aplicativo registrado com um único marcador {url}."
+    },
+    "openEmbedsInFreeTube": {
+        "message": "Abrir vídeos incorporados no FreeTube"
     }
 }

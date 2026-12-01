@@ -251,7 +251,7 @@
         "message": "Se verifică regulile de redirecționare automată…"
     },
     "autoPickFailed": {
-        "message": "Nicio instanță disponibilă nu a răspuns cu succes."
+        "message": "Niciuna dintre instanțele verificate nu a trecut testul de disponibilitate."
     },
     "invalidExceptionUrl": {
         "message": "Introdu o adresă URL HTTP sau HTTPS validă."
@@ -431,5 +431,57 @@
     },
     "popupCurrentService": {
         "message": "Serviciul curent"
+    },
+    "moreServiceActions": {
+        "message": "Mai multe acțiuni pentru $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "Se aplică regulile de redirecționare automată…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "Nu există alte instanțe publice de încercat."
+    },
+    "autoPickTimedOut": {
+        "message": "Nicio instanță nu a trecut testul de disponibilitate în limita de timp."
+    },
+    "instanceRedirectUnavailable": {
+        "message": "Redirecționarea nu a putut fi verificată în timpul testului de disponibilitate."
+    },
+    "refreshPublicInstances": {
+        "message": "Actualizează lista"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "Actualizarea a eșuat. Se afișează ultima listă salvată."
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "Ultima actualizare: $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "Inaccesibilă"
+    },
+    "exceptionType": {
+        "message": "Tip de excepție"
+    },
+    "linkContextMenu": {
+        "message": "Afișează acțiunile LibRedirectNG în meniul contextual al linkurilor"
+    },
+    "desktopProtocolTemplate": {
+        "message": "Șablon URI pentru aplicația desktop"
+    },
+    "invalidDesktopProtocol": {
+        "message": "Introdu un URI al unei aplicații înregistrate cu un singur substituent {url}."
+    },
+    "openEmbedsInFreeTube": {
+        "message": "Deschide videoclipurile încorporate în FreeTube"
     }
 }

@@ -239,7 +239,7 @@
         "message": "Kontrollerer reglene for automatisk videresending…"
     },
     "autoPickFailed": {
-        "message": "Ingen tilgjengelige instanser svarte som forventet."
+        "message": "Ingen av de kontrollerte instansene bestod tilgjengelighetstesten."
     },
     "invalidExceptionUrl": {
         "message": "Skriv inn en gyldig HTTP- eller HTTPS-adresse."
@@ -431,5 +431,57 @@
     },
     "popupCurrentService": {
         "message": "Gjeldende tjeneste"
+    },
+    "moreServiceActions": {
+        "message": "Flere handlinger for $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "Bruker regler for automatisk videresending…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "Det finnes ingen andre offentlige instanser å prøve."
+    },
+    "autoPickTimedOut": {
+        "message": "Ingen instans bestod tilgjengelighetstesten innen tidsfristen."
+    },
+    "instanceRedirectUnavailable": {
+        "message": "Videresendingen kunne ikke bekreftes i tilgjengelighetstesten."
+    },
+    "refreshPublicInstances": {
+        "message": "Oppdater listen"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "Oppdateringen mislyktes. Viser den sist lagrede listen."
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "Sist oppdatert: $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "Utilgjengelig"
+    },
+    "exceptionType": {
+        "message": "Unntakstype"
+    },
+    "linkContextMenu": {
+        "message": "Vis LibRedirectNG-handlinger i hurtigmenyen for lenker"
+    },
+    "desktopProtocolTemplate": {
+        "message": "URI-mal for skrivebordsapp"
+    },
+    "invalidDesktopProtocol": {
+        "message": "Oppgi en registrert app-URI med én {url}-plassholder."
+    },
+    "openEmbedsInFreeTube": {
+        "message": "Åpne innebygde videoer i FreeTube"
     }
 }

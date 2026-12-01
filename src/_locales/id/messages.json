@@ -254,7 +254,7 @@
         "message": "Memeriksa aturan pengalihan otomatis…"
     },
     "autoPickFailed": {
-        "message": "Tidak ada instans yang tersedia yang berhasil merespons."
+        "message": "Tidak ada instans yang diperiksa yang lulus pemeriksaan ketersediaan."
     },
     "invalidExceptionUrl": {
         "message": "Masukkan URL HTTP atau HTTPS yang valid."
@@ -431,5 +431,57 @@
     },
     "popupCurrentService": {
         "message": "Layanan saat ini"
+    },
+    "moreServiceActions": {
+        "message": "Tindakan lainnya untuk $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "Menerapkan aturan pengalihan otomatis…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "Tidak ada instans publik lain untuk dicoba."
+    },
+    "autoPickTimedOut": {
+        "message": "Tidak ada instans yang lulus pemeriksaan ketersediaan sebelum batas waktu."
+    },
+    "instanceRedirectUnavailable": {
+        "message": "Pengalihan tidak dapat diverifikasi saat pemeriksaan ketersediaan."
+    },
+    "refreshPublicInstances": {
+        "message": "Segarkan daftar"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "Gagal menyegarkan. Menampilkan daftar terakhir yang disimpan."
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "Terakhir diperbarui: $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "Tidak dapat dijangkau"
+    },
+    "exceptionType": {
+        "message": "Jenis pengecualian"
+    },
+    "linkContextMenu": {
+        "message": "Tampilkan tindakan LibRedirectNG di menu konteks tautan"
+    },
+    "desktopProtocolTemplate": {
+        "message": "Templat URI aplikasi desktop"
+    },
+    "invalidDesktopProtocol": {
+        "message": "Masukkan URI aplikasi terdaftar dengan satu placeholder {url}."
+    },
+    "openEmbedsInFreeTube": {
+        "message": "Buka video yang disematkan di FreeTube"
     }
 }

@@ -254,7 +254,7 @@
         "message": "Provjera pravila automatskog preusmjeravanja…"
     },
     "autoPickFailed": {
-        "message": "Nijedna dostupna instanca nije uspješno odgovorila."
+        "message": "Nijedna provjerena instanca nije prošla provjeru dostupnosti."
     },
     "invalidExceptionUrl": {
         "message": "Unesite važeći HTTP ili HTTPS URL."
@@ -431,5 +431,57 @@
     },
     "popupCurrentService": {
         "message": "Trenutna usluga"
+    },
+    "moreServiceActions": {
+        "message": "Više radnji za $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "Primjenjuju se pravila automatskog preusmjeravanja…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "Nema drugih javnih instanci za isprobavanje."
+    },
+    "autoPickTimedOut": {
+        "message": "Nijedna instanca nije prošla provjeru dostupnosti u zadanom roku."
+    },
+    "instanceRedirectUnavailable": {
+        "message": "Preusmjeravanje nije bilo moguće potvrditi pri provjeri dostupnosti."
+    },
+    "refreshPublicInstances": {
+        "message": "Osvježi listu"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "Osvježavanje nije uspjelo. Prikazuje se posljednja sačuvana lista."
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "Posljednje ažuriranje: $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "Nedostupno"
+    },
+    "exceptionType": {
+        "message": "Vrsta izuzetka"
+    },
+    "linkContextMenu": {
+        "message": "Prikaži radnje LibRedirectNG u kontekstnom meniju veze"
+    },
+    "desktopProtocolTemplate": {
+        "message": "URI predložak za aplikaciju za računar"
+    },
+    "invalidDesktopProtocol": {
+        "message": "Unesite URI registrirane aplikacije s jednim rezerviranim mjestom {url}."
+    },
+    "openEmbedsInFreeTube": {
+        "message": "Otvori ugrađene videozapise u FreeTubeu"
     }
 }

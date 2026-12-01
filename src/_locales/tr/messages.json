@@ -254,7 +254,7 @@
         "message": "Otomatik yönlendirme kuralları denetleniyor…"
     },
     "autoPickFailed": {
-        "message": "Kullanılabilir örneklerden hiçbiri geçerli bir yanıt vermedi."
+        "message": "Kontrol edilen hiçbir örnek erişilebilirlik denetimini geçemedi."
     },
     "invalidExceptionUrl": {
         "message": "Geçerli bir HTTP veya HTTPS URL’si girin."
@@ -431,5 +431,57 @@
     },
     "popupCurrentService": {
         "message": "Geçerli hizmet"
+    },
+    "moreServiceActions": {
+        "message": "$service$ için daha fazla işlem",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "Otomatik yönlendirme kuralları uygulanıyor…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "Denenecek başka bir herkese açık örnek yok."
+    },
+    "autoPickTimedOut": {
+        "message": "Süre dolmadan erişilebilirlik denetimini geçen örnek olmadı."
+    },
+    "instanceRedirectUnavailable": {
+        "message": "Erişilebilirlik denetiminde yönlendirme doğrulanamadı."
+    },
+    "refreshPublicInstances": {
+        "message": "Listeyi yenile"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "Yenileme başarısız oldu. Son kaydedilen liste gösteriliyor."
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "Son güncelleme: $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "Erişilemiyor"
+    },
+    "exceptionType": {
+        "message": "İstisna türü"
+    },
+    "linkContextMenu": {
+        "message": "Bağlantı bağlam menüsünde LibRedirectNG işlemlerini göster"
+    },
+    "desktopProtocolTemplate": {
+        "message": "Masaüstü uygulaması URI şablonu"
+    },
+    "invalidDesktopProtocol": {
+        "message": "Bir adet {url} yer tutucusu içeren kayıtlı bir uygulama URI’si girin."
+    },
+    "openEmbedsInFreeTube": {
+        "message": "Gömülü videoları FreeTube’da aç"
     }
 }

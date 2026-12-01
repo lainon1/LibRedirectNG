@@ -254,7 +254,7 @@
         "message": "正在检查自动重定向规则…"
     },
     "autoPickFailed": {
-        "message": "没有可用的实例成功响应。"
+        "message": "已检查的实例均未通过可用性检查。"
     },
     "invalidExceptionUrl": {
         "message": "请输入有效的 HTTP 或 HTTPS 网址。"
@@ -431,5 +431,57 @@
     },
     "popupCurrentService": {
         "message": "当前服务"
+    },
+    "moreServiceActions": {
+        "message": "$service$ 的更多操作",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "正在应用自动重定向规则…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "没有其他可尝试的公开实例。"
+    },
+    "autoPickTimedOut": {
+        "message": "没有实例在时限内通过可用性检查。"
+    },
+    "instanceRedirectUnavailable": {
+        "message": "可用性检查无法验证重定向。"
+    },
+    "refreshPublicInstances": {
+        "message": "刷新列表"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "刷新失败。正在显示上次保存的列表。"
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "上次更新时间：$TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "无法访问"
+    },
+    "exceptionType": {
+        "message": "例外类型"
+    },
+    "linkContextMenu": {
+        "message": "在链接的右键菜单中显示 LibRedirectNG 操作"
+    },
+    "desktopProtocolTemplate": {
+        "message": "桌面应用 URI 模板"
+    },
+    "invalidDesktopProtocol": {
+        "message": "请输入已注册应用的 URI，且仅包含一个 {url} 占位符。"
+    },
+    "openEmbedsInFreeTube": {
+        "message": "在 FreeTube 中打开嵌入的视频"
     }
 }

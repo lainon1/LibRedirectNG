@@ -231,7 +231,7 @@
         "message": "Automatikus átirányítási szabályok ellenőrzése…"
     },
     "autoPickFailed": {
-        "message": "Egyetlen elérhető példány sem válaszolt sikeresen."
+        "message": "Egyik ellenőrzött példány sem ment át az elérhetőségi ellenőrzésen."
     },
     "invalidExceptionUrl": {
         "message": "Adjon meg érvényes HTTP- vagy HTTPS-URL-t."
@@ -408,5 +408,57 @@
     },
     "popupCurrentService": {
         "message": "Jelenlegi szolgáltatás"
+    },
+    "moreServiceActions": {
+        "message": "További műveletek ehhez: $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "Automatikus átirányítási szabályok alkalmazása…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "Nincs másik kipróbálható nyilvános példány."
+    },
+    "autoPickTimedOut": {
+        "message": "Egyik példány sem ment át az elérhetőségi ellenőrzésen a megadott időn belül."
+    },
+    "instanceRedirectUnavailable": {
+        "message": "Az elérhetőségi ellenőrzés nem tudta igazolni az átirányítást."
+    },
+    "refreshPublicInstances": {
+        "message": "Lista frissítése"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "A frissítés sikertelen. A legutóbb mentett lista látható."
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "Utolsó frissítés: $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "Nem érhető el"
+    },
+    "exceptionType": {
+        "message": "Kivétel típusa"
+    },
+    "linkContextMenu": {
+        "message": "LibRedirectNG-műveletek megjelenítése a hivatkozások helyi menüjében"
+    },
+    "desktopProtocolTemplate": {
+        "message": "Asztali alkalmazás URI-sablonja"
+    },
+    "invalidDesktopProtocol": {
+        "message": "Adjon meg egy regisztrált alkalmazás-URI-t egyetlen {url} helyőrzővel."
+    },
+    "openEmbedsInFreeTube": {
+        "message": "Beágyazott videók megnyitása a FreeTube-ban"
     }
 }

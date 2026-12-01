@@ -254,7 +254,7 @@
         "message": "Kontrola pravidel automatického přesměrování…"
     },
     "autoPickFailed": {
-        "message": "Žádná z dostupných instancí neodpověděla úspěšně."
+        "message": "Žádná z ověřovaných instancí neprošla kontrolou dostupnosti."
     },
     "invalidExceptionUrl": {
         "message": "Zadejte platnou adresu URL s protokolem HTTP nebo HTTPS."
@@ -431,5 +431,57 @@
     },
     "popupCurrentService": {
         "message": "Aktuální služba"
+    },
+    "moreServiceActions": {
+        "message": "Další akce pro $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "Používají se pravidla automatického přesměrování…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "Nejsou k dispozici žádné další veřejné instance k vyzkoušení."
+    },
+    "autoPickTimedOut": {
+        "message": "Žádná instance neprošla kontrolou dostupnosti v časovém limitu."
+    },
+    "instanceRedirectUnavailable": {
+        "message": "Při kontrole dostupnosti se nepodařilo ověřit přesměrování."
+    },
+    "refreshPublicInstances": {
+        "message": "Obnovit seznam"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "Obnovení se nezdařilo. Zobrazuje se poslední uložený seznam."
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "Naposledy aktualizováno: $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "Nedostupné"
+    },
+    "exceptionType": {
+        "message": "Typ výjimky"
+    },
+    "linkContextMenu": {
+        "message": "Zobrazit akce LibRedirectNG v kontextové nabídce odkazů"
+    },
+    "desktopProtocolTemplate": {
+        "message": "Šablona URI desktopové aplikace"
+    },
+    "invalidDesktopProtocol": {
+        "message": "Zadejte URI registrované aplikace s jedním zástupným symbolem {url}."
+    },
+    "openEmbedsInFreeTube": {
+        "message": "Otevírat vložená videa ve FreeTube"
     }
 }

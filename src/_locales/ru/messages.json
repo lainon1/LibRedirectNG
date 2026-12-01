@@ -254,7 +254,7 @@
         "message": "Проверка правил автоматического перенаправления…"
     },
     "autoPickFailed": {
-        "message": "Ни один доступный экземпляр не ответил успешно."
+        "message": "Ни один из проверенных экземпляров не прошёл проверку доступности."
     },
     "invalidExceptionUrl": {
         "message": "Введите действительный URL с протоколом HTTP или HTTPS."
@@ -431,5 +431,57 @@
     },
     "popupCurrentService": {
         "message": "Текущий сервис"
+    },
+    "moreServiceActions": {
+        "message": "Другие действия для $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "Применяются правила автоматического перенаправления…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "Других общедоступных экземпляров для проверки нет."
+    },
+    "autoPickTimedOut": {
+        "message": "Ни один экземпляр не прошёл проверку доступности за отведённое время."
+    },
+    "instanceRedirectUnavailable": {
+        "message": "Не удалось проверить перенаправление при проверке доступности."
+    },
+    "refreshPublicInstances": {
+        "message": "Обновить список"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "Не удалось обновить список. Показан последний сохранённый список."
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "Последнее обновление: $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "Недоступно"
+    },
+    "exceptionType": {
+        "message": "Тип исключения"
+    },
+    "linkContextMenu": {
+        "message": "Показывать действия LibRedirectNG в контекстном меню ссылок"
+    },
+    "desktopProtocolTemplate": {
+        "message": "Шаблон URI настольного приложения"
+    },
+    "invalidDesktopProtocol": {
+        "message": "Введите URI зарегистрированного приложения с одним заполнителем {url}."
+    },
+    "openEmbedsInFreeTube": {
+        "message": "Открывать встроенные видео в FreeTube"
     }
 }

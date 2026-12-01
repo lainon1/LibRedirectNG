@@ -96,7 +96,7 @@
         "message": "अपने आप रीडायरेक्ट करने के नियम जाँचे जा रहे हैं…"
     },
     "autoPickFailed": {
-        "message": "किसी भी उपलब्ध इंस्टेंस ने सफलतापूर्वक जवाब नहीं दिया।"
+        "message": "जाँचा गया कोई भी इंस्टेंस उपलब्धता जाँच में सफल नहीं हुआ।"
     },
     "invalidExceptionUrl": {
         "message": "मान्य HTTP या HTTPS यूआरएल डालें।"
@@ -408,5 +408,57 @@
     },
     "popupCurrentService": {
         "message": "मौजूदा सेवा"
+    },
+    "moreServiceActions": {
+        "message": "$service$ के लिए और कार्रवाइयाँ",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "स्वचालित रीडायरेक्ट के नियम लागू हो रहे हैं…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "आज़माने के लिए कोई दूसरा सार्वजनिक इंस्टेंस नहीं है।"
+    },
+    "autoPickTimedOut": {
+        "message": "समय सीमा के भीतर कोई इंस्टेंस उपलब्धता जाँच में सफल नहीं हुआ।"
+    },
+    "instanceRedirectUnavailable": {
+        "message": "उपलब्धता जाँच में रीडायरेक्ट की पुष्टि नहीं हो सकी।"
+    },
+    "refreshPublicInstances": {
+        "message": "सूची रीफ़्रेश करें"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "रीफ़्रेश विफल रहा। पिछली सहेजी गई सूची दिखाई जा रही है।"
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "पिछला अपडेट: $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "पहुँच से बाहर"
+    },
+    "exceptionType": {
+        "message": "अपवाद का प्रकार"
+    },
+    "linkContextMenu": {
+        "message": "लिंक के संदर्भ मेनू में LibRedirectNG की कार्रवाइयाँ दिखाएँ"
+    },
+    "desktopProtocolTemplate": {
+        "message": "डेस्कटॉप ऐप का URI टेम्पलेट"
+    },
+    "invalidDesktopProtocol": {
+        "message": "पंजीकृत ऐप का URI दर्ज करें जिसमें एक {url} प्लेसहोल्डर हो।"
+    },
+    "openEmbedsInFreeTube": {
+        "message": "एम्बेड किए गए वीडियो FreeTube में खोलें"
     }
 }

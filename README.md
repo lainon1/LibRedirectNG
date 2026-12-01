@@ -80,7 +80,8 @@ For Teapot, add your own instance in the 𝕏 settings.
   coordinates for an address or place name, the search text is sent to
   [OpenStreetMap Nominatim](https://nominatim.org/release-docs/latest/api/Search/).
 - The public instance list is fetched from GitHub by default and cached locally.
-  Choose Codeberg or disable public lists in Settings. Use **Refresh list** in
+  The cache refreshes on demand when it is a day old. Choose Codeberg or
+  disable public lists in Settings. Use **Refresh list** in
   the service settings to fetch the latest list.
 
 ## Notes

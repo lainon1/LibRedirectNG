@@ -231,7 +231,7 @@
         "message": "Sinusuri ang mga panuntunan sa awtomatikong pag-redirect…"
     },
     "autoPickFailed": {
-        "message": "Walang available na instansya na matagumpay na tumugon."
+        "message": "Wala sa mga nasuring instance ang pumasa sa pagsuri kung gumagana ang mga ito."
     },
     "invalidExceptionUrl": {
         "message": "Maglagay ng wastong HTTP o HTTPS na URL."
@@ -408,5 +408,57 @@
     },
     "popupCurrentService": {
         "message": "Kasalukuyang serbisyo"
+    },
+    "moreServiceActions": {
+        "message": "Higit pang aksyon para sa $service$",
+        "placeholders": {
+            "service": {
+                "content": "$1"
+            }
+        }
+    },
+    "mv3RulesApplying": {
+        "message": "Inilalapat ang mga panuntunan sa awtomatikong pag-redirect…"
+    },
+    "autoPickNoAlternatives": {
+        "message": "Wala nang ibang pampublikong instance na masusubukan."
+    },
+    "autoPickTimedOut": {
+        "message": "Walang instance na pumasa sa pagsusuri bago maubos ang oras."
+    },
+    "instanceRedirectUnavailable": {
+        "message": "Hindi napatunayan ang redirect sa pagsusuri."
+    },
+    "refreshPublicInstances": {
+        "message": "I-refresh ang listahan"
+    },
+    "publicInstancesRefreshFailed": {
+        "message": "Nabigo ang pag-refresh. Ipinapakita ang huling na-save na listahan."
+    },
+    "publicInstancesUpdatedAt": {
+        "message": "Huling na-update: $TIME$",
+        "placeholders": {
+            "time": {
+                "content": "$1"
+            }
+        }
+    },
+    "instanceUnreachable": {
+        "message": "Hindi maabot"
+    },
+    "exceptionType": {
+        "message": "Uri ng eksepsyon"
+    },
+    "linkContextMenu": {
+        "message": "Ipakita ang mga aksyon ng LibRedirectNG sa menu ng konteksto ng mga link"
+    },
+    "desktopProtocolTemplate": {
+        "message": "Template ng URI para sa desktop app"
+    },
+    "invalidDesktopProtocol": {
+        "message": "Maglagay ng URI ng nakarehistrong app na may iisang placeholder na {url}."
+    },
+    "openEmbedsInFreeTube": {
+        "message": "Buksan ang mga naka-embed na video sa FreeTube"
     }
 }
