@@ -137,7 +137,7 @@ function normalizeInstanceList(raw: Record<string, unknown>) {
 function normalizeBlacklist(raw: Record<string, unknown> | undefined): InstanceBlacklist | undefined {
   if (!raw) return
   const blacklist: InstanceBlacklist = Object.create(null)
-  for (const provider of ["anubis", "cloudflare"]) {
+  for (const provider of ["anubis", "cloudflare", "go-away"]) {
     const urls = raw[provider]
     if (!Array.isArray(urls)) continue
     const instances = new Set<string>()
@@ -186,15 +186,15 @@ async function getInstanceDirectory(
   return directory
 }
 
-type ProbeResult =
-  | { kind: "ok"; time: number }
+export type ProbeResult =
+  | { kind: "ok"; time: number; protection?: InstanceChallenge }
   | { kind: "challenge"; provider: InstanceChallenge }
   | { kind: "http-error"; status: number }
   | { kind: "redirect" }
   | { kind: "unreachable" }
 
-async function hasAnubisChallenge(response: Response) {
-  if (!response.body || !response.headers.get("content-type")?.toLowerCase().startsWith("text/html")) return false
+async function htmlChallenge(response: Response): Promise<InstanceChallenge | undefined> {
+  if (!response.body || !response.headers.get("content-type")?.toLowerCase().startsWith("text/html")) return
   // The challenge payload is in the document head. Bound the amount of HTML we inspect.
   const prefix = new Uint8Array(8192)
   const reader = response.body.getReader()
@@ -210,12 +210,44 @@ async function hasAnubisChallenge(response: Response) {
   } finally {
     reader.releaseLock()
   }
-  return /<script id="anubis_challenge" type="application\/json">\s*\{/.test(
-    new TextDecoder().decode(prefix.subarray(0, offset))
+  const html = new TextDecoder().decode(prefix.subarray(0, offset))
+  if (
+    /Protected by\s+<a href=["']https:\/\/git\.gammaspectra\.live\/git\/go-away["']>go-away<\/a>\s*::\s*Request Id/i.test(
+      html
+    )
   )
+    return "go-away"
+  if (/<script id="anubis_challenge" type="application\/json">\s*\{/.test(html)) return "anubis"
 }
 
-async function ping(href: string, signal?: AbortSignal): Promise<ProbeResult> {
+function isGoAwayUrl(url: URL) {
+  return /^\/\.well-known\/\.(?:go-away|git\.gammaspectra\.live\/git\/go-away\/cmd\/go-away)(?:\/|$)/.test(url.pathname)
+}
+
+function hasGoAwayProxy(headers: Headers) {
+  const via = headers.get("via")
+  return !!via && /(?:^|,)\s*[\w/.]+\s+(?:[\w./-]+\/)?go-away(?:@[^\s,()]+)?(?=\s*(?:\(|,|$))/i.test(via)
+}
+
+const redirectStatuses = new Set([301, 302, 303, 307, 308])
+export function isRedirectStatus(status: number) {
+  return redirectStatuses.has(status)
+}
+
+type ProbeFetch = (url: URL, signal: AbortSignal) => Promise<{ response: Response; location?: string }>
+
+export async function fetchProbe(url: URL, signal: AbortSignal) {
+  const response = await fetch(url, {
+    redirect: "manual",
+    cache: "no-store",
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
+    signal,
+  })
+  return { response }
+}
+
+async function ping(href: string, signal?: AbortSignal, request: ProbeFetch = fetchProbe): Promise<ProbeResult> {
   const base = instanceUrl(href)
   if (!base || base.username || base.password) return { kind: "unreachable" }
   const controller = new AbortController()
@@ -225,26 +257,30 @@ async function ping(href: string, signal?: AbortSignal): Promise<ProbeResult> {
   const visited = new Set([base.href])
   let url = base
   let retried = false
+  let protection: InstanceChallenge | undefined
   try {
     while (!deadline.aborted) {
-      const response = await fetch(url, {
-        redirect: "manual",
-        cache: "no-store",
-        credentials: "omit",
-        referrerPolicy: "no-referrer",
-        signal: deadline,
-      }).catch(() => undefined)
-      if (!response) {
+      const result = await request(url, deadline).catch(() => undefined)
+      if (!result) {
         if (retried || deadline.aborted) return { kind: "unreachable" }
         retried = true
         continue
       }
+      const { response } = result
       if (response.headers.get("x-anubis-action")?.toLowerCase() === "challenge")
         return { kind: "challenge", provider: "anubis" }
       if (response.headers.get("cf-mitigated")?.toLowerCase() === "challenge")
         return { kind: "challenge", provider: "cloudflare" }
-      if (response.type === "opaqueredirect" || [301, 302, 303, 307, 308].includes(response.status)) {
-        const location = response.headers.get("location")
+      if (hasGoAwayProxy(response.headers)) {
+        if (response.status === 418) return { kind: "challenge", provider: "go-away" }
+        protection = "go-away"
+      }
+      const refresh = response.headers.get("refresh")?.match(/^\s*\d+(?:\.\d+)?\s*;\s*url\s*=\s*(.+)$/i)?.[1]
+      const refreshTarget = refresh && URL.parse(refresh.replace(/^["']|["']$/g, ""), url)
+      if (refreshTarget && refreshTarget.origin === base.origin && isGoAwayUrl(refreshTarget))
+        return { kind: "challenge", provider: "go-away" }
+      if (response.type === "opaqueredirect" || isRedirectStatus(response.status)) {
+        const location = response.headers.get("location") ?? result.location
         let next = location ? URL.parse(location, url) : null
         // Browsers hide Location on manual redirects. Try the other slash
         // form of the same base path without following an unverified target.
@@ -254,6 +290,7 @@ async function ping(href: string, signal?: AbortSignal): Promise<ProbeResult> {
         }
         if (!next || next.protocol !== base.protocol || next.origin !== base.origin || next.username || next.password)
           return { kind: "redirect" }
+        if (isGoAwayUrl(next)) return { kind: "challenge", provider: "go-away" }
         next.hash = ""
         if (visited.size >= 4 || visited.has(next.href)) return { kind: "redirect" }
         void response.body?.cancel().catch(() => {})
@@ -261,8 +298,12 @@ async function ping(href: string, signal?: AbortSignal): Promise<ProbeResult> {
         url = next
         continue
       }
-      if (await hasAnubisChallenge(response)) return { kind: "challenge", provider: "anubis" }
-      if (response.ok) return { kind: "ok", time: Math.trunc(performance.now() - started) }
+      const challenge = await htmlChallenge(response)
+      if (challenge) return { kind: "challenge", provider: challenge }
+      if (response.ok) {
+        const time = Math.trunc(performance.now() - started)
+        return protection ? { kind: "ok", time, protection } : { kind: "ok", time }
+      }
       if (!retried && (response.status === 408 || response.status >= 500)) {
         void response.body?.cancel().catch(() => {})
         retried = true
@@ -297,7 +338,13 @@ export type InstancePickError =
   | "autoPickFailed"
   | "autoPickTimedOut"
 
-async function autoPickInstance(clearnet: readonly string[], signal?: AbortSignal): Promise<InstancePick> {
+type InstanceProbe = (instance: string, signal?: AbortSignal) => Promise<ProbeResult>
+
+async function autoPickInstance(
+  clearnet: readonly string[],
+  signal?: AbortSignal,
+  probe: InstanceProbe = ping
+): Promise<InstancePick> {
   if (!clearnet.length) return { error: "autoPickNoAlternatives" }
   const candidates = [...new Set(clearnet)]
   const stop = new AbortController()
@@ -313,7 +360,7 @@ async function autoPickInstance(clearnet: readonly string[], signal?: AbortSigna
         const candidate = candidates[pick]
         candidates[pick] = candidates[index]
         candidates[index] = candidate
-        if ((await ping(candidate, deadline)).kind === "ok" && !deadline.aborted) {
+        if ((await probe(candidate, deadline)).kind === "ok" && !deadline.aborted) {
           winner = candidate
           stop.abort()
         }
@@ -326,7 +373,17 @@ async function autoPickInstance(clearnet: readonly string[], signal?: AbortSigna
 async function pickPublicInstance(
   source: string,
   frontend: string,
-  { current, excluded = [], signal }: { current?: URL; excluded?: readonly string[]; signal?: AbortSignal } = {}
+  {
+    current,
+    excluded = [],
+    signal,
+    probe,
+  }: {
+    current?: URL
+    excluded?: readonly string[]
+    signal?: AbortSignal
+    probe?: InstanceProbe
+  } = {}
 ): Promise<InstancePick> {
   if (source === "disable") return { error: "publicInstancesDisabled" }
   const directory = await getInstanceDirectory(source, { signal })
@@ -335,7 +392,7 @@ async function pickPublicInstance(
   if (!clearnet?.length) return { error: "noPublicInstances" }
   const skip = new Set(excluded)
   const candidates = clearnet.filter(instance => !skip.has(instance) && (!current || !instancePath(current, instance)))
-  return autoPickInstance(candidates, signal)
+  return autoPickInstance(candidates, signal, probe)
 }
 
 export function style(dark: boolean) {

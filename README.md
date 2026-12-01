@@ -91,6 +91,8 @@ For Teapot, add your own instance in the 𝕏 settings.
   The cache refreshes on demand when it is a day old. Choose Codeberg or
   disable public lists in Settings. Use **Refresh list** in
   the service settings to fetch the latest list.
+- **Ping Instances** and **Auto Pick** send credential-free requests to
+  candidate instances and verify redirects within the same origin.
 
 ## Notes
 

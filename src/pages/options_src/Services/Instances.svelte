@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { probeInstance } from "../../instance-probe.ts"
   import type { Settings, ServiceDefinition, PingCache, PingResult } from "../../../assets/javascripts/types.ts"
   import { configuredInstances, priorityInstance } from "../../../assets/javascripts/types.ts"
   const browser = globalThis.chrome
@@ -44,6 +45,7 @@
   })
   let cloudflareInstances = $derived(new Set(directory?.blacklist?.cloudflare))
   let anubisInstances = $derived(new Set(directory?.blacklist?.anubis))
+  let goAwayInstances = $derived(new Set(directory?.blacklist?.["go-away"]))
   let allInstances = $derived([...new Set([...selectedInstances, ...(redirects?.[selectedFrontend]?.clearnet ?? [])])])
   let pingCache = $state<PingCache>()
   let publicNetworks = $derived(
@@ -58,7 +60,7 @@
       case "ok": {
         const { time } = result
         const color = time <= 1000 ? "var(--success)" : time <= 2000 ? "var(--active)" : undefined
-        return { color, value: `${time}ms` }
+        return { color, value: `${time}ms`, challenge: result.protection }
       }
       case "challenge":
         return { challenge: result.provider }
@@ -123,7 +125,11 @@
     const frontend = selectedFrontend
     const { signal } = directoryController
     try {
-      const picked = await utils.pickPublicInstance(instanceSource, frontend, { excluded: selectedInstances, signal })
+      const picked = await utils.pickPublicInstance(instanceSource, frontend, {
+        excluded: selectedInstances,
+        signal,
+        probe: probeInstance,
+      })
       if (signal.aborted) return
       if ("error" in picked) {
         if (selectedFrontend === frontend) failure = { frontend, message: picked.error }
@@ -147,7 +153,7 @@
       while (!signal.aborted && next < instances.length) {
         const instance = instances[next++]
         results[instance] = { color: "lightblue", value: "pinging..." }
-        results[instance] = describeProbe(await utils.ping(instance, signal))
+        results[instance] = describeProbe(await probeInstance(instance, signal))
       }
     }
     try {
@@ -289,6 +295,9 @@
       {/if}
       {#if (publicList && anubisInstances.has(instance)) || pingCache?.[instance]?.challenge === "anubis"}
         <span class="warning">Anubis</span>
+      {/if}
+      {#if (publicList && goAwayInstances.has(instance)) || pingCache?.[instance]?.challenge === "go-away"}
+        <span class="warning">go-away</span>
       {/if}
       {#if publicList && selected}
         <span class="hint">{browser.i18n.getMessage("instanceSelected")}</span>

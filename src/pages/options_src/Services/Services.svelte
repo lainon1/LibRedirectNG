@@ -1,7 +1,7 @@
 <script lang="ts">
   import { effectiveRedirectType, ruleRevision, selectedFrontend } from "../../../assets/javascripts/targets.ts"
   import { customDesktopProtocol } from "../../../assets/javascripts/desktop-apps.ts"
-  import { ruleStatusKey, serviceSettings } from "../../../assets/javascripts/types.ts"
+  import { privateRuleStatusKey, ruleStatusKey, serviceSettings } from "../../../assets/javascripts/types.ts"
   import type { Settings, NavigationMessage, RuleStatusSnapshot } from "../../../assets/javascripts/types.ts"
   const browser = globalThis.chrome
 
@@ -79,23 +79,24 @@
   )
   onMount(() => {
     let disposed = false
-    let receivedUpdate = false
-    function changed(changes: Record<string, chrome.storage.StorageChange>, area: string) {
-      if (area !== "local" || !Object.hasOwn(changes, ruleStatusKey)) return
-      receivedUpdate = true
-      const status = changes[ruleStatusKey].newValue as RuleStatusSnapshot | undefined
-      ruleStatus = status?.revision ? status : "unavailable"
-    }
-    browser.storage.onChanged.addListener(changed)
+    let version = 0
     const message: NavigationMessage = { message: "getRuleStatus" }
-    void (async () => {
+    async function refreshStatus() {
+      const request = ++version
       try {
         const reply: RuleStatusSnapshot | undefined = await browser.runtime.sendMessage(message)
-        if (!disposed && !receivedUpdate) ruleStatus = reply?.revision ? reply : "unavailable"
+        if (!disposed && request === version) ruleStatus = reply?.revision ? reply : "unavailable"
       } catch {
-        if (!disposed && !receivedUpdate) ruleStatus = "unavailable"
+        if (!disposed && request === version) ruleStatus = "unavailable"
       }
-    })()
+    }
+    function changed(changes: Record<string, chrome.storage.StorageChange>, area: string) {
+      if (area === "local" && (Object.hasOwn(changes, ruleStatusKey) || Object.hasOwn(changes, privateRuleStatusKey))) {
+        void refreshStatus()
+      }
+    }
+    browser.storage.onChanged.addListener(changed)
+    void refreshStatus()
     return () => {
       disposed = true
       browser.storage.onChanged.removeListener(changed)

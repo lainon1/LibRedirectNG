@@ -67,7 +67,7 @@ export interface Settings extends Record<string, unknown> {
 
 export type InstanceLists = Record<string, Record<string, string[]>>
 export type InstanceBlacklist = Record<string, string[]>
-export type InstanceChallenge = "anubis" | "cloudflare"
+export type InstanceChallenge = "anubis" | "cloudflare" | "go-away"
 export interface PingResult {
   color?: string
   value?: string
@@ -107,6 +107,7 @@ export type RuleStatus = "active" | "partial" | "unavailable" | "incognito" | "e
 export type RuleStatuses = Partial<Record<string, RuleStatus>>
 export type RuleStatusSnapshot = { revision: string; status: RuleStatuses }
 export const ruleStatusKey = "dynamicRuleStatuses"
+export const privateRuleStatusKey = "privateRuleStatuses"
 
 export interface InstanceSwitchRequest {
   service?: string
@@ -119,7 +120,7 @@ export interface InstanceSwitchRequest {
 export type NavigationMessage =
   | { message: "resolveNavigation" }
   | { message: "getRuleStatus" }
-  | { message: "retryNavigation"; url: string; enable?: boolean }
+  | { message: "retryNavigation"; url: string; enable?: boolean; picked?: { frontend: string; instance: string } }
   | { message: "validateRuleBudget"; settings: Settings }
   | { message: "reverse" | "redirect"; tabId: number; expectedUrl: string }
   | ({ message: "switchInstance"; tabId: number; expectedUrl: string } & InstanceSwitchRequest)

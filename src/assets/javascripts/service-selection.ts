@@ -6,6 +6,7 @@ import utils, { findInstance, instancePath } from "./utils.ts"
 
 // These frontends keep the original URL in a query parameter instead of the path.
 const embeddedUrlFrontends = new Set(["skyview", "tuboSoundcloud", "tuboYoutube"])
+const tuboServiceByFrontend = { tuboYoutube: "youtube", tuboSoundcloud: "soundcloud" } as const
 
 export function soundCloudWidgetTarget(url: URL) {
   const track = URL.parse(url.searchParams.get("url") ?? "")
@@ -17,13 +18,42 @@ export function soundCloudWidgetTarget(url: URL) {
   if (valid) return `${track.origin}${track.pathname}`
 }
 
+function tuboSourceService(url: URL, path: string, config: Config) {
+  if (path === "/kiosk" && url.searchParams.get("serviceId") === "1") return "soundcloud"
+  if (!/^\/(?:channel|stream)\/?$/.test(path)) return
+  const source = URL.parse(url.searchParams.get("url") ?? "")
+  if (!source || source.username || source.password) return
+  if (regexArray("youtube", source, config)) return "youtube"
+  if (regexArray("soundcloud", source, config)) return "soundcloud"
+}
+
+function matchesTuboService(url: URL, path: string, frontend: string, config: Config) {
+  if (frontend !== "tuboYoutube" && frontend !== "tuboSoundcloud") return true
+  const service = tuboSourceService(url, path, config)
+  return !service || service === tuboServiceByFrontend[frontend]
+}
+
 function embeddedOriginalUrl(url: URL, frontend: string, config: Config) {
+  if (frontend === "tuboSoundcloud" && url.pathname === "/kiosk" && url.searchParams.get("serviceId") === "1") {
+    return config.services.soundcloud.url
+  }
   const embedded = URL.parse(url.searchParams.get("url") ?? "")
   if (!embedded || embedded.username || embedded.password) return
   if (frontend === "skyview") return regexArray("bluesky", embedded, config) ? embedded.href : undefined
   if (!/^\/(?:channel|stream)\/?$/.test(url.pathname)) return
   // Both Tubo frontends share the same instance and route format.
   if (regexArray("youtube", embedded, config) || regexArray("soundcloud", embedded, config)) return embedded.href
+}
+
+function localhostInstance(options: Settings | undefined, config: Config, service: string, frontend: string) {
+  const settings = options && serviceSettings(options, service)
+  if (
+    settings?.instance === "localhost" &&
+    settings.frontend === frontend &&
+    config.services[service].frontends[frontend]?.localhost
+  ) {
+    return `http://${frontend}.localhost:8080`
+  }
 }
 
 export function regexArray(service: string, url: URL, config: Config, options?: Settings, frontend?: string) {
@@ -80,11 +110,13 @@ export function findServiceFrontend(url: URL, options: Settings | undefined, con
         frontends.unshift(selected)
       }
       for (const frontend of frontends) {
-        const fixedInstance = config.services[service].frontends[frontend].fixedInstance
+        const fixed = config.services[service].frontends[frontend].fixedInstance
+        const local = localhostInstance(options, config, service, frontend)
         const instances = options ? (configuredInstances(options, frontend) ?? []) : []
-        if ((fixedInstance && instancePath(url, fixedInstance) !== undefined) || findInstance(url, instances)) {
-          return { service, frontend }
-        }
+        const match = findInstance(url, instances)
+        const base = fixed ?? local
+        if (base && instancePath(url, base) !== undefined) return { service, frontend }
+        if (match && matchesTuboService(url, match.path, frontend, config)) return { service, frontend }
       }
     }
   }
@@ -104,8 +136,10 @@ export function instanceSwitchPlan(
   const instances = configuredInstances(options, frontend)
   if (!instances?.length) return
   const match = findInstance(url, instances)
-  const previousPath = previousInstance && instancePath(url, previousInstance)
-  const current = previousPath ? previousInstance : match && instances[match.index]
+  const local = localhostInstance(options, config, service, frontend)
+  const previous = previousInstance ?? local
+  const previousPath = previous && instancePath(url, previous)
+  const current = previousPath ? previous : match && instances[match.index]
   const path = previousPath || match?.path
   if (path === undefined) return
   const candidates = [...new Set(instances)].filter(instance => instance !== current)
@@ -125,7 +159,11 @@ export function knownInstanceSwitchRequest(
       if (!configuredInstances(options, frontend)?.length) continue
       const known = [...(removed[frontend] ?? []), ...Object.values(directory?.[frontend] ?? {}).flat()]
       const result = findInstance(url, known)
-      if (result && (!match || result.path.length < match.pathLength)) {
+      if (
+        result &&
+        (!match || result.path.length < match.pathLength) &&
+        matchesTuboService(url, result.path, frontend, config)
+      ) {
         match = { service, frontend, previousInstance: known[result.index], pathLength: result.path.length }
       }
     }
@@ -181,7 +219,8 @@ export function originalUrl(
     }
     const instances = configuredInstances(options, frontend)
     if (!instances) continue
-    const path = findInstance(url, instances)?.path ?? instancePath(url, `http://${frontend}.localhost:8080`)
+    const local = localhostInstance(options, config, service, frontend)
+    const path = findInstance(url, instances)?.path ?? (local && instancePath(url, local))
     if (path === undefined) continue
     url = new URL(url)
     url.pathname = path
@@ -246,10 +285,11 @@ export function originalUrl(
       }
       case "wikipedia": {
         const lang = url.searchParams.get("lang")
-        if (lang != null) {
-          return `https://${lang}.wikipedia.org${url.pathname}${url.search}${url.hash}`
-        }
-        return `https://wikipedia.org${url.pathname}${url.search}${url.hash}`
+        const host =
+          lang && lang.length <= 63 && /^[a-z\d]+(?:-[a-z\d]+)*$/i.test(lang)
+            ? `${lang}.wikipedia.org`
+            : "wikipedia.org"
+        return `https://${host}${url.pathname}${url.search}${url.hash}`
       }
       case "stackOverflow": {
         if (url.pathname.startsWith("/questions/")) {

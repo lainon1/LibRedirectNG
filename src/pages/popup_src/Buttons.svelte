@@ -14,6 +14,7 @@
   import { canRedirect, previousInstanceRequest, tabActions } from "../../assets/javascripts/service-selection.ts"
   import Switch from "./components/Switch.svelte"
   import AutoPickIcon from "../icons/AutoPickIcon.svelte"
+  import { probeInstance } from "../instance-probe.ts"
   import utils, { bundledConfig, findInstance } from "../../assets/javascripts/utils.ts"
 
   let { settings, dark }: { settings: Settings; dark: boolean } = $props()
@@ -27,6 +28,7 @@
   let service = $derived(actions?.selection?.service)
   let redirect = $derived(!!(url && canRedirect(url, settings, bundledConfig)))
   let instances = $derived(frontend ? (configuredInstances(settings, frontend) ?? []) : [])
+  let savedInstance = $derived(url && findInstance(url, instances))
   let pinned = $derived([...new Set(settings.popupServices)].filter(key => key !== service))
   let openActions = $state<string>()
   const probeController = new AbortController()
@@ -63,7 +65,11 @@
     autoPickError = ""
     try {
       const { signal } = probeController
-      const picked = await utils.pickPublicInstance(settings.fetchInstances, selectedFrontend, { current, signal })
+      const picked = await utils.pickPublicInstance(settings.fetchInstances, selectedFrontend, {
+        current,
+        signal,
+        probe: probeInstance,
+      })
       if (signal.aborted) return
       if ("error" in picked) {
         autoPickError = browser.i18n.getMessage(picked.error)
@@ -88,15 +94,6 @@
     } finally {
       autoPicking = false
     }
-  }
-
-  async function removeInstance() {
-    if (!url || !frontend) return
-    const match = findInstance(url, instances)
-    if (!match) return
-    const previous = instances[match.index]
-    await options.updateList(frontend, current => current.filter(instance => instance !== previous))
-    return previous
   }
 
   async function execute(action: "redirect" | "reverse" | "switchInstance", switchRequest?: InstanceSwitchRequest) {
@@ -170,44 +167,42 @@
     {/if}
 
     {#if service && frontend}
-      {#if instances.length > 1}
-        {#if canSwitch}
-          <button type="button" class="interactive" disabled={actionPending} onclick={() => execute("switchInstance")}>
-            <Label class="margin">{browser.i18n.getMessage("switchInstance") || "Switch Instance"}</Label>
+      {#if canSwitch}
+        <button type="button" class="interactive" disabled={actionPending} onclick={() => execute("switchInstance")}>
+          <Label class="margin">{browser.i18n.getMessage("switchInstance") || "Switch Instance"}</Label>
+          <SwitchInstanceIcon />
+        </button>
+        {#if savedInstance}
+          <button
+            type="button"
+            class="interactive"
+            disabled={actionPending}
+            onclick={() => execute("switchInstance", { service, frontend, removeCurrent: true })}
+          >
+            <Label class="margin">
+              {browser.i18n.getMessage("remove")}
+              +
+              {browser.i18n.getMessage("switchInstance") || "Switch Instance"}
+            </Label>
             <SwitchInstanceIcon />
           </button>
         {/if}
-        <button
-          type="button"
-          class="interactive"
-          disabled={actionPending}
-          onclick={async () => {
-            if (!url) return
-            const previous = await removeInstance()
-            await execute("switchInstance", { service, frontend: frontend ?? undefined, previousInstance: previous })
-          }}
-        >
-          <Label class="margin">
-            {browser.i18n.getMessage("remove")}
-            +
-            {browser.i18n.getMessage("switchInstance") || "Switch Instance"}
-          </Label>
-          <SwitchInstanceIcon />
-        </button>
       {:else}
-        <button
-          type="button"
-          class="interactive"
-          disabled={autoPicking || actionPending}
-          onclick={() => autoPick(true)}
-        >
-          <Label class="margin">
-            {browser.i18n.getMessage("remove")}
-            +
-            {browser.i18n.getMessage("autoPickInstance") || "Auto Pick Instance"}
-          </Label>
-          <AutoPickIcon />
-        </button>
+        {#if savedInstance}
+          <button
+            type="button"
+            class="interactive"
+            disabled={autoPicking || actionPending}
+            onclick={() => autoPick(true)}
+          >
+            <Label class="margin">
+              {browser.i18n.getMessage("remove")}
+              +
+              {browser.i18n.getMessage("autoPickInstance") || "Auto Pick Instance"}
+            </Label>
+            <AutoPickIcon />
+          </button>
+        {/if}
         <button type="button" class="interactive" disabled={autoPicking || actionPending} onclick={() => autoPick()}>
           <Label class="margin">
             {browser.i18n.getMessage("autoPickInstance") || "Auto Pick Instance"}

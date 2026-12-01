@@ -423,6 +423,12 @@ describe("MV3 navigation", () => {
     expect((await ruleStatus())?.youtube).toBe("active")
     const warn = console.warn
     const error = console.error
+    const set = mockChrome.storage.local.set
+    let statusWrites = 0
+    mockChrome.storage.local.set = async values => {
+      if (Object.hasOwn(values, ruleStatusKey)) statusWrites++
+      await set(values)
+    }
     try {
       console.warn = () => {}
       console.error = () => {}
@@ -432,6 +438,9 @@ describe("MV3 navigation", () => {
       failDynamicUpdate = true
       await writeSetting("reddit", true, "redirectOnlyInIncognito")
       expect(await ruleStatus()).toMatchObject({ reddit: "error", youtube: "error" })
+      const failedWrites = statusWrites
+      expect(await ruleStatus()).toMatchObject({ reddit: "error", youtube: "error" })
+      expect(statusWrites).toBe(failedWrites)
       failDynamicUpdate = false
       rejectRegex = undefined
       expect(await ruleStatus()).toMatchObject({ reddit: "incognito", youtube: "active" })
@@ -440,6 +449,7 @@ describe("MV3 navigation", () => {
       rejectRegex = undefined
       console.warn = warn
       console.error = error
+      mockChrome.storage.local.set = set
       await writeSetting("reddit", false, "enabled")
       await writeSetting("reddit", false, "redirectOnlyInIncognito")
       await ruleStatus()
@@ -877,6 +887,9 @@ describe("MV3 navigation", () => {
     expect(rules.widgetScriptRules(bundledConfig, options)[0]?.condition.excludedInitiatorDomains).toContain(
       "nitter.example"
     )
+    options.nitter = [http]
+    expect(await embedDestination()).toBeUndefined()
+    expect(rules.widgetScriptRules(bundledConfig, options)).toHaveLength(0)
 
     Object.assign(serviceSettings(options, "youtube"), { enabled: true, frontend: "invidious", redirectType: "both" })
     const preferredVideo = "https://invidious-default.example/base"
@@ -905,6 +918,68 @@ describe("MV3 navigation", () => {
     expect(priorityInstance(restored, "redlib")).toBeUndefined()
   })
 
+  test("removing the old default keeps a concurrently saved default for another instance", async () => {
+    const { editSettingList, readSettings, writeSetting } = await import("../src/assets/javascripts/settings.ts")
+    const old = "https://old-default.example"
+    const next = "https://new-default.example"
+    await changeOptions(options => {
+      options.redlib = [old, next]
+      options.priorityInstances = { redlib: old }
+    })
+    const started = Promise.withResolvers<void>()
+    const resume = Promise.withResolvers<void>()
+    const removal = editSettingList(
+      "redlib",
+      current => current.filter(instance => instance !== old),
+      undefined,
+      async () => {
+        started.resolve()
+        await resume.promise
+      }
+    )
+    try {
+      await started.promise
+      await writeSetting("priorityInstances", next, "redlib")
+    } finally {
+      resume.resolve()
+      await removal
+    }
+    const saved = await readSettings()
+    expect(saved?.redlib).toEqual([next])
+    expect(saved?.priorityInstances?.redlib).toBe(next)
+  })
+
+  test("two overlapping re-adds of the same instance share its new membership", async () => {
+    const { editSettingList, readSettings, writeSetting } = await import("../src/assets/javascripts/settings.ts")
+    const instance = "https://default.example"
+    await changeOptions(options => {
+      options.redlib = [instance]
+      options.priorityInstances = { redlib: instance }
+    })
+    await editSettingList("redlib", () => [])
+    const started = Promise.withResolvers<void>()
+    const resume = Promise.withResolvers<void>()
+    const slow = editSettingList(
+      "redlib",
+      () => [instance],
+      undefined,
+      async () => {
+        started.resolve()
+        await resume.promise
+      }
+    )
+    try {
+      await started.promise
+      await editSettingList("redlib", () => [instance])
+      expect((await readSettings())?.priorityInstances?.redlib).toBeNull()
+      await writeSetting("priorityInstances", instance, "redlib")
+    } finally {
+      resume.resolve()
+      await slow
+    }
+    expect((await readSettings())?.priorityInstances?.redlib).toBe(instance)
+  })
+
   test("uses the saved scheme for exact URL exceptions", async () => {
     const options = structuredClone(savedOptions())
     const http = "http://www.youtube.com/watch?v=example"
@@ -925,6 +1000,27 @@ describe("MV3 navigation", () => {
     const regex = new RegExp(regexFilter ?? "^$")
     expect(regex.test(literalMeta)).toBe(true)
     expect(regex.test("https://example.net/?q=wrong|^")).toBe(false)
+  })
+
+  test("retries through the instance the message page verified even with another saved default", async () => {
+    const probed = "https://probed.example"
+    const other = "https://other.example"
+    await changeOptions(options => {
+      options.invidious = [other, probed]
+      options.priorityInstances = { invidious: other }
+    })
+    const retry = (instance: string, frontend = "invidious") =>
+      new Promise<NavigationReply>(resolve =>
+        extensionEvents.message.emit(
+          { message: "retryNavigation", url: source, picked: { frontend, instance } },
+          { id, url: `${extension}/pages/messages/index.html` },
+          resolve
+        )
+      )
+    expect(await retry(probed)).toEqual({ url: `${probed}/watch?v=example` })
+    expect(await retry("https://unsaved.example")).toEqual({})
+    expect(await retry(probed, "piped")).toEqual({})
+    expect(await route(source)).toEqual({ url: `${other}/watch?v=example` })
   })
 
   test("uses literal rules for large exact lists and rejects oversized regex imports before saving", async () => {
@@ -1030,6 +1126,33 @@ describe("MV3 navigation", () => {
     } finally {
       globalThis.fetch = previousFetch
     }
+  })
+
+  test("consumes the resumed iframe allowance when the server redirects its request", async () => {
+    const original = "https://www.youtube.com/embed/example?list=*"
+    const sibling = "https://www.youtube-nocookie.com/embed/sibling"
+    const redirected = "https://publisher.example/embed/fallback"
+    const allowances = async () => (await session.get()).filter(rule => rule.priority === rules.priority.resume)
+    const matches = (rule: Rule, url: string) =>
+      rule.condition.regexFilter
+        ? new RegExp(rule.condition.regexFilter).test(url)
+        : rule.condition.urlFilter === `|${url}|`
+    await changeOptions(options => {
+      options.invidious = []
+    })
+
+    expect(await route(original, { frameId: 7 })).toEqual({ url: original })
+    expect(await route(sibling, { frameId: 8 })).toEqual({ url: sibling })
+    expect((await allowances()).some(rule => matches(rule, original))).toBe(true)
+    expect((await allowances()).some(rule => matches(rule, sibling))).toBe(true)
+
+    extensionEvents.beforeRedirect.emit({ tabId, frameId: 7, parentFrameId: 0, url: original, redirectUrl: redirected })
+    extensionEvents.committed.emit({ tabId, frameId: 7, url: redirected })
+    await until(async () => !(await allowances()).some(rule => matches(rule, original)))
+    expect((await allowances()).some(rule => matches(rule, sibling))).toBe(true)
+
+    extensionEvents.committed.emit({ tabId, frameId: 8, url: sibling })
+    await until(async () => !(await allowances()).length)
   })
 
   test("resumes a link back to the original once and keeps redirects enabled for the tab", async () => {
@@ -1333,7 +1456,7 @@ describe("MV3 navigation", () => {
     const originalGet = mockChrome.tabs.get
     const originalUpdate = mockChrome.tabs.update
     const logError = console.error
-    const send = (preferredInstance: string) =>
+    const send = (preferredInstance?: string) =>
       new Promise<NavigationReply>(resolve =>
         extensionEvents.message.emit(
           {
@@ -1352,6 +1475,7 @@ describe("MV3 navigation", () => {
     try {
       await changeOptions(options => {
         options.redlib = [current, untested, preferred]
+        options.priorityInstances = { redlib: current }
       })
       mockChrome.tabs.get = async id => ({ id, url: current + suffix, incognito: false })
       expect((await send("https://unconfigured.example")).ready).toBe(false)
@@ -1359,12 +1483,23 @@ describe("MV3 navigation", () => {
         throw new Error("Navigation failed")
       }
       console.error = () => {}
+      expect((await send()).ready).toBeUndefined()
       expect((await send(preferred)).ready).toBeUndefined()
       expect((await readSettings())?.redlib).toContain(current)
+      expect((await readSettings())?.priorityInstances?.redlib).toBe(current)
       mockChrome.tabs.update = originalUpdate
       expect((await send(preferred)).ready).toBe(true)
       expect(navigations.at(-1)).toEqual({ id: tabId, url: preferred + suffix })
       expect((await readSettings())?.redlib).toEqual([untested, preferred])
+      await replaceTestSettings({
+        ...navigationProfile,
+        redlib: [current, untested],
+        priorityInstances: { redlib: current },
+      })
+      expect((await send()).ready).toBe(true)
+      expect(navigations.at(-1)).toEqual({ id: tabId, url: untested + suffix })
+      expect((await readSettings())?.redlib).toEqual([untested])
+      expect((await readSettings())?.priorityInstances?.redlib).toBeNull()
     } finally {
       mockChrome.tabs.get = originalGet
       mockChrome.tabs.update = originalUpdate
@@ -2396,6 +2531,43 @@ describe("MV3 navigation", () => {
       await writeSetting("reddit", false, "enabled")
       await writeSetting("reddit", false, "redirectOnlyInIncognito")
       await ruleStatus()
+    }
+  })
+
+  test("reports partial rules in Incognito after private media installation fails and clears it on retry", async () => {
+    await changeOptions(options => {
+      Object.assign(serviceSettings(options, "reddit"), {
+        enabled: true,
+        redirectOnlyInIncognito: true,
+        frontend: "redlib",
+        redirectType: "both",
+      })
+      options.redlib = ["https://redlib.example"]
+    })
+    expect((await ruleStatus())?.reddit).toBe("incognito")
+    const tabId = 42
+    const update = mockChrome.declarativeNetRequest.updateSessionRules
+    let fail = true
+    const worker = await startIsolatedWorker(true, {
+      ...mockChrome.declarativeNetRequest,
+      updateSessionRules: async change => {
+        if (fail) throw new Error("Simulated private image rules rejection")
+        await update(change)
+      },
+    })
+    const log = console.error
+    try {
+      console.error = () => {}
+      worker.created.emit({ id: tabId, incognito: true })
+      expect((await worker.getStatus()).status?.reddit).toBe("partial")
+      expect((await ruleStatus())?.reddit).toBe("partial")
+      fail = false
+      worker.created.emit({ id: tabId, incognito: true })
+      expect((await worker.getStatus()).status?.reddit).toBe("incognito")
+    } finally {
+      console.error = log
+      const privateRules = (await session.get()).filter(rule => rule.condition.tabIds?.includes(tabId))
+      await session.update({ removeRuleIds: privateRules.map(rule => rule.id) })
     }
   })
 })

@@ -5,7 +5,9 @@ const legacyPrefix = "settings/"
 const generationPrefix = "settings-v2/"
 const listPrefix = "settings-list/"
 const generationKey = "settingsGeneration"
+const prioritySection = "priorityInstances"
 type Changes = Record<string, chrome.storage.StorageChange>
+type ListMembership = boolean | string | { removed: string }
 
 export type SettingsSnapshot = { settings: Settings; baseline: Settings; generation?: string }
 
@@ -56,11 +58,20 @@ function snapshotFromStorage(stored: Record<string, unknown>): SettingsSnapshot 
       if (key.startsWith(prefix)) yield [key.slice(prefix.length), value] as const
     }
   }
-  return {
-    settings: applyListPatches(applyPatches(base, patches()), Object.entries(stored), generation),
-    baseline: base,
-    generation,
+  let settings = applyListPatches(applyPatches(base, patches()), Object.entries(stored), generation)
+  const priorities: unknown = settings.priorityInstances
+  if (isRecord(priorities) && Object.keys(priorities).length) {
+    const entries = Object.entries(priorities).map(([frontend, saved]) => {
+      const instance = isRecord(saved) ? saved.instance : saved
+      if (typeof instance !== "string" || !settingList(settings, frontend).includes(instance)) return [frontend, null]
+      const member = stored[`${listKeyPrefix(generation)}${frontend}//${instance}`]
+      const membership = typeof member === "string" ? member : null
+      const pinnedMembership = isRecord(saved) ? saved.membership : null
+      return [frontend, membership === pinnedMembership ? instance : null]
+    })
+    settings = { ...settings, priorityInstances: Object.fromEntries(entries) }
   }
+  return { settings, baseline: base, generation }
 }
 
 export async function readSettingsSnapshot(): Promise<SettingsSnapshot | undefined> {
@@ -75,8 +86,13 @@ export function settingsChanged(changes: Changes) {
   return Object.keys(changes).some(key => key === "options" || key === generationKey || isPatch(key))
 }
 
-export function settingsListChanged(changes: Changes) {
-  return Object.keys(changes).some(key => key.startsWith(listPrefix))
+export function settingsNeedReload(changes: Changes) {
+  // Pins depend on independently updated list membership. Read both from one storage snapshot.
+  return Object.keys(changes).some(
+    key =>
+      key.startsWith(listPrefix) ||
+      (isPatch(key) && (key.endsWith(`/${prioritySection}`) || key.includes(`/${prioritySection}/`)))
+  )
 }
 
 export function applySettingsChanges(previous: Settings, changes: Changes, generation?: string): Settings {
@@ -105,6 +121,20 @@ export function applySettingsSnapshot(previous: SettingsSnapshot, changes: Chang
 
 export async function writeSetting(section: string, value: unknown, field?: string) {
   const storage = globalThis.chrome.storage.local
+  if (section === prioritySection && field !== undefined && typeof value === "string") {
+    const stored = await storage.get(null)
+    const snapshot = snapshotFromStorage(stored)
+    if (!snapshot || !settingList(snapshot.settings, field).includes(value)) return
+    const { generation } = snapshot
+    const member = stored[`${listKeyPrefix(generation)}${field}//${value}`]
+    await storage.set({
+      [`${patchPrefix(generation)}${section}/${field}`]: {
+        instance: value,
+        membership: typeof member === "string" ? member : null,
+      },
+    })
+    return
+  }
   const stored = await storage.get(generationKey)
   const prefix = patchPrefix(generationOf(stored[generationKey]))
   const key = field === undefined ? `${prefix}${section}` : `${prefix}${section}/${field}`
@@ -145,11 +175,18 @@ function settingList(settings: Settings, section: string, field?: string): reado
   return Array.isArray(list) ? list.filter((item: unknown): item is string => typeof item === "string") : []
 }
 
+function removedMembership(value: unknown) {
+  if (value === false) return "legacy"
+  if (isRecord(value) && typeof value.removed === "string") return value.removed
+}
+
 function applyListPatches(settings: Settings, entries: Iterable<readonly [string, unknown]>, generation?: string) {
   const prefix = listKeyPrefix(generation)
   const lists = new Map<string, Set<string>>()
   for (const [key, present] of entries) {
-    if (typeof present !== "boolean" || !key.startsWith(prefix)) continue
+    if (!key.startsWith(prefix)) continue
+    const removed = removedMembership(present)
+    if (!removed && present !== true && typeof present !== "string") continue
     const parts = key.slice(prefix.length).split("/", 2)
     const [section, field] = parts
     if (!section || field === undefined) continue
@@ -160,8 +197,8 @@ function applyListPatches(settings: Settings, entries: Iterable<readonly [string
       list = new Set(settingList(settings, section, field || undefined))
       lists.set(path, list)
     }
-    if (present) list.add(item)
-    else list.delete(item)
+    if (removed) list.delete(item)
+    else list.add(item)
   }
   return applyPatches(
     settings,
@@ -176,21 +213,27 @@ export async function editSettingList(
   validate?: (settings: Settings) => Promise<void>
 ) {
   const storage = globalThis.chrome.storage.local
-  const snapshot = snapshotFromStorage(await storage.get(null))
+  const stored = await storage.get(null)
+  const snapshot = snapshotFromStorage(stored)
   if (!snapshot) throw new Error("Settings have not loaded")
   const before = new Set(settingList(snapshot.settings, section, field))
   const after = new Set(edit([...before]))
   const prefix = `${listKeyPrefix(snapshot.generation)}${section}/${field ?? ""}/`
-  const changes: Record<string, boolean | null> = {}
+  const changes: Record<string, ListMembership> = {}
   // Store membership independently so overlapping edits of different items
   // can merge even when they originate in different extension contexts.
-  for (const value of after) if (!before.has(value)) changes[prefix + value] = true
-  for (const value of before) if (!after.has(value)) changes[prefix + value] = false
-  if (Object.keys(changes).length === 0) return
-  const priority = field === undefined ? snapshot.settings.priorityInstances?.[section] : undefined
-  if (priority && (!after.has(priority) || !before.has(priority))) {
-    changes[`${patchPrefix(snapshot.generation)}priorityInstances/${section}`] = null
+  // A re-add uses the previous removal's ID so concurrent saves of the same
+  // instance agree on its membership and an old pin cannot become active again.
+  for (const value of after) {
+    if (!before.has(value)) {
+      const key = prefix + value
+      changes[key] = field === undefined ? (removedMembership(stored[key]) ?? true) : true
+    }
   }
+  for (const value of before) {
+    if (!after.has(value)) changes[prefix + value] = field === undefined ? { removed: crypto.randomUUID() } : false
+  }
+  if (Object.keys(changes).length === 0) return
   if (validate) {
     const pending = Object.fromEntries(Object.entries(changes).map(([key, newValue]) => [key, { newValue }]))
     await validate(applySettingsChanges(snapshot.settings, pending, snapshot.generation))
@@ -201,7 +244,7 @@ export async function editSettingList(
 function* removedInstanceEntries(stored: Record<string, unknown>) {
   const prefix = listKeyPrefix(generationOf(stored[generationKey]))
   for (const [key, present] of Object.entries(stored)) {
-    if (present !== false || !key.startsWith(prefix)) continue
+    if (!key.startsWith(prefix) || !removedMembership(present)) continue
     const entry = /^([^/]+)\/\/(https?:\/\/.+)$/.exec(key.slice(prefix.length))
     if (entry) yield [entry[1], entry[2]] as const
   }

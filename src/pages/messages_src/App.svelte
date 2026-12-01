@@ -4,6 +4,7 @@
   import utils, { style } from "../../assets/javascripts/utils.ts"
   import type { NavigationMessage, NavigationResponse } from "../../assets/javascripts/types.ts"
   import { options } from "./stores"
+  import { probeInstance } from "../instance-probe.ts"
   import Button from "../components/Button.svelte"
   import AutoPickIcon from "../icons/AutoPickIcon.svelte"
 
@@ -19,6 +20,7 @@
   const params = new URLSearchParams(window.location.search)
   const source = params.get("url")
   const oldUrl = source ? URL.parse(source) : null
+  type RetryOptions = Pick<Extract<NavigationMessage, { message: "retryNavigation" }>, "enable" | "picked">
 
   async function autoPick() {
     const frontend = params.get("frontend")
@@ -27,14 +29,14 @@
     error = ""
     try {
       const { signal } = probeController
-      const picked = await utils.pickPublicInstance($options.fetchInstances, frontend, { signal })
+      const picked = await utils.pickPublicInstance($options.fetchInstances, frontend, { signal, probe: probeInstance })
       if (signal.aborted) return
       if ("error" in picked) {
         error = browser.i18n.getMessage(picked.error)
         return
       }
       await options.updateList(frontend, current => [...current, picked.instance])
-      await redirectUrl()
+      await redirectUrl({ picked: { frontend, instance: picked.instance } })
     } catch (problem) {
       console.error(problem)
       error = browser.i18n.getMessage("settingsSaveFailed")
@@ -43,9 +45,9 @@
     }
   }
 
-  async function redirectUrl(enable = false) {
+  async function redirectUrl(retry: RetryOptions) {
     if (!oldUrl) return
-    const request: NavigationMessage = { message: "retryNavigation", url: oldUrl.href, enable }
+    const request: NavigationMessage = { message: "retryNavigation", url: oldUrl.href, ...retry }
     try {
       const result = (await browser.runtime.sendMessage(request)) as NavigationResponse | undefined
       if (result?.url) {
@@ -67,7 +69,7 @@
         {#if error}
           <p role="status">{error}</p>
         {/if}
-        <Button onclick={() => redirectUrl(true)}>
+        <Button onclick={() => redirectUrl({ enable: true })}>
           {browser.i18n.getMessage("enable") || "Enable"}
         </Button>
       </div>

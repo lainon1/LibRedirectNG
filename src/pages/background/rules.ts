@@ -405,11 +405,14 @@ export function imageRules(config: Config, options: Settings, scope: RuleScope =
     if (!settings) continue
     const frontend = selectedFrontend(settings, "image", service)
     const info = service.frontends[frontend]
+    const local =
+      info?.localhost && settings.instance === "localhost" ? new URL(`http://${frontend}.localhost:8080`) : undefined
     const targets = new Map(
       serviceTargets(name, service, settings, frontend).map(({ index, target }) => [index, target])
     )
     const instanceList = configuredInstances(options, frontend) ?? []
     const excludedInitiatorDomains = new Set<string>()
+    if (local) excludedInitiatorDomains.add(local.hostname)
     for (const instance of instanceList) {
       if (URL.canParse(instance)) excludedInitiatorDomains.add(new URL(instance).hostname)
     }
@@ -439,10 +442,7 @@ export function imageRules(config: Config, options: Settings, scope: RuleScope =
     const rewrites = imageRewrites[frontend]
     if (!rewrites?.length) continue
     const preferred = priorityInstance(options, frontend, instanceList)
-    const destination =
-      info?.localhost && settings.instance === "localhost"
-        ? new URL(`http://${frontend}.localhost:8080`)
-        : firstEligibleInstance(instanceList, preferred)
+    const destination = local ?? firstEligibleInstance(instanceList, preferred)
     if (!destination) continue
     const base = destination.href.replace(/\/$/, "")
     const rootInstance =

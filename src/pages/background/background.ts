@@ -3,16 +3,22 @@ import {
   editSettingList,
   readSettingsSnapshot,
   settingsChanged,
-  settingsListChanged,
+  settingsNeedReload,
   writeSetting,
 } from "../../assets/javascripts/settings.ts"
 import type { SettingsSnapshot } from "../../assets/javascripts/settings.ts"
 import { customDesktopDestination } from "../../assets/javascripts/desktop-apps.ts"
 import { noInstanceOrigin, ruleRevision } from "../../assets/javascripts/targets.ts"
-import { findServiceFrontend } from "../../assets/javascripts/service-selection.ts"
+import { findServiceFrontend, planRedirect } from "../../assets/javascripts/service-selection.ts"
 import utils from "../../assets/javascripts/utils.ts"
 import services from "../../assets/javascripts/services.ts"
-import { ruleStatusKey, serviceSettings } from "../../assets/javascripts/types.ts"
+import { registerInstanceProbes } from "./instance-probe.ts"
+import {
+  configuredInstances,
+  privateRuleStatusKey,
+  ruleStatusKey,
+  serviceSettings,
+} from "../../assets/javascripts/types.ts"
 import {
   checkDynamicRuleBudget,
   dynamicRuleDrafts,
@@ -62,6 +68,7 @@ const policyNames = ["private", "regular"] as const
 const legacyForcedPriority = 20
 
 const chrome = globalThis.chrome
+if (chrome.runtime.onConnect && chrome.webRequest.onHeadersReceived) registerInstanceProbes(chrome)
 const dnr = chrome.declarativeNetRequest
 const isIncognito = chrome.extension?.inIncognitoContext === true
 const bypassRule: RuleDraft = {
@@ -220,20 +227,32 @@ async function replaceTabRules(tabId: number, remove: TabRuleUpdate["remove"], a
 
 let activeDynamicRules: { signature: string; status: RuleStatuses } | undefined
 let publishedRuleStatus: RuleStatusSnapshot | undefined
+let publishedPrivateStatus: string | undefined
 let appliedRuleRevision: string | undefined
 let scopedTabsNeedRules: boolean | undefined
-const compiledPolicies: Partial<Record<Policy, { revision: string; rules: RuleDraft[] }>> = {}
+type CompiledPolicy = { revision: string; rules: RuleDraft[]; services: Set<string>; rejected: Set<string> }
+const compiledPolicies: Partial<Record<Policy, CompiledPolicy>> = {}
 
 async function policyDrafts(policy: Policy, config: Config, options: Settings) {
   const revision = ruleRevision(config, options)
   const cached = compiledPolicies[policy]
-  if (cached?.revision === revision) return cached.rules
+  if (cached?.revision === revision) return cached
   const privateScope = { privateOnly: true }
   const drafts =
     policy === "private"
       ? [...imageRules(config, options, privateScope), ...widgetScriptRules(config, options, privateScope)]
       : navigationRules(config, options, privateScope).filter(rule => rule.action.type === RuleActionType.REDIRECT)
-  const supported = await supportedRules(drafts)
+  const services = new Set<string>()
+  const rejected = new Set<string>()
+  const supported = await supportedRules(
+    drafts,
+    policy === "private"
+      ? (service, _, accepted) => {
+          services.add(service)
+          if (!accepted) rejected.add(service)
+        }
+      : undefined
+  )
   const rules =
     policy === "regular"
       ? supported.map(rule => ({
@@ -242,8 +261,21 @@ async function policyDrafts(policy: Policy, config: Config, options: Settings) {
           action: { type: RuleActionType.ALLOW },
         }))
       : supported
-  compiledPolicies[policy] = { revision, rules }
-  return rules
+  return (compiledPolicies[policy] = { revision, rules, services, rejected })
+}
+
+async function publishPrivateRuleStatus(policy: CompiledPolicy, failed: boolean) {
+  const degraded = failed ? policy.services : policy.rejected
+  const status: RuleStatuses = Object.fromEntries([...degraded].sort().map(service => [service, "partial"]))
+  const snapshot = { revision: policy.revision, status } satisfies RuleStatusSnapshot
+  const signature = JSON.stringify(snapshot)
+  if (signature === publishedPrivateStatus) return
+  await chrome.storage.local
+    .set({ [privateRuleStatusKey]: snapshot })
+    .then(() => {
+      publishedPrivateStatus = signature
+    })
+    .catch(console.error)
 }
 
 function enabledRuleServices(config: Config, options: Settings) {
@@ -292,24 +324,33 @@ async function applyDynamicRules(config: Config, options: Settings) {
 }
 
 async function refreshSessionRules(config: Config, options: Settings, openedTab?: { id: number; incognito?: boolean }) {
-  const index = await sessionRules()
   const updates: Partial<Record<Policy, PolicyUpdate>> = {}
+  let privatePolicy: CompiledPolicy | undefined
   let needsRules = false
   for (const policy of profilePolicies) {
-    const drafts = await policyDrafts(policy, config, options)
-    updates[policy] = { tabs: new Set(), drafts }
-    needsRules ||= drafts.length > 0
+    const compiled = await policyDrafts(policy, config, options)
+    if (policy === "private") privatePolicy = compiled
+    updates[policy] = { tabs: new Set(), drafts: compiled.rules }
+    needsRules ||= compiled.rules.length > 0
   }
-  if (needsRules) {
-    const tabs: { id?: number; incognito?: boolean }[] = await chrome.tabs.query({})
-    if (openedTab) tabs.push(openedTab)
-    for (const { id, incognito } of tabs) {
-      const update = updates[incognito ? "private" : "regular"]
-      if (id !== undefined && update?.drafts.length) update.tabs.add(id)
+  let failed = false
+  try {
+    if (needsRules) {
+      const tabs: { id?: number; incognito?: boolean }[] = await chrome.tabs.query({})
+      if (openedTab) tabs.push(openedTab)
+      for (const { id, incognito } of tabs) {
+        const update = updates[incognito ? "private" : "regular"]
+        if (id !== undefined && update?.drafts.length) update.tabs.add(id)
+      }
     }
+    await updateSession(await sessionRules(), updates)
+    scopedTabsNeedRules = needsRules
+  } catch (error) {
+    failed = true
+    throw error
+  } finally {
+    if (privatePolicy) await publishPrivateRuleStatus(privatePolicy, failed)
   }
-  await updateSession(index, updates)
-  scopedTabsNeedRules = needsRules
 }
 
 async function refreshRules() {
@@ -329,14 +370,24 @@ async function refreshRules() {
     throw error
   } finally {
     // Incognito extension pages read this shared acknowledgement.
-    if (status && (publishedRuleStatus?.revision !== revision || publishedRuleStatus.status !== status)) {
-      publishedRuleStatus = { revision, status }
-      await chrome.storage.local.set({ [ruleStatusKey]: publishedRuleStatus }).catch(console.error)
+    if (
+      status &&
+      (publishedRuleStatus?.revision !== revision ||
+        (publishedRuleStatus.status !== status &&
+          JSON.stringify(publishedRuleStatus.status) !== JSON.stringify(status)))
+    ) {
+      const snapshot = { revision, status }
+      await chrome.storage.local
+        .set({ [ruleStatusKey]: snapshot })
+        .then(() => {
+          publishedRuleStatus = snapshot
+        })
+        .catch(console.error)
     }
   }
 }
 
-async function getRuleStatus(): Promise<RuleStatusSnapshot | undefined> {
+async function getDynamicRuleStatus(): Promise<RuleStatusSnapshot | undefined> {
   if (!isIncognito) {
     await pendingRuleUpdate
     if (appliedRuleRevision) return publishedRuleStatus
@@ -352,6 +403,20 @@ async function getRuleStatus(): Promise<RuleStatusSnapshot | undefined> {
   return publishedRuleStatus
 }
 
+async function getRuleStatus(): Promise<RuleStatusSnapshot | undefined> {
+  if (isIncognito) await pendingRuleUpdate
+  const dynamic = await getDynamicRuleStatus()
+  if (!dynamic || !Object.values(dynamic.status).includes("incognito")) return dynamic
+  const stored = await chrome.storage.local.get(privateRuleStatusKey)
+  const scoped = stored[privateRuleStatusKey] as RuleStatusSnapshot | undefined
+  if (scoped?.revision !== dynamic.revision) return dynamic
+  const status = { ...dynamic.status }
+  for (const service of Object.keys(scoped.status)) {
+    if (status[service] === "incognito") status[service] = "partial"
+  }
+  return { revision: dynamic.revision, status }
+}
+
 async function validateRuleBudget(options: Settings) {
   try {
     const rules = await supportedRules(dynamicRuleDrafts(await utils.getConfig(), options))
@@ -365,7 +430,7 @@ async function validateRuleBudget(options: Settings) {
 let refreshQueued = false
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local" || !settingsChanged(changes)) return
-  if (settingsListChanged(changes)) optionsSnapshot = undefined
+  if (settingsNeedReload(changes)) optionsSnapshot = undefined
   else if (optionsSnapshot) optionsSnapshot = optionsSnapshot.then(old => applySettingsSnapshot(old, changes))
   if (!isIncognito && chrome.contextMenus) void refreshMenus().catch(console.error)
   if (refreshQueued) return
@@ -418,7 +483,7 @@ chrome.tabs.onRemoved.addListener(tabId => {
       if (!policy.tabs.has(tabId)) continue
       const tabs = new Set(policy.tabs)
       tabs.delete(tabId)
-      const drafts = tabs.size ? await policyDrafts(name, ...(await settings())) : []
+      const drafts = tabs.size ? (await policyDrafts(name, ...(await settings()))).rules : []
       updates[name] = { tabs, drafts }
     }
     await updateSession(index, updates, { tabId, remove: () => true })
@@ -471,7 +536,13 @@ async function takeRedirect(key: string) {
 
 chrome.webRequest.onBeforeRedirect.addListener(
   details => {
-    if (details.tabId < 0 || !isExtensionPage(asUrl(details.redirectUrl), `/${routerPath}`)) return
+    if (details.tabId < 0) return
+    if (!isExtensionPage(asUrl(details.redirectUrl), `/${routerPath}`)) {
+      // A server redirect commits under the destination URL, so consume the
+      // allowance using the URL that was actually allowed.
+      void finishNavigation(details, true).catch(console.error)
+      return
+    }
     const now = Date.now()
     // Retain the original request metadata until the extension document claims it.
     for (const [key, request] of redirects) {
@@ -521,26 +592,22 @@ function allowOriginal(tabId: number, url: URL, type: FrameType) {
   })
 }
 
-async function finishNavigation({ tabId, frameId, url }: WebNavigation) {
+async function finishNavigation({ tabId, frameId, url }: WebNavigation, serverRedirect = false) {
   const mainFrame = frameId === 0
-  if (mainFrame) childNavigations.delete(tabId)
+  if (mainFrame && !serverRedirect) childNavigations.delete(tabId)
   const resourceType = mainFrame ? ResourceType.MAIN_FRAME : ResourceType.SUB_FRAME
   const tabRules = (await sessionRules()).byTab.get(tabId)
-  if (
-    !tabRules?.some(rule => rule.priority === priority.resume && rule.condition.resourceTypes?.includes(resourceType))
-  )
-    return
-  const filter = exactUrlFilter(url.split("#")[0])
-  await updateRules(() =>
-    replaceTabRules(
-      tabId,
-      rule =>
-        rule.priority === priority.resume &&
-        (rule.condition.resourceTypes?.includes(resourceType) ?? false) &&
-        (mainFrame ||
-          (rule.condition.regexFilter === filter.regexFilter && rule.condition.urlFilter === filter.urlFilter))
-    )
-  )
+  if (!tabRules) return
+  const exact = !mainFrame || serverRedirect
+  const filter = exact ? exactUrlFilter(url.split("#")[0]) : undefined
+  const ids = new Set<number>()
+  for (const rule of tabRules) {
+    if (rule.priority !== priority.resume || !rule.condition.resourceTypes?.includes(resourceType)) continue
+    if (filter && (rule.condition.regexFilter !== filter.regexFilter || rule.condition.urlFilter !== filter.urlFilter))
+      continue
+    ids.add(rule.id)
+  }
+  if (ids.size) await updateRules(() => replaceTabRules(tabId, rule => ids.has(rule.id)))
 }
 const webNavigationFilter = { url: [{ schemes: ["http", "https"] }] }
 chrome.webNavigation.onCommitted.addListener(event => {
@@ -571,13 +638,32 @@ function navigationResult(url: URL | null, original: URL, options?: Settings) {
   }
 }
 
-async function retryNavigation(value: string, enable: boolean | undefined): Promise<NavigationResponse> {
-  const url = asUrl(value)
+async function retryNavigation(
+  request: Extract<NavigationMessage, { message: "retryNavigation" }>
+): Promise<NavigationResponse> {
+  const url = asUrl(request.url)
   if (!isWeb(url)) return {}
   const [config, stored] = await Promise.all([utils.getConfig(), readSettingsSnapshot()])
   if (!stored) return {}
-  const { settings } = stored
-  if (enable) {
+  let { settings } = stored
+  const { picked } = request
+  if (picked) {
+    const plan = planRedirect(url, "main_frame", null, false, true, settings, config)
+    if (
+      !plan ||
+      plan === "CANCEL" ||
+      plan.frontend !== picked.frontend ||
+      plan.info?.fixedInstance ||
+      (plan.info?.localhost && plan.localhost) ||
+      !configuredInstances(settings, picked.frontend)?.includes(picked.instance)
+    )
+      return {}
+    settings = {
+      ...settings,
+      priorityInstances: { ...settings.priorityInstances, [picked.frontend]: picked.instance },
+    }
+  }
+  if (request.enable) {
     const selection = findServiceFrontend(url, settings, config)
     if (!selection) return {}
     await writeSetting(selection.service, true, "enabled")
@@ -797,7 +883,7 @@ function switchTabInstance(tabId: number, expectedUrl: string, request: Instance
     if (!destination) return false
 
     await chrome.tabs.update(tabId, { url: destination })
-    if (request.preferredInstance && request.removeCurrent && plan.current) {
+    if (request.removeCurrent && plan.current) {
       await editSettingList(plan.frontend, instances => instances.filter(instance => instance !== plan.current))
     }
     if (plan.current) visited.add(plan.current)
@@ -868,7 +954,7 @@ chrome.runtime.onMessage.addListener((request: NavigationMessage | undefined, se
   if (request.message === "resolveNavigation") {
     result = resolveNavigation(sender, page)
   } else if (request.message === "retryNavigation" && isExtensionPage(page, "/pages/messages/index.html")) {
-    result = retryNavigation(request.url, request.enable)
+    result = retryNavigation(request)
   } else if (request.message === "getRuleStatus" || request.message === "validateRuleBudget") {
     if (isExtensionPage(page, "/pages/options/index.html")) {
       result = request.message === "getRuleStatus" ? getRuleStatus() : validateRuleBudget(request.settings)

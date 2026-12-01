@@ -103,12 +103,11 @@ async function rewrite(
       return "freetube://" + url.href
     case "poketube": {
       url.searchParams.delete("si")
-      if (url.pathname.startsWith("/channel")) {
-        const reg = /\/channel\/(.*)\/?$/.exec(url.pathname)
-        if (reg) {
-          const id = reg[1]
-          return `${randomInstance}/channel?id=${id}${url.search}`
-        }
+      const channel = /^\/channel\/([^/]+)(?:\/|$)/.exec(url.pathname)
+      if (channel) {
+        const query = new URLSearchParams(url.search)
+        query.set("id", channel[1])
+        return `${randomInstance}/channel?${query}`
       }
       if (/\/@[a-z]+\//.exec(url.pathname)) return randomInstance
       return `${randomInstance}${url.pathname}${url.search}`
@@ -758,8 +757,8 @@ async function rewrite(
       url.searchParams.delete("ie")
       return `${randomInstance}${url.pathname}${url.search}`
     case "shoelace": {
-      const reg = /^\/(?:(?:(?:[^/])?\/post)|t)\/([^/])/.exec(url.pathname)
-      if (reg) return `${randomInstance}/t/${reg[1]}${url.search}`
+      const post = /^\/(?:t|@[^/]+\/post)\/([\w-]+)\/?$/.exec(url.pathname)
+      if (post) return `${randomInstance}/t/${post[1]}${url.search}`
       return `${randomInstance}${url.pathname}${url.search}`
     }
     case "skunkyArt": {
@@ -909,13 +908,15 @@ async function redirect(
   const instanceList = configuredInstances(options, frontend)
   const preferred = priorityInstance(options, frontend, instanceList)
   const fixedInstance = info?.fixedInstance
+  const localInstance = info?.localhost && localhost ? `http://${frontend}.localhost:8080` : undefined
   let randomInstance = fixedInstance
-  if (type === "sub_frame" && isTwitterWidgetHost(url.hostname)) {
-    const instance = twitterEmbedInstance(frontend, instanceList ?? [], !!info?.localhost && localhost, preferred)
-    if (instance) randomInstance = utils.protocolHost(instance)
+  if (type === "sub_frame" && isTwitterWidgetHost(url.hostname) && (frontend === "nitter" || frontend === "shitter")) {
+    const instance = twitterEmbedInstance(frontend, instanceList ?? [], !!localInstance, preferred)
+    if (!instance) return
+    randomInstance = utils.protocolHost(instance)
   }
   if (!randomInstance && instanceList) {
-    if (info?.localhost && localhost) randomInstance = `http://${frontend}.localhost:8080`
+    if (localInstance) randomInstance = localInstance
     else if (!instanceList.length) {
       return `${noInstanceOrigin}/?${new URLSearchParams({ frontend, url: url.href })}`
     } else {
@@ -926,7 +927,8 @@ async function redirect(
     originUrl &&
     (fixedInstance
       ? instancePath(originUrl, fixedInstance) !== undefined
-      : instanceList?.some(instance => URL.parse(instance)?.origin === originUrl.origin))
+      : originUrl.origin === localInstance ||
+        instanceList?.some(instance => URL.parse(instance)?.origin === originUrl.origin))
   )
     return null
   return rewrite(rewriteUrl, originUrl, frontend, randomInstance, type, config)
