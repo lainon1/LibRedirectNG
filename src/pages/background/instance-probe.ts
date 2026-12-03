@@ -2,40 +2,65 @@ import utils, { fetchProbe, isRedirectStatus } from "../../assets/javascripts/ut
 
 const redirectDeadline = 150
 const pages = new Set(["/pages/options/index.html", "/pages/popup/index.html", "/pages/messages/index.html"])
+type ProbeSlot = { location?: (value: string) => void; waiters: Set<() => void> }
 
 export function registerInstanceProbes(browser: typeof chrome) {
   const extension = new URL(browser.runtime.getURL(""))
-  const pending = new Map<string, Set<(location: string) => void>>()
+  const pending = new Map<string, ProbeSlot>()
   const fromExtension = (value: string | undefined) => {
     const source = value && URL.parse(value)
     return !!source && source.protocol === extension.protocol && source.host === extension.host
   }
 
   const inspect: Parameters<typeof browser.webRequest.onHeadersReceived.addListener>[0] = details => {
-    const waiters = pending.get(details.url)
-    if (!waiters || !isRedirectStatus(details.statusCode) || details.tabId !== -1) return
+    const request = pending.get(details.url)
+    if (!request?.location || !isRedirectStatus(details.statusCode) || details.tabId !== -1) return
     const { initiator, originUrl } = details as typeof details & { originUrl?: string }
     if (!fromExtension(initiator ?? originUrl)) return
     const location = details.responseHeaders?.find(header => header.name.toLowerCase() === "location")?.value
-    if (location) for (const notify of waiters) notify(location)
+    if (location) request.location(location)
   }
 
   async function request(url: URL, signal: AbortSignal) {
-    if (!pending.size) {
-      browser.webRequest.onHeadersReceived.addListener(
-        inspect,
-        { urls: ["http://*/*", "https://*/*"], types: ["xmlhttprequest"] },
-        ["responseHeaders"]
-      )
-    }
+    signal.throwIfAborted()
     const key = url.href
-    const waiters = pending.get(key) ?? new Set()
+    const active = pending.get(key)
+    const slot: ProbeSlot = active ?? { waiters: new Set() }
+    // Fetch's opaque response and webRequest's headers share a URL but no request ID.
+    // Allow only one request for that URL to collect redirect headers at a time.
+    if (active) {
+      await new Promise<void>((resolve, reject) => {
+        const cleanup = () => {
+          slot.waiters.delete(wake)
+          signal.removeEventListener("abort", canceled)
+        }
+        const wake = () => {
+          cleanup()
+          resolve()
+        }
+        const canceled = () => {
+          cleanup()
+          reject(signal.reason)
+        }
+        slot.waiters.add(wake)
+        signal.addEventListener("abort", canceled, { once: true })
+      })
+    } else {
+      if (!pending.size) {
+        browser.webRequest.onHeadersReceived.addListener(
+          inspect,
+          { urls: ["http://*/*", "https://*/*"], types: ["xmlhttprequest"] },
+          ["responseHeaders"]
+        )
+      }
+      pending.set(key, slot)
+    }
     const location = Promise.withResolvers<string | undefined>()
-    waiters.add(location.resolve)
-    pending.set(key, waiters)
     const abort = () => location.resolve(undefined)
-    signal.addEventListener("abort", abort, { once: true })
     try {
+      signal.throwIfAborted()
+      slot.location = location.resolve
+      signal.addEventListener("abort", abort, { once: true })
       const { response } = await fetchProbe(url, signal)
       if (response.type !== "opaqueredirect" || signal.aborted) return { response }
       // The Fetch response hides Location. Only the browser's extension-owned
@@ -48,9 +73,13 @@ export function registerInstanceProbes(browser: typeof chrome) {
       }
     } finally {
       signal.removeEventListener("abort", abort)
-      waiters.delete(location.resolve)
-      if (!waiters.size) pending.delete(key)
-      if (!pending.size) browser.webRequest.onHeadersReceived.removeListener(inspect)
+      slot.location = undefined
+      const next = slot.waiters.values().next().value
+      if (next) next()
+      else {
+        pending.delete(key)
+        if (!pending.size) browser.webRequest.onHeadersReceived.removeListener(inspect)
+      }
     }
   }
 

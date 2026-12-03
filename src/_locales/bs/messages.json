@@ -259,6 +259,9 @@
     "invalidExceptionUrl": {
         "message": "Unesite važeći HTTP ili HTTPS URL."
     },
+    "exceptionNavigationOnly": {
+        "message": "Odnosi se samo na preusmjeravanja stranica i iframeova."
+    },
     "invalidExceptionRegex": {
         "message": "Unesite važeći regularni izraz."
     },
@@ -267,6 +270,41 @@
     },
     "disableTwimg": {
         "message": "Ne preusmjeravaj twimg.com"
+    },
+    "openInFrontend": {
+        "message": "Otvori u $FRONTEND$",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "Odaberi instancu"
+    },
+    "serviceStatusActive": {
+        "message": "Aktivno"
+    },
+    "serviceStatusPrivate": {
+        "message": "Samo privatne kartice"
+    },
+    "serviceStatusPending": {
+        "message": "Na čekanju"
+    },
+    "serviceStatusAttention": {
+        "message": "Potrebna je pažnja"
+    },
+    "serviceOn": {
+        "message": "Uklj."
+    },
+    "serviceOff": {
+        "message": "Isklj."
+    },
+    "settingsAdvanced": {
+        "message": "Napredne postavke"
+    },
+    "settingsSaving": {
+        "message": "Spremanje…"
     },
     "settingsSaveFailed": {
         "message": "Postavke nije bilo moguće sačuvati."

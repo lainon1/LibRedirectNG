@@ -259,6 +259,9 @@
     "invalidExceptionUrl": {
         "message": "একটি বৈধ HTTP বা HTTPS URL লিখুন।"
     },
+    "exceptionNavigationOnly": {
+        "message": "শুধু পৃষ্ঠা ও আইফ্রেম পুনর্নির্দেশে প্রযোজ্য।"
+    },
     "invalidExceptionRegex": {
         "message": "একটি বৈধ রেগুলার এক্সপ্রেশন লিখুন।"
     },
@@ -267,6 +270,41 @@
     },
     "disableTwimg": {
         "message": "twimg.com পুনর্নির্দেশ করবেন না"
+    },
+    "openInFrontend": {
+        "message": "$FRONTEND$-এ খুলুন",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "ইনস্ট্যান্স বেছে নিন"
+    },
+    "serviceStatusActive": {
+        "message": "সক্রিয়"
+    },
+    "serviceStatusPrivate": {
+        "message": "শুধু ব্যক্তিগত ট্যাব"
+    },
+    "serviceStatusPending": {
+        "message": "অপেক্ষমাণ"
+    },
+    "serviceStatusAttention": {
+        "message": "মনোযোগ প্রয়োজন"
+    },
+    "serviceOn": {
+        "message": "চালু"
+    },
+    "serviceOff": {
+        "message": "বন্ধ"
+    },
+    "settingsAdvanced": {
+        "message": "উন্নত সেটিংস"
+    },
+    "settingsSaving": {
+        "message": "সংরক্ষণ করা হচ্ছে…"
     },
     "settingsSaveFailed": {
         "message": "সেটিংস সেভ করা যায়নি।"

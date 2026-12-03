@@ -29,9 +29,7 @@
           { value: "dark", name: browser.i18n.getMessage("dark") || "Dark" },
         ]}
         value={settings.theme}
-        onchange={e => {
-          void options.save("theme", e.currentTarget.value)
-        }}
+        onsave={value => options.save("theme", value)}
       />
     </Row>
   </SettingsSection>
@@ -47,30 +45,22 @@
           { value: "codeberg", name: "Codeberg" },
           { value: "disable", name: browser.i18n.getMessage("disable") || "Disable" },
         ]}
-        onchange={e => {
-          void options.save("fetchInstances", e.currentTarget.value)
-        }}
+        onsave={value => options.save("fetchInstances", value)}
       />
     </Row>
 
     <Row>
-      <Label>{incognitoLabel}</Label>
       <Checkbox
-        aria-label={incognitoLabel}
+        label={incognitoLabel}
         checked={settings.redirectOnlyInIncognito}
-        onchange={e => {
-          void options.save("redirectOnlyInIncognito", e.currentTarget.checked)
-        }}
+        onsave={checked => options.save("redirectOnlyInIncognito", checked)}
       />
     </Row>
     <Row>
-      <Label>{linkMenuLabel}</Label>
       <Checkbox
-        aria-label={linkMenuLabel}
+        label={linkMenuLabel}
         checked={settings.linkContextMenu !== false}
-        onchange={event => {
-          void options.save("linkContextMenu", event.currentTarget.checked)
-        }}
+        onsave={checked => options.save("linkContextMenu", checked)}
       />
     </Row>
   </SettingsSection>

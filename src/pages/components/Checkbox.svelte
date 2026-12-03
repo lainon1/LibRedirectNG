@@ -1,20 +1,74 @@
 <script lang="ts">
   import type { HTMLInputAttributes } from "svelte/elements"
 
-  let { checked = false, class: className, ...attributes }: Omit<HTMLInputAttributes, "type"> = $props()
+  interface Props extends Omit<HTMLInputAttributes, "type" | "onchange"> {
+    label?: string
+    onsave: (checked: boolean) => Promise<boolean>
+  }
+
+  let { checked = false, class: className, disabled, id, label, onsave, ...attributes }: Props = $props()
+  const generatedId = $props.id()
+  let controlId = $derived(id ?? (label ? generatedId : undefined))
+  let saving = $state(false)
+
+  async function change(event: Event & { currentTarget: HTMLInputElement }) {
+    const input = event.currentTarget
+    const requested = input.checked
+    input.checked = checked ?? false
+    if (disabled || saving || requested === input.checked) return
+    saving = true
+    try {
+      await onsave(requested)
+    } finally {
+      saving = false
+    }
+  }
 </script>
 
-<span class={["control", className]}>
-  <input role="switch" {...attributes} {checked} type="checkbox" />
-  <span class="track" aria-hidden="true"></span>
-</span>
+{#snippet control()}
+  <span class={["control", !label && className]}>
+    <input
+      role="switch"
+      {...attributes}
+      id={controlId}
+      {checked}
+      disabled={disabled || saving}
+      aria-busy={saving || undefined}
+      type="checkbox"
+      onchange={change}
+    />
+    <span class="track" aria-hidden="true"></span>
+  </span>
+{/snippet}
+
+{#if label}
+  <label class={["labeled", className]} for={controlId}>
+    {@render control()}
+    <span>{label}</span>
+  </label>
+{:else}
+  {@render control()}
+{/if}
 
 <style>
+  .labeled {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-inline-size: 0;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+
+  .labeled:has(input:disabled) {
+    cursor: default;
+  }
+
   .control {
     position: relative;
     display: inline-grid;
     place-items: center;
-    inline-size: 36px;
+    inline-size: 32px;
     block-size: 24px;
     flex-shrink: 0;
   }
@@ -31,8 +85,8 @@
 
   .track {
     position: relative;
-    inline-size: 36px;
-    block-size: 20px;
+    inline-size: 32px;
+    block-size: 18px;
     background-color: var(--light-grey);
     border-radius: 999px;
     pointer-events: none;
@@ -46,8 +100,8 @@
   .track::before {
     content: "";
     position: absolute;
-    inset-block-start: 3px;
-    inset-inline-start: 3px;
+    inset-block-start: 2px;
+    inset-inline-start: 2px;
     inline-size: 14px;
     block-size: 14px;
     background-color: white;
@@ -56,7 +110,7 @@
   }
 
   input:checked + .track::before {
-    inset-inline-start: 19px;
+    inset-inline-start: 16px;
     background-color: var(--accent-ink);
   }
 

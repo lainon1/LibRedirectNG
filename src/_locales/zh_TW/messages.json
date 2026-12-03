@@ -259,6 +259,9 @@
     "invalidExceptionUrl": {
         "message": "請輸入有效的 HTTP 或 HTTPS 網址。"
     },
+    "exceptionNavigationOnly": {
+        "message": "僅適用於頁面和 iframe 重新導向。"
+    },
     "invalidExceptionRegex": {
         "message": "請輸入有效的規則運算式。"
     },
@@ -267,6 +270,41 @@
     },
     "disableTwimg": {
         "message": "不重新導向 twimg.com"
+    },
+    "openInFrontend": {
+        "message": "在 $FRONTEND$ 中開啟",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "選擇執行個體"
+    },
+    "serviceStatusActive": {
+        "message": "已啟用"
+    },
+    "serviceStatusPrivate": {
+        "message": "僅限無痕分頁"
+    },
+    "serviceStatusPending": {
+        "message": "等待中"
+    },
+    "serviceStatusAttention": {
+        "message": "需要處理"
+    },
+    "serviceOn": {
+        "message": "開啟"
+    },
+    "serviceOff": {
+        "message": "關閉"
+    },
+    "settingsAdvanced": {
+        "message": "進階設定"
+    },
+    "settingsSaving": {
+        "message": "正在儲存…"
     },
     "settingsSaveFailed": {
         "message": "無法儲存設定。"

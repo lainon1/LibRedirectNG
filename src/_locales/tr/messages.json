@@ -259,6 +259,9 @@
     "invalidExceptionUrl": {
         "message": "Geçerli bir HTTP veya HTTPS URL’si girin."
     },
+    "exceptionNavigationOnly": {
+        "message": "Yalnızca sayfa ve iframe yönlendirmeleri için geçerlidir."
+    },
     "invalidExceptionRegex": {
         "message": "Geçerli bir düzenli ifade girin."
     },
@@ -267,6 +270,41 @@
     },
     "disableTwimg": {
         "message": "twimg.com’u yönlendirme"
+    },
+    "openInFrontend": {
+        "message": "$FRONTEND$ ile aç",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "Bir örnek seç"
+    },
+    "serviceStatusActive": {
+        "message": "Etkin"
+    },
+    "serviceStatusPrivate": {
+        "message": "Yalnızca gizli sekmeler"
+    },
+    "serviceStatusPending": {
+        "message": "Bekliyor"
+    },
+    "serviceStatusAttention": {
+        "message": "Kontrol gerekli"
+    },
+    "serviceOn": {
+        "message": "Açık"
+    },
+    "serviceOff": {
+        "message": "Kapalı"
+    },
+    "settingsAdvanced": {
+        "message": "Gelişmiş ayarlar"
+    },
+    "settingsSaving": {
+        "message": "Kaydediliyor…"
     },
     "settingsSaveFailed": {
         "message": "Ayarlar kaydedilemedi."

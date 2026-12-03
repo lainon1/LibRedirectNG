@@ -259,6 +259,9 @@
     "invalidExceptionUrl": {
         "message": "Inserisci un URL HTTP o HTTPS valido."
     },
+    "exceptionNavigationOnly": {
+        "message": "Si applica solo ai reindirizzamenti di pagine e iframe."
+    },
     "invalidExceptionRegex": {
         "message": "Inserisci un’espressione regolare valida."
     },
@@ -267,6 +270,41 @@
     },
     "disableTwimg": {
         "message": "Non reindirizzare twimg.com"
+    },
+    "openInFrontend": {
+        "message": "Apri in $FRONTEND$",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "Scegli un’istanza"
+    },
+    "serviceStatusActive": {
+        "message": "Attivo"
+    },
+    "serviceStatusPrivate": {
+        "message": "Solo schede private"
+    },
+    "serviceStatusPending": {
+        "message": "In sospeso"
+    },
+    "serviceStatusAttention": {
+        "message": "Da verificare"
+    },
+    "serviceOn": {
+        "message": "Attivo"
+    },
+    "serviceOff": {
+        "message": "Disattivo"
+    },
+    "settingsAdvanced": {
+        "message": "Impostazioni avanzate"
+    },
+    "settingsSaving": {
+        "message": "Salvataggio…"
     },
     "settingsSaveFailed": {
         "message": "Impossibile salvare le impostazioni."

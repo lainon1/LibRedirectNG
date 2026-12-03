@@ -259,6 +259,9 @@
     "invalidExceptionUrl": {
         "message": "Voer een geldige HTTP- of HTTPS-URL in."
     },
+    "exceptionNavigationOnly": {
+        "message": "Geldt alleen voor omleidingen van pagina’s en iframes."
+    },
     "invalidExceptionRegex": {
         "message": "Voer een geldige reguliere expressie in."
     },
@@ -267,6 +270,41 @@
     },
     "disableTwimg": {
         "message": "twimg.com niet omleiden"
+    },
+    "openInFrontend": {
+        "message": "Openen in $FRONTEND$",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "Kies een instantie"
+    },
+    "serviceStatusActive": {
+        "message": "Actief"
+    },
+    "serviceStatusPrivate": {
+        "message": "Alleen privétabbladen"
+    },
+    "serviceStatusPending": {
+        "message": "In behandeling"
+    },
+    "serviceStatusAttention": {
+        "message": "Aandacht nodig"
+    },
+    "serviceOn": {
+        "message": "Aan"
+    },
+    "serviceOff": {
+        "message": "Uit"
+    },
+    "settingsAdvanced": {
+        "message": "Geavanceerde instellingen"
+    },
+    "settingsSaving": {
+        "message": "Opslaan…"
     },
     "settingsSaveFailed": {
         "message": "De instellingen konden niet worden opgeslagen."

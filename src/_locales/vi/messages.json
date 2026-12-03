@@ -244,6 +244,9 @@
     "invalidExceptionUrl": {
         "message": "Nhập một URL HTTP hoặc HTTPS hợp lệ."
     },
+    "exceptionNavigationOnly": {
+        "message": "Chỉ áp dụng cho chuyển hướng trang và iframe."
+    },
     "invalidExceptionRegex": {
         "message": "Nhập một biểu thức chính quy hợp lệ."
     },
@@ -252,6 +255,41 @@
     },
     "disableTwimg": {
         "message": "Không chuyển hướng twimg.com"
+    },
+    "openInFrontend": {
+        "message": "Mở trong $FRONTEND$",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "Chọn một máy chủ"
+    },
+    "serviceStatusActive": {
+        "message": "Đang hoạt động"
+    },
+    "serviceStatusPrivate": {
+        "message": "Chỉ tab riêng tư"
+    },
+    "serviceStatusPending": {
+        "message": "Đang chờ"
+    },
+    "serviceStatusAttention": {
+        "message": "Cần xem lại"
+    },
+    "serviceOn": {
+        "message": "Bật"
+    },
+    "serviceOff": {
+        "message": "Tắt"
+    },
+    "settingsAdvanced": {
+        "message": "Cài đặt nâng cao"
+    },
+    "settingsSaving": {
+        "message": "Đang lưu…"
     },
     "settingsSaveFailed": {
         "message": "Không thể lưu cài đặt."

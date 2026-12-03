@@ -1,6 +1,6 @@
 import rawConfig from "../../config.json"
 import { readSettings } from "./settings.ts"
-import type { Config, InstanceBlacklist, InstanceChallenge, InstanceLists, PingCache } from "./types.ts"
+import type { Config, InstanceBlacklist, InstanceChallenge, InstanceLists } from "./types.ts"
 import { isRecord } from "./types.ts"
 
 function getRandomInstance<T>(instances: readonly T[]): T | undefined {
@@ -49,36 +49,115 @@ function getConfig() {
   return config
 }
 
-async function getPingCache(): Promise<PingCache> {
-  const { pingCache } = await globalThis.chrome.storage.local.get("pingCache")
-  return (pingCache as PingCache | undefined) ?? {}
-}
-
 const instanceSources = {
   github: "https://raw.githubusercontent.com/libredirect/instances/main",
   codeberg: "https://codeberg.org/LibRedirect/instances/raw/branch/main",
 }
+type InstanceSource = keyof typeof instanceSources
+const instanceAliases = [
+  ["invidiousMusic", "invidious"],
+  ["vividMusic", "vivid"],
+  ["typetypeMusic", "typetype"],
+  ["ytifyMusic", "ytify"],
+  ["tuboSoundcloud", "tubo"],
+  ["tuboYoutube", "tubo"],
+] as const
+const directoryFrontends = new Set<string>(instanceAliases.map(([, frontend]) => frontend))
+for (const service of Object.values(bundledConfig.services)) {
+  for (const [frontend, definition] of Object.entries(service.frontends)) {
+    if (definition.instanceList) directoryFrontends.add(frontend)
+  }
+}
 const directoryMaxAge = 24 * 60 * 60 * 1000
+const directoryRetryDelay = 5 * 60 * 1000
+const directoryRevisionHeader = "x-libredirect-directory-revision"
+const directoryOriginsHeader = "x-libredirect-directory-origins"
+const directoryListRetryHeader = "x-libredirect-directory-list-retry"
+const directoryWarningRefreshHeader = "x-libredirect-directory-warning-refresh"
 
-type DirectoryRequest = { refresh?: boolean; signal?: AbortSignal }
+type DirectoryRequest = { refresh?: boolean; signal?: AbortSignal; listOnly?: boolean }
 export type InstanceDirectory = {
   list: InstanceLists
   blacklist?: InstanceBlacklist
   updatedAt: number
 }
 
-async function readDirectory(cache: Cache | undefined, url: string): Promise<InstanceDirectory | undefined> {
-  const response = await cache?.match(url)
+async function readDirectory(response?: Response): Promise<InstanceDirectory | undefined> {
   if (!response) return
   const data: unknown = await response.json()
-  if (isRecord(data) && isRecord(data.list) && typeof data.updatedAt === "number") return data as InstanceDirectory
+  if (!isRecord(data) || !isRecord(data.list) || typeof data.updatedAt !== "number" || !Number.isFinite(data.updatedAt))
+    return
+  let usable = false
+  for (const [frontend, networks] of Object.entries(data.list)) {
+    if (!isRecord(networks)) return
+    for (const urls of Object.values(networks)) {
+      if (!Array.isArray(urls) || urls.some(url => typeof url !== "string")) return
+      usable ||= directoryFrontends.has(frontend) && urls.length > 0
+    }
+  }
+  if (!usable) return
+  return {
+    list: data.list as InstanceLists,
+    blacklist: normalizeBlacklist(isRecord(data.blacklist) ? data.blacklist : undefined),
+    updatedAt: data.updatedAt,
+  }
 }
 
-async function getCachedInstanceDirectory(source: string) {
+type DirectoryOrigins = Map<string, Map<string, string[]>>
+const directoryOrigins = new Map<string, { revision: string | null; index: Promise<DirectoryOrigins> }>()
+
+function* directoryInstances(list: InstanceLists) {
+  for (const [frontend, networks] of Object.entries(list)) {
+    for (const instances of Object.values(networks)) {
+      for (const instance of instances) {
+        const url = instanceUrl(instance)
+        if (url) yield { frontend, instance, origin: url.origin }
+      }
+    }
+  }
+}
+
+async function indexDirectory(response: Response): Promise<DirectoryOrigins> {
+  const directory = await readDirectory(response)
+  const origins: DirectoryOrigins = new Map()
+  for (const { frontend, instance, origin } of directoryInstances(directory?.list ?? {})) {
+    let frontends = origins.get(origin)
+    if (!frontends) origins.set(origin, (frontends = new Map()))
+    let matches = frontends.get(frontend)
+    if (!matches) frontends.set(frontend, (matches = []))
+    matches.push(instance)
+  }
+  return origins
+}
+
+async function getCachedInstancesForOrigin(source: string, origin: string) {
   if (source !== "github" && source !== "codeberg") return
   try {
     const cache = await globalThis.caches?.open("public-instances-v1")
-    return await readDirectory(cache, `${instanceSources[source]}/data.json`)
+    const response = await cache?.match(`${instanceSources[source]}/data.json`)
+    if (!response) {
+      directoryOrigins.delete(source)
+      return
+    }
+    const revision = response.headers.get(directoryRevisionHeader)
+    const cached = directoryOrigins.get(source)
+    const origins = response.headers.get(directoryOriginsHeader)
+    if (origins !== null && !` ${origins} `.includes(` ${origin} `)) {
+      void response.body?.cancel().catch(() => {})
+      return
+    }
+    if (cached && cached.revision === revision) {
+      void response.body?.cancel().catch(() => {})
+      return (await cached.index).get(origin)
+    }
+    const index = indexDirectory(response)
+    directoryOrigins.set(source, { revision, index })
+    try {
+      return (await index).get(origin)
+    } catch (error) {
+      if (directoryOrigins.get(source)?.index === index) directoryOrigins.delete(source)
+      throw error
+    }
   } catch {
     // Some private contexts do not expose the cache.
   }
@@ -103,32 +182,25 @@ async function fetchInstancesFile(url: string, signal?: AbortSignal) {
 function normalizeInstanceList(raw: Record<string, unknown>) {
   const list: InstanceLists = Object.create(null)
   for (const [frontend, network] of Object.entries(raw)) {
-    if (!isRecord(network)) continue
+    if (!directoryFrontends.has(frontend) || !isRecord(network)) continue
     const groups = new Map<string, Set<string>>()
     for (const [name, urls] of Object.entries(network)) {
       if (!Object.hasOwn(bundledConfig.networks, name) || !Array.isArray(urls)) continue
-      if (!groups.has(name)) groups.set(name, new Set())
       const values: unknown[] = urls
       for (const value of values) {
         const url = typeof value === "string" ? instanceUrl(value) : undefined
         if (!url || url.username || url.password || url.hostname.endsWith(".loki")) continue
         const group = url.hostname.endsWith(".ygg") ? "ygg" : name
-        if (!groups.has(group)) groups.set(group, new Set())
-        groups.get(group)?.add(protocolHost(url))
+        let instances = groups.get(group)
+        if (!instances) groups.set(group, (instances = new Set()))
+        instances.add(protocolHost(url))
       }
     }
     if (groups.size) {
       list[frontend] = Object.fromEntries(Array.from(groups, ([name, urls]) => [name, [...urls]]))
     }
   }
-  for (const [alias, frontend] of [
-    ["invidiousMusic", "invidious"],
-    ["vividMusic", "vivid"],
-    ["typetypeMusic", "typetype"],
-    ["ytifyMusic", "ytify"],
-    ["tuboSoundcloud", "tubo"],
-    ["tuboYoutube", "tubo"],
-  ]) {
+  for (const [alias, frontend] of instanceAliases) {
     if (!list[alias] && list[frontend]) list[alias] = list[frontend]
   }
   return list
@@ -137,53 +209,134 @@ function normalizeInstanceList(raw: Record<string, unknown>) {
 function normalizeBlacklist(raw: Record<string, unknown> | undefined): InstanceBlacklist | undefined {
   if (!raw) return
   const blacklist: InstanceBlacklist = Object.create(null)
-  for (const provider of ["anubis", "cloudflare", "go-away"]) {
-    const urls = raw[provider]
-    if (!Array.isArray(urls)) continue
+  for (const [provider, urls] of Object.entries(raw)) {
+    if (!Array.isArray(urls)) return
+    if (provider !== "anubis" && provider !== "cloudflare" && provider !== "go-away") continue
     const instances = new Set<string>()
     const values: unknown[] = urls
     for (const value of values) {
       const url = typeof value === "string" ? instanceUrl(value) : undefined
-      if (url) instances.add(protocolHost(url))
+      if (url && !url.username && !url.password) instances.add(protocolHost(url))
     }
+    if (urls.length && !instances.size) return
     blacklist[provider] = [...instances]
   }
   return blacklist
 }
 
-async function getInstanceDirectory(
-  source: string,
-  request: DirectoryRequest = {}
-): Promise<InstanceDirectory | undefined> {
-  if (source !== "github" && source !== "codeberg") return
-  const base = instanceSources[source]
-  const url = `${base}/data.json`
+async function readCachedDirectory(url: string) {
   let cache: Cache | undefined
+  let cached: Response | undefined
   let previous: InstanceDirectory | undefined
   try {
     // Keep the directory outside storage.local so settings reads stay small.
     cache = await globalThis.caches?.open("public-instances-v1")
-    previous = await readDirectory(cache, url)
+    cached = await cache?.match(url)
+    previous = await readDirectory(cached)
   } catch {
     // CacheStorage can be unavailable in some browsing contexts.
   }
+  return { cache, cached, previous }
+}
+
+function canUseCachedList(directory: InstanceDirectory | undefined, retryAt: number, now: number) {
+  return (
+    !!directory &&
+    directory.updatedAt <= now &&
+    (now - directory.updatedAt < directoryMaxAge || (retryAt > now && retryAt <= now + directoryRetryDelay))
+  )
+}
+
+async function loadInstanceDirectory(
+  source: InstanceSource,
+  request: DirectoryRequest
+): Promise<InstanceDirectory | undefined> {
   if (request.signal?.aborted) return
-  const age = previous ? Date.now() - previous.updatedAt : Infinity
-  if (!request.refresh && age >= 0 && age < directoryMaxAge) return previous
+  const base = instanceSources[source]
+  const url = `${base}/data.json`
+  const { cache, cached, previous } = await readCachedDirectory(url)
+  if (request.signal?.aborted) return
+  const now = Date.now()
+  const listRetry = Number(cached?.headers.get(directoryListRetryHeader) ?? 0)
+  const warningRefresh = Number(cached?.headers.get(directoryWarningRefreshHeader) ?? 0)
+  const fetchList = request.refresh || !canUseCachedList(previous, listRetry, now)
+  const fetchWarnings =
+    !request.listOnly &&
+    (request.refresh || !previous || !(warningRefresh > now && warningRefresh <= now + directoryMaxAge))
+  if (!fetchList && !fetchWarnings) return previous
   const [raw, blocked] = await Promise.all([
-    fetchInstancesFile(url, request.signal),
-    fetchInstancesFile(`${base}/blacklist.json`, request.signal),
+    fetchList ? fetchInstancesFile(url, request.signal) : undefined,
+    fetchWarnings ? fetchInstancesFile(`${base}/blacklist.json`, request.signal) : undefined,
   ])
   if (request.signal?.aborted) return
   const list = raw && normalizeInstanceList(raw)
-  if (!list || !Object.keys(list).length) return request.refresh ? undefined : previous
-  const directory = { list, blacklist: normalizeBlacklist(blocked) ?? previous?.blacklist, updatedAt: Date.now() }
+  const receivedAt = Date.now()
+  const updatedList = list && Object.keys(list).length ? { list, updatedAt: receivedAt } : undefined
+  const available = updatedList ?? previous
+  if (!available) return
+  const warnings = normalizeBlacklist(blocked)
+  const directory = { ...available, blacklist: warnings ?? previous?.blacklist }
+  const nextListRetry = fetchList ? (updatedList ? 0 : receivedAt + directoryRetryDelay) : listRetry
+  const nextWarningRefresh = fetchWarnings
+    ? receivedAt + (warnings ? directoryMaxAge : directoryRetryDelay)
+    : warningRefresh
   try {
-    await cache?.put(url, Response.json(directory))
+    if (cache) {
+      const previousHeaders = updatedList ? undefined : cached?.headers
+      let origins = previousHeaders?.get(directoryOriginsHeader)
+      if (origins == null) {
+        const distinct = new Set<string>()
+        for (const entry of directoryInstances(directory.list)) distinct.add(entry.origin)
+        origins = [...distinct].join(" ")
+      }
+      await cache.put(
+        url,
+        Response.json(directory, {
+          headers: {
+            [directoryRevisionHeader]: previousHeaders?.get(directoryRevisionHeader) ?? crypto.randomUUID(),
+            [directoryOriginsHeader]: origins,
+            [directoryListRetryHeader]: String(nextListRetry),
+            [directoryWarningRefreshHeader]: String(nextWarningRefresh),
+          },
+        })
+      )
+    }
   } catch {
     // The fetched directory remains usable even if it could not be saved.
   }
-  return directory
+  if (!request.signal?.aborted && (!request.refresh || updatedList)) return directory
+}
+
+const directoryRequests = new Map<InstanceSource, Promise<InstanceDirectory | undefined>>()
+
+async function getInstanceDirectory(
+  source: string,
+  request: DirectoryRequest = {}
+): Promise<InstanceDirectory | undefined> {
+  if ((source !== "github" && source !== "codeberg") || request.signal?.aborted) return
+  if (request.listOnly && !request.refresh) {
+    const { cached, previous } = await readCachedDirectory(`${instanceSources[source]}/data.json`)
+    if (request.signal?.aborted) return
+    const listRetry = Number(cached?.headers.get(directoryListRetryHeader) ?? 0)
+    if (canUseCachedList(previous, listRetry, Date.now())) return previous
+  }
+  const load = () => loadInstanceDirectory(source, request)
+  const locks = globalThis.navigator?.locks
+  if (locks) {
+    try {
+      return await locks.request(`libredirect-public-instances-${source}`, { signal: request.signal }, load)
+    } catch {
+      if (request.signal?.aborted) return
+    }
+  }
+  const pending = directoryRequests.get(source)
+  const next = pending ? pending.then(load, load) : load()
+  directoryRequests.set(source, next)
+  try {
+    return await next
+  } finally {
+    if (directoryRequests.get(source) === next) directoryRequests.delete(source)
+  }
 }
 
 export type ProbeResult =
@@ -193,11 +346,21 @@ export type ProbeResult =
   | { kind: "redirect" }
   | { kind: "unreachable" }
 
-async function htmlChallenge(response: Response): Promise<InstanceChallenge | undefined> {
-  if (!response.body || !response.headers.get("content-type")?.toLowerCase().startsWith("text/html")) return
-  // The challenge payload is in the document head. Bound the amount of HTML we inspect.
+async function inspectProbeHtml(
+  response: Response,
+  signal: AbortSignal
+): Promise<InstanceChallenge | "incomplete" | undefined> {
+  if (!response.headers.get("content-type")?.toLowerCase().startsWith("text/html")) return
+  if (!response.body) return "incomplete"
+  // Sample the start of the page. A streaming body must not use up the retry window.
   const prefix = new Uint8Array(8192)
   const reader = response.body.getReader()
+  const cancel = () => {
+    void reader.cancel().catch(() => {})
+  }
+  const sampleWindow = 750
+  let timer = response.ok ? undefined : setTimeout(cancel, sampleWindow)
+  signal.addEventListener("abort", cancel, { once: true })
   let offset = 0
   try {
     while (offset < prefix.length) {
@@ -206,10 +369,19 @@ async function htmlChallenge(response: Response): Promise<InstanceChallenge | un
       const chunk = value.subarray(0, prefix.length - offset)
       prefix.set(chunk, offset)
       offset += chunk.length
+      // A successful HTML response must deliver some data before it can be
+      // considered reachable. Start its sampling window after those bytes.
+      if (offset > 0) timer ??= setTimeout(cancel, sampleWindow)
     }
+  } catch (error) {
+    // A deadline can end sampling after the server has already responded.
+    if (!signal.aborted || !offset) throw error
   } finally {
+    clearTimeout(timer)
+    signal.removeEventListener("abort", cancel)
     reader.releaseLock()
   }
+  if (!offset) return "incomplete"
   const html = new TextDecoder().decode(prefix.subarray(0, offset))
   if (
     /Protected by\s+<a href=["']https:\/\/git\.gammaspectra\.live\/git\/go-away["']>go-away<\/a>\s*::\s*Request Id/i.test(
@@ -261,8 +433,9 @@ async function ping(href: string, signal?: AbortSignal, request: ProbeFetch = fe
   try {
     while (!deadline.aborted) {
       const result = await request(url, deadline).catch(() => undefined)
+      if (deadline.aborted) return { kind: "unreachable" }
       if (!result) {
-        if (retried || deadline.aborted) return { kind: "unreachable" }
+        if (retried) return { kind: "unreachable" }
         retried = true
         continue
       }
@@ -298,18 +471,20 @@ async function ping(href: string, signal?: AbortSignal, request: ProbeFetch = fe
         url = next
         continue
       }
-      const challenge = await htmlChallenge(response)
-      if (challenge) return { kind: "challenge", provider: challenge }
-      if (response.ok) {
+      const sample = await inspectProbeHtml(response, deadline).catch(() => "incomplete" as const)
+      if (signal?.aborted) return { kind: "unreachable" }
+      if (sample && sample !== "incomplete") return { kind: "challenge", provider: sample }
+      if (response.ok && sample !== "incomplete") {
         const time = Math.trunc(performance.now() - started)
         return protection ? { kind: "ok", time, protection } : { kind: "ok", time }
       }
-      if (!retried && (response.status === 408 || response.status >= 500)) {
+      if (deadline.aborted) return { kind: "unreachable" }
+      if (!retried && (response.ok || response.status === 408 || response.status >= 500)) {
         void response.body?.cancel().catch(() => {})
         retried = true
         continue
       }
-      return { kind: "http-error", status: response.status }
+      return response.ok ? { kind: "unreachable" } : { kind: "http-error", status: response.status }
     }
   } catch {
     return { kind: "unreachable" }
@@ -319,12 +494,6 @@ async function ping(href: string, signal?: AbortSignal, request: ProbeFetch = fe
   return { kind: "unreachable" }
 }
 
-function getQuery(url: URL) {
-  let query: string | null = ""
-  if (url.searchParams.has("q")) query = url.searchParams.get("q")
-  else if (url.searchParams.has("query")) query = url.searchParams.get("query")
-  return query
-}
 function prefsEncoded(prefs: Record<string, string>) {
   return new URLSearchParams(prefs).toString()
 }
@@ -360,9 +529,13 @@ async function autoPickInstance(
         const candidate = candidates[pick]
         candidates[pick] = candidates[index]
         candidates[index] = candidate
-        if ((await probe(candidate, deadline)).kind === "ok" && !deadline.aborted) {
-          winner = candidate
-          stop.abort()
+        try {
+          if ((await probe(candidate, deadline)).kind === "ok" && !deadline.aborted) {
+            winner = candidate
+            stop.abort()
+          }
+        } catch {
+          // A failed probe does not rule out the other candidates.
         }
       }
     })
@@ -386,12 +559,13 @@ async function pickPublicInstance(
   } = {}
 ): Promise<InstancePick> {
   if (source === "disable") return { error: "publicInstancesDisabled" }
-  const directory = await getInstanceDirectory(source, { signal })
+  const directory = await getInstanceDirectory(source, { signal, listOnly: true })
   if (!directory) return { error: "publicInstancesUnavailable" }
   const clearnet = directory.list[frontend]?.clearnet
   if (!clearnet?.length) return { error: "noPublicInstances" }
+  const currentIndex = current && findInstance(current, clearnet)?.index
   const skip = new Set(excluded)
-  const candidates = clearnet.filter(instance => !skip.has(instance) && (!current || !instancePath(current, instance)))
+  const candidates = clearnet.filter((instance, index) => index !== currentIndex && !skip.has(instance))
   return autoPickInstance(candidates, signal, probe)
 }
 
@@ -447,12 +621,10 @@ export default {
   getRandomInstance,
   protocolHost,
   getInstanceDirectory,
-  getCachedInstanceDirectory,
+  getCachedInstancesForOrigin,
   getConfig,
   getOptions: readSettings,
-  getPingCache,
   ping,
-  getQuery,
   prefsEncoded,
   style,
   autoPickInstance,

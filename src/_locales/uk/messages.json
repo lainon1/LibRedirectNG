@@ -259,6 +259,9 @@
     "invalidExceptionUrl": {
         "message": "Введіть дійсну URL-адресу HTTP або HTTPS."
     },
+    "exceptionNavigationOnly": {
+        "message": "Застосовується лише до переспрямувань сторінок і вбудованих фреймів."
+    },
     "invalidExceptionRegex": {
         "message": "Введіть дійсний регулярний вираз."
     },
@@ -267,6 +270,41 @@
     },
     "disableTwimg": {
         "message": "Не переспрямовувати twimg.com"
+    },
+    "openInFrontend": {
+        "message": "Відкрити в $FRONTEND$",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "Вибрати екземпляр"
+    },
+    "serviceStatusActive": {
+        "message": "Активно"
+    },
+    "serviceStatusPrivate": {
+        "message": "Лише приватні вкладки"
+    },
+    "serviceStatusPending": {
+        "message": "Очікування"
+    },
+    "serviceStatusAttention": {
+        "message": "Потребує уваги"
+    },
+    "serviceOn": {
+        "message": "Увімк."
+    },
+    "serviceOff": {
+        "message": "Вимк."
+    },
+    "settingsAdvanced": {
+        "message": "Розширені налаштування"
+    },
+    "settingsSaving": {
+        "message": "Збереження…"
     },
     "settingsSaveFailed": {
         "message": "Не вдалося зберегти налаштування."

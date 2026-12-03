@@ -1,6 +1,8 @@
 import { configuredInstances, priorityInstance, serviceSettings } from "../../assets/javascripts/types.ts"
 import type { Config, RouteTarget, Settings } from "../../assets/javascripts/types.ts"
 import {
+  booruViewMediaOrigin,
+  domainMatches,
   effectiveRedirectType,
   exceptionUrl,
   firstEligibleInstance,
@@ -8,7 +10,9 @@ import {
   serviceTargets,
   staticDestination,
   twitterEmbedInstance,
+  twitterImageHost,
   twitterTrackingParams,
+  virtualHost,
 } from "../../assets/javascripts/targets.ts"
 
 type Rule = chrome.declarativeNetRequest.Rule
@@ -49,6 +53,7 @@ export const priority = {
   private: 15,
   exception: 40,
   bypass: 50,
+  originalNavigation: 55,
   resume: 60,
 }
 
@@ -63,6 +68,18 @@ export function exactUrlFilter(url: string): Partial<RuleCondition> {
   }
 }
 
+export function resumeUrlFilters(url: string, includeFragment = url.includes("#")): Partial<RuleCondition>[] {
+  const networkUrl = url.split("#", 1)[0]
+  const exact = exactUrlFilter(networkUrl)
+  if (!includeFragment) return [exact]
+  // Navigation events can include or omit the fragment. Keep the path and
+  // query anchored in both cases so other requests still route normally.
+  const withFragment = exact.regexFilter
+    ? { regexFilter: `^${escapeRegex(networkUrl)}#.*$` }
+    : { urlFilter: `|${networkUrl}#` }
+  return [exact, { ...withFragment, isUrlFilterCaseSensitive: true }]
+}
+
 function regexCondition(
   regexFilter: string,
   resourceTypes: DnrResourceType[],
@@ -70,9 +87,6 @@ function regexCondition(
 ): RuleCondition {
   return { regexFilter, resourceTypes, isUrlFilterCaseSensitive: true, ...extra }
 }
-
-const virtualHost = /^https?:\/\/(?:[^/?#]+\.)?libredirect\.invalid(?:[/:?#]|$)/
-export const isVirtual = (url: URL) => virtualHost.test(url.href)
 
 type RuleScope = { privateOnly?: boolean }
 
@@ -104,6 +118,12 @@ function serviceRule(rule: RuleDraft, services: Iterable<string>, exclusions?: r
   return rule
 }
 
+export function ruleOwners(rules: readonly RuleDraft[]) {
+  const owners = new Set<string>()
+  for (const rule of rules) ruleServices.get(rule)?.forEach(service => owners.add(service))
+  return owners
+}
+
 // URL exclusions are explicit allow rules. The exclusion patterns are scoped
 // to the same service host and request type as the associated redirect/block.
 function targetExclusions(
@@ -122,6 +142,143 @@ function targetExclusions(
       services
     )
   )
+}
+
+const redditPostUrl = String.raw`^https?://(?:(?:www|old|np|new|amp)\.)?reddit\.com(/r/[a-zA-Z0-9_]+/comments/[a-z0-9]+(?:[/?#].*)?)$`
+const redditPathFrontends = new Set(["redlib", "libreddit", "downdoot", "kddit", "teddit", "eddrit", "ryomi"])
+const redditShortlinkFrontends = new Set(["redlib", "libreddit", "downdoot", "kddit"])
+const youtubeWatchFrontends = new Set([
+  "invidious",
+  "invidiousMusic",
+  "piped",
+  "pipedMaterial",
+  "cloudtube",
+  "lightTube",
+  "viewtube",
+  "poketube",
+])
+const samePathFrontends = new Set(["kittygram", "proxigram", "proxiTok", "offtiktok", "safetwitch", "twineo"])
+const youtubeHost = String.raw`(?:www\.|m\.)?youtube\.com`
+const youtubeMusicHost = String.raw`music\.youtube\.com`
+// Restrict the native query transform to literal parameter names.
+const queryParam = String.raw`[\w.-]+(?:=[^&#]*)?`
+const videoId = String.raw`[\w-]+`
+const videoQuery = String.raw`\?(?:${queryParam}&)*v=${videoId}(?:&${queryParam})*(?:#.*)?$`
+const shareParams = String.raw`(?:t|list)=[^&#]+`
+const publicTwitterPage = String.raw`/[A-Za-z0-9_]+(?:/status/[0-9]+(?:/(?:photo|video)/[0-9]+)?)?/?`
+const twitterPageQuery = String.raw`(?:\?${queryParam}(?:&${queryParam})*)?(?:#.*)?$`
+
+function directNavigationRule(
+  service: string,
+  target: RouteTarget,
+  pattern: string,
+  redirect: chrome.declarativeNetRequest.Redirect,
+  fallbackPriority: number,
+  excludedInitiatorDomains: string[]
+) {
+  return serviceRule(
+    {
+      priority: fallbackPriority + 1,
+      action: { type: RuleActionType.REDIRECT, redirect },
+      condition: regexCondition(pattern, [ResourceType.MAIN_FRAME], {
+        ...domains(target),
+        requestMethods: [GET],
+        excludedInitiatorDomains,
+      }),
+    },
+    [service],
+    target.excludeUrls
+  )
+}
+
+function instanceNavigationRules(
+  service: string,
+  frontend: string,
+  instance: URL,
+  index: number,
+  target: RouteTarget,
+  fallbackPriority: number,
+  excludedInitiatorDomains: string[]
+): RuleDraft[] {
+  const add = (pattern: string, redirect: chrome.declarativeNetRequest.Redirect) =>
+    directNavigationRule(service, target, pattern, redirect, fallbackPriority, excludedInitiatorDomains)
+  const scheme = instance.protocol === "https:" ? "https" : "http"
+  const host = { scheme, host: instance.hostname, port: instance.port } as const
+  const basePath = instance.pathname.replace(/\/$/, "")
+  const base = instance.origin + basePath
+
+  if (service === "reddit" && redditPathFrontends.has(frontend)) {
+    if (
+      domainMatches(instance.hostname, "redd.it") ||
+      domainMatches(instance.hostname, "reddit.com") ||
+      target.includeDomains?.some(domain => domainMatches(instance.hostname, domain))
+    )
+      return []
+    if (index === 1 && redditShortlinkFrontends.has(frontend)) {
+      return [
+        add(String.raw`^https?://redd\.it(/[a-z0-9]+/?(?:[?#].*)?)$`, { regexSubstitution: `${base}/comments\\1` }),
+      ]
+    }
+    if (index === 3 && redditShortlinkFrontends.has(frontend))
+      return [add(target.pattern, { regexSubstitution: `${base}/comments\\1` })]
+    if (index !== 0 && index !== 2) return []
+    if (!basePath) return [add(target.pattern, { transform: host })]
+    // Regex substitution can insert a custom instance path without losing the post suffix.
+    return index === 0 ? [add(redditPostUrl, { regexSubstitution: `${base}\\1` })] : []
+  }
+
+  if (youtubeWatchFrontends.has(frontend)) {
+    if (domainMatches(instance.hostname, "youtube.com") || domainMatches(instance.hostname, "youtu.be")) return []
+    const sourceHost = service === "youtubeMusic" ? youtubeMusicHost : youtubeHost
+    const result: RuleDraft[] = []
+    if (index === 0) {
+      result.push(
+        add(String.raw`^https?://${sourceHost}/watch${videoQuery}`, {
+          transform: { ...host, path: `${basePath}/watch`, fragment: "", queryTransform: { removeParams: ["si"] } },
+        })
+      )
+    }
+    const shareHost =
+      index === 4 && service === "youtube"
+        ? String.raw`(?:www\.)?youtu\.be/`
+        : index === 0 && (frontend === "invidious" || frontend === "invidiousMusic")
+          ? `${sourceHost}/(?:shorts|live)/`
+          : undefined
+    if (shareHost) {
+      const video = String.raw`^https?://${shareHost}(${videoId})/?`
+      result.push(
+        add(String.raw`${video}(?:\?si=[^&#]*)?$`, { regexSubstitution: `${base}/watch?v=\\1` }),
+        add(String.raw`${video}\?(?:si=[^&#]*&)?(${shareParams}(?:&${shareParams})*)(?:&si=[^&#]*)?$`, {
+          regexSubstitution: `${base}/watch?\\2&v=\\1`,
+        })
+      )
+    }
+    return result
+  }
+
+  if (frontend === "teapot" && !basePath && (index === 0 || index === 1)) {
+    if (domainMatches(instance.hostname, "x.com") || domainMatches(instance.hostname, "twitter.com")) return []
+    const source = index === 0 ? "twitter" : "x"
+    const pattern = String.raw`^https?://(?:www\.|mobile\.)?${source}\.com${publicTwitterPage}${twitterPageQuery}`
+    return [add(pattern, { transform: { ...host, queryTransform: { removeParams: [...twitterTrackingParams] } } })]
+  }
+
+  if (!basePath && samePathFrontends.has(frontend)) {
+    const sourceDomain = service === "twitch" ? "twitch.tv" : `${service}.com`
+    if (
+      domainMatches(instance.hostname, sourceDomain) ||
+      (service === "twitch" && domainMatches(instance.hostname, "twitch.com"))
+    )
+      return []
+    const pattern =
+      service === "tiktok"
+        ? String.raw`^https?://(?:www\.)?tiktok\.com/@[^/?#]+(?:/video/[0-9]+)?/?(?:[?#]|$)`
+        : service === "twitch"
+          ? String.raw`^https?://(?:www\.)?twitch\.(?:tv|com)/`
+          : target.pattern
+    return [add(pattern, { transform: { ...host, fragment: "" } })]
+  }
+  return []
 }
 
 export function navigationRules(config: Config, options: Settings, scope: RuleScope = {}): RuleDraft[] {
@@ -152,21 +309,43 @@ export function navigationRules(config: Config, options: Settings, scope: RuleSc
         continue
 
       const frontend = selectedFrontend(settings, type, definition)
-      // Fixed destinations without instances or exceptions need no worker
-      // handoff. Frames and other redirects retain contextual handling.
-      const canUseDirect =
+      // Keep contextual routing for frames, private-only rules and exceptions.
+      const directMainFrame =
         !scope.privateOnly &&
         type === ResourceType.MAIN_FRAME &&
         (!definition.embeddable || redirectType !== "sub_frame") &&
-        !definition.frontends[frontend]?.instanceList &&
-        !configuredInstances(options, frontend) &&
         !options.exceptions?.url?.length &&
         !options.exceptions?.regex?.length
+      const instances = configuredInstances(options, frontend)
+      const metadata = definition.frontends[frontend]
+      const canUseDirect = directMainFrame && !metadata?.instanceList && !instances
       const direct = canUseDirect ? staticDestination(frontend) : undefined
       const viewerInstance =
         canUseDirect && frontend === "twitterViewer" ? definition.frontends[frontend]?.fixedInstance : undefined
       const viewerHost = viewerInstance ? new URL(viewerInstance).hostname : undefined
-      for (const { target } of serviceTargets(service, definition, settings, frontend)) {
+      const supportsDirectInstance =
+        redditPathFrontends.has(frontend) ||
+        youtubeWatchFrontends.has(frontend) ||
+        samePathFrontends.has(frontend) ||
+        frontend === "teapot"
+      const selectedInstance =
+        directMainFrame && supportsDirectInstance && !(metadata?.localhost && settings.instance === "localhost")
+          ? (metadata?.fixedInstance ??
+            priorityInstance(options, frontend, instances) ??
+            (instances?.length === 1 ? instances[0] : undefined))
+          : undefined
+      const instance = selectedInstance ? firstEligibleInstance([selectedInstance], undefined) : undefined
+      const excludedInitiatorDomains: string[] = []
+      if (instance) {
+        const initiatorDomains = new Set<string>()
+        initiatorDomains.add(instance.hostname)
+        for (const saved of instances ?? []) {
+          const origin = URL.parse(saved)
+          if (origin) initiatorDomains.add(origin.hostname)
+        }
+        excludedInitiatorDomains.push(...initiatorDomains)
+      }
+      for (const { index, target } of serviceTargets(service, definition, settings, frontend)) {
         if (direct && !target.excludeUrls?.length) {
           rules.push(
             serviceRule(
@@ -183,6 +362,19 @@ export function navigationRules(config: Config, options: Settings, scope: RuleSc
           )
         } else {
           add(target, type, service)
+          if (instance) {
+            rules.push(
+              ...instanceNavigationRules(
+                service,
+                frontend,
+                instance,
+                index,
+                target,
+                basePriority,
+                excludedInitiatorDomains
+              )
+            )
+          }
           // Requests initiated by the viewer still go through the router so
           // links back to the original can bypass redirects in that tab.
           if (viewerHost) {
@@ -259,7 +451,7 @@ export function exceptionRules(options: Settings): RuleDraft[] {
   const filters = new Map<string, Partial<RuleCondition>>()
   for (const value of options.exceptions?.url ?? []) {
     const url = exceptionUrl(value)
-    if (!url || url.hash) continue
+    if (!url || url.href.includes("#")) continue
     const condition = exactUrlFilter(url.href)
     filters.set(condition.regexFilter ? `regex:${condition.regexFilter}` : url.href, condition)
   }
@@ -314,9 +506,25 @@ export function checkDynamicRuleBudget(rules: RuleDraft[]) {
 
 // Each narrower media pattern belongs to a canonical target from config.json.
 type ImageRewrite = [target: number, pattern: string, path: string, transform?: "removeSi" | "booruMedia"]
+const youtubeThumbnailPath = String.raw`(/vi/[^?#]*/[^/?#][^?#]*)`
+const youtubeThumbnailTrackingQuery = String.raw`\?(?:[^&#]*&)*si(?:=[^&#]*)?(?:[&#]|$)`
 const youtubeImages: ImageRewrite[] = [
-  [1, String.raw`img\.youtube\.com/vi/[^?#]*/[^/?#]`, "", "removeSi"],
-  [2, String.raw`[is]\.ytimg\.com/vi/[^?#]*/[^/?#]`, "", "removeSi"],
+  [1, String.raw`img\.youtube\.com${youtubeThumbnailPath}`, "", "removeSi"],
+  [2, String.raw`[is]\.ytimg\.com${youtubeThumbnailPath}`, "", "removeSi"],
+]
+// Encode the delimiters of common CDN queries. Captured paths and values use URL-safe characters.
+const twitterImagePath = String.raw`${escapeRegex(twitterImageHost)}(/[a-zA-Z0-9._~/:-]+)`
+const twitterImageParam = String.raw`(format|name)=([a-zA-Z0-9._~:-]+)`
+const twitterImageProxy = `/pic/${encodeURIComponent(`https://${twitterImageHost}`)}`
+const mediaUrlEnd = String.raw`(?:#.*)?$`
+const twitterImages: ImageRewrite[] = [
+  [2, twitterImagePath + mediaUrlEnd, twitterImageProxy + String.raw`\1`],
+  [2, `${twitterImagePath}\\?${twitterImageParam}${mediaUrlEnd}`, twitterImageProxy + String.raw`\1%3F\2%3D\3`],
+  [
+    2,
+    `${twitterImagePath}\\?${twitterImageParam}&${twitterImageParam}${mediaUrlEnd}`,
+    twitterImageProxy + String.raw`\1%3F\2%3D\3%26\4%3D\5`,
+  ],
 ]
 const imageRewrites: Record<string, ImageRewrite[]> = {
   rimgo: [
@@ -327,7 +535,7 @@ const imageRewrites: Record<string, ImageRewrite[]> = {
     [1, String.raw`i\.redd\.it(/[^?#]*)`, "/img\\1"],
     [1, String.raw`preview\.redd\.it(/[^#]*)`, "/preview/pre\\1"],
     [1, String.raw`external-preview\.redd\.it(/[^#]*)`, "/preview/external-pre\\1"],
-    [1, String.raw`redd\.it(/[^?#]*)`, "/comments\\1"],
+    [1, String.raw`redd\.it(/[^#]*)`, "/comments\\1"],
   ],
   kddit: [[1, String.raw`(?:(?:external-)?preview|i)\.redd\.it/`, "/proxy/\\0"]],
   priviblur: [
@@ -337,7 +545,8 @@ const imageRewrites: Record<string, ImageRewrite[]> = {
     [2, String.raw`www\.tumblr\.com(/[^#]*)`, "\\1"],
   ],
   tent: [[1, String.raw`f4\.bcbits\.com/img/([^?#]+)`, "/image.php?file=\\1"]],
-  nitter: [[2, String.raw`(?:pbs|video)\.twimg\.com(/[^?#]*)(?:#.*)?$`, "/pic\\1"]],
+  nitter: twitterImages,
+  shitter: twitterImages,
   mezzo: [[1, String.raw`(media(?:1)?\.tenor\.com)(/[^?#]*)`, "/media/\\1\\2"]],
   // Only unreserved path characters can be substituted safely into Soprano's query value.
   soprano: [[1, String.raw`media(?:1)?\.tenor\.com/[a-zA-Z0-9._~/-]+$`, "/proxy?url=\\0"]],
@@ -363,7 +572,6 @@ for (const frontend of [
 }
 imageRewrites.libreddit = imageRewrites.redlib
 imageRewrites.downdoot = imageRewrites.redlib
-imageRewrites.shitter = imageRewrites.nitter
 
 export function widgetScriptRules(config: Config, options: Settings, scope: RuleScope = {}): RuleDraft[] {
   const service = config.services.twitter
@@ -416,11 +624,17 @@ export function imageRules(config: Config, options: Settings, scope: RuleScope =
     for (const instance of instanceList) {
       if (URL.canParse(instance)) excludedInitiatorDomains.add(new URL(instance).hostname)
     }
-    const add = (target: RouteTarget, filter: string, action: RuleAction, exclusions = {}) =>
+    const add = (
+      target: RouteTarget,
+      filter: string,
+      action: RuleAction,
+      exclusions = {},
+      rulePriority = basePriority
+    ) =>
       rules.push(
         serviceRule(
           {
-            priority: basePriority,
+            priority: rulePriority,
             action,
             condition: regexCondition(filter, resourceTypes, { ...domains(target), ...exclusions }),
           },
@@ -443,38 +657,44 @@ export function imageRules(config: Config, options: Settings, scope: RuleScope =
     if (!rewrites?.length) continue
     const preferred = priorityInstance(options, frontend, instanceList)
     const destination = local ?? firstEligibleInstance(instanceList, preferred)
-    if (!destination) continue
-    const base = destination.href.replace(/\/$/, "")
-    const rootInstance =
-      destination.pathname === "/"
-        ? destination
-        : preferred && rewrites.some(([, , , transform]) => transform === "removeSi")
-          ? firstEligibleInstance(instanceList, undefined, url => url.pathname === "/")
-          : undefined
+    const instanceBase = destination?.href.replace(/\/$/, "")
+    const initiatorExclusions = excludedInitiatorDomains.size
+      ? { excludedInitiatorDomains: [...excludedInitiatorDomains] }
+      : undefined
     for (const [index, pattern, path, transform] of rewrites) {
       const target = targets.get(index)
-      if (!target) continue
-      const filter = `^https?://${pattern}${pattern.endsWith("$") ? "" : ".*"}`
+      const base = transform === "booruMedia" ? booruViewMediaOrigin : instanceBase
+      if (!target || !base) continue
+      let filter = `^https?://${pattern}${pattern.endsWith("$") ? "" : ".*"}`
       let redirect: chrome.declarativeNetRequest.Redirect
       if (transform === "removeSi") {
-        if (!rootInstance) continue
-        redirect = {
-          transform: {
-            scheme: rootInstance.protocol === "https:" ? "https" : "http",
-            host: rootInstance.hostname,
-            port: rootInstance.port,
-            queryTransform: { removeParams: ["si"] },
-          },
+        const queryTransform = { removeParams: ["si"] }
+        if (destination?.pathname === "/") {
+          redirect = {
+            transform: {
+              scheme: destination.protocol === "https:" ? "https" : "http",
+              host: destination.hostname,
+              port: destination.port,
+              queryTransform,
+            },
+          }
+        } else {
+          // Trim tracking before the path rewrite. A native redirect can
+          // apply a query transform or a regex substitution, but not both.
+          add(
+            target,
+            `^https?://${pattern}${youtubeThumbnailTrackingQuery}`,
+            { type: RuleActionType.REDIRECT, redirect: { transform: { queryTransform } } },
+            initiatorExclusions,
+            basePriority + 1
+          )
+          filter = `^https?://${pattern}([?#].*)?$`
+          redirect = { regexSubstitution: `${base}\\1\\2` }
         }
       } else {
-        redirect = { regexSubstitution: `${transform === "booruMedia" ? "https://media.booruview.com" : base}${path}` }
+        redirect = { regexSubstitution: `${base}${path}` }
       }
-      add(
-        target,
-        filter,
-        { type: RuleActionType.REDIRECT, redirect },
-        excludedInitiatorDomains.size ? { excludedInitiatorDomains: [...excludedInitiatorDomains] } : {}
-      )
+      add(target, filter, { type: RuleActionType.REDIRECT, redirect }, initiatorExclusions)
       rules.push(...targetExclusions(target, resourceTypes, basePriority, [name]))
     }
   }

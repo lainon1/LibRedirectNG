@@ -33,7 +33,7 @@ bun test
 bun run pack
 ```
 
-The pack command writes `dist/libredirect-mv3.crx` and creates a local `.libredirect-mv3.pem` key on the first run. Keep the key private and reuse it to preserve the extension ID. Set `LIBREDIRECT_PACK_KEY` to use a different RSA private key. See [TEST.md](./TEST.md) for manual browser cases.
+The pack command writes `dist/libredirect-mv3.crx` and creates a local `.libredirect-mv3.pem` key on the first run. Keep the key private and reuse it to preserve the extension ID. To use a different RSA private key, set `LIBREDIRECT_PACK_KEY` to a path outside `src` and `dist`. See [TEST.md](./TEST.md) for manual browser cases.
 
 Run `bun run pack:firefox` to build `dist/libredirect-firefox-unsigned.xpi`.
 
@@ -42,18 +42,18 @@ Chromium's 2 KiB regex budget. This check uses a C++ compiler and the RE2
 development library.
 
 Run `bun run format` to format the source with Biome, or `bun run format:check` to check it.
-Run `bun run lint:svelte` for rsvelte's Svelte lint checks and `bun run check:ts` for a quick
-tsrs check of the TypeScript files. `bun run check` also type-checks Svelte templates.
-It uses the TypeScript 7 native compiler. Svelte tooling uses the TypeScript 6
-JavaScript API to prepare component files for the check.
+Run `bun run lint:svelte` for rsvelte's Svelte lint checks. `bun run check` runs
+the TypeScript 7.1-based tsrs checker and validates Svelte templates with
+`svelte-check`, which uses the TypeScript 6 JavaScript API in its default mode.
+Use `bun run check:ts` for the tsrs check alone.
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for testing and reporting changes.
 
 ## Chromium behavior
 
-- Supported GET navigations, including iframe navigations, are intercepted by Chromium rules and resolved through a local extension page using the upstream URL transformations. The intermediate page can affect navigation history, referrers, and which embeds are accepted by a site’s Content Security Policy.
+- Chromium can redirect common GET navigation paths directly when the applicable frontend has a fixed, preferred, or single configured instance. Redirects that need JavaScript or browsing context use a local extension page. That page can affect navigation history, referrers, and which embeds are accepted by a site’s Content Security Policy.
 - Persisted navigation rules cover incognito-only services when a new private tab opens. The extension checks the tab's profile before choosing a destination. Regular tabs can bypass the local page once their tab rules are ready. Incognito-only image rules use the tab's session rules.
-- Image redirects use declarative rules for supported URL patterns and a single configured instance. Some image transformations require JavaScript, such as percent-encoding a complete source URL into a proxy query, and remain unavailable. RE2-compatible exceptions can apply to these rules, while the navigation engine supports the original JavaScript regex syntax.
+- Image redirects use declarative rules for supported URL patterns and a single configured instance. Some image transformations require JavaScript, such as percent-encoding a complete source URL into a proxy query, and remain unavailable. RE2-compatible exceptions can apply to these rules. Settings labels JavaScript-only regex exceptions as applying only to page and iframe redirects.
 - 𝕏 post embeds use a widget script bundled with the extension. Public embeds load from the default Nitter or Shitter instance if it uses HTTPS, or from the first saved HTTPS instance.
 - Non-GET navigation is passed through so form submissions retain their methods and bodies. Chromium may require a click to open a desktop frontend via its external protocol handler.
 - The address bar uses the `@libredirect` keyword. The upstream Chromium build’s default service and instance choices are preserved.
@@ -84,13 +84,13 @@ For Teapot, add your own instance in the 𝕏 settings.
 
 - LibRedirectNG does not collect telemetry.
 - Redirects are resolved locally. For Maps redirects, latitude and longitude
-  pairs are parsed locally without a geocoding request. If a Maps redirect needs
-  coordinates for an address or place name, the search text is sent to
-  [OpenStreetMap Nominatim](https://nominatim.org/release-docs/latest/api/Search/).
+  pairs are parsed locally. Supported text searches open in the selected map
+  frontend. Directions, embeds, and map layers the frontend cannot reproduce
+  open on the original site.
 - The public instance list is fetched from GitHub by default and cached locally.
-  The cache refreshes on demand when it is a day old. Choose Codeberg or
-  disable public lists in Settings. Use **Refresh list** in
-  the service settings to fetch the latest list.
+  The cache refreshes on demand when it is a day old. After a failed refresh,
+  the cached list is reused for five minutes. Use **Refresh list** in the service
+  settings to skip the wait. Choose Codeberg or disable public lists in Settings.
 - **Ping Instances** and **Auto Pick** send credential-free requests to
   candidate instances and verify redirects within the same origin.
 

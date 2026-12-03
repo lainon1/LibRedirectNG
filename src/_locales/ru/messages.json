@@ -259,6 +259,9 @@
     "invalidExceptionUrl": {
         "message": "Введите действительный URL с протоколом HTTP или HTTPS."
     },
+    "exceptionNavigationOnly": {
+        "message": "Применяется только к перенаправлениям страниц и встроенных фреймов."
+    },
     "invalidExceptionRegex": {
         "message": "Введите действительное регулярное выражение."
     },
@@ -267,6 +270,41 @@
     },
     "disableTwimg": {
         "message": "Не перенаправлять twimg.com"
+    },
+    "openInFrontend": {
+        "message": "Открыть в $FRONTEND$",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "Выбрать экземпляр"
+    },
+    "serviceStatusActive": {
+        "message": "Активно"
+    },
+    "serviceStatusPrivate": {
+        "message": "Только приватные вкладки"
+    },
+    "serviceStatusPending": {
+        "message": "Ожидание"
+    },
+    "serviceStatusAttention": {
+        "message": "Требует внимания"
+    },
+    "serviceOn": {
+        "message": "Вкл."
+    },
+    "serviceOff": {
+        "message": "Выкл."
+    },
+    "settingsAdvanced": {
+        "message": "Расширенные настройки"
+    },
+    "settingsSaving": {
+        "message": "Сохранение…"
     },
     "settingsSaveFailed": {
         "message": "Не удалось сохранить настройки."

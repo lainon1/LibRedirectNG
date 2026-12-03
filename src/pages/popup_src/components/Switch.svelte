@@ -1,10 +1,10 @@
 <script lang="ts">
+  import type { Snippet } from "svelte"
   import { serviceSettings } from "../../../assets/javascripts/types.ts"
   import type { Settings } from "../../../assets/javascripts/types.ts"
   const browser = globalThis.chrome
 
   import Checkbox from "../../components/Checkbox.svelte"
-  import SwitchInstanceIcon from "../../icons/SwitchInstanceIcon.svelte"
   import Row from "./Row.svelte"
   import ServiceIcon from "../../components/ServiceIcon.svelte"
   import { options } from "../stores"
@@ -16,37 +16,25 @@
     serviceKey,
     settings,
     dark,
-    actionPending,
-    switchAvailable,
     actionsOpen,
     ontoggleactions,
-    onswitch,
+    primaryActions,
+    moreActions,
   }: {
     serviceKey: string
     settings: Settings
     dark: boolean
-    actionPending: boolean
-    switchAvailable?: boolean
     actionsOpen: boolean
     ontoggleactions: (service: string) => void
-    onswitch: (service: string) => Promise<void>
+    primaryActions?: Snippet
+    moreActions?: Snippet
   } = $props()
   let service = $derived(bundledConfig.services[serviceKey])
   let name = $derived(serviceName(service))
   let configuration = $derived(serviceSettings(settings, serviceKey))
-  const switchLabel = browser.i18n.getMessage("switchInstance") || "Switch Instance"
   const settingsLabel = browser.i18n.getMessage("settings") || "Settings"
   let moreLabel = $derived(browser.i18n.getMessage("moreServiceActions", name) || `More actions for ${name}`)
   let actionsId = $derived(`popup-actions-${serviceKey}`)
-  let moreButton: HTMLButtonElement | undefined
-
-  function closeOnEscape(event: KeyboardEvent) {
-    if (!actionsOpen || event.key !== "Escape") return
-    event.preventDefault()
-    event.stopPropagation()
-    ontoggleactions(serviceKey)
-    moreButton?.focus()
-  }
 </script>
 
 <Row role="group" aria-label={name}>
@@ -66,9 +54,7 @@
     <Checkbox
       aria-label={browser.i18n.getMessage("enableService", name)}
       checked={configuration.enabled}
-      onchange={e => {
-        void options.save(serviceKey, e.currentTarget.checked, "enabled")
-      }}
+      onsave={checked => options.save(serviceKey, checked, "enabled")}
     />
     <button
       type="button"
@@ -78,35 +64,30 @@
       aria-label={moreLabel}
       aria-expanded={actionsOpen}
       aria-controls={actionsId}
-      {@attach element => {
-        moreButton = element
-      }}
       onclick={() => ontoggleactions(serviceKey)}
-      onkeydown={closeOnEscape}
     >
-      <span aria-hidden="true">⋯</span>
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="currentColor">
+        <circle cx="4" cy="9" r="1.4" />
+        <circle cx="9" cy="9" r="1.4" />
+        <circle cx="14" cy="9" r="1.4" />
+      </svg>
     </button>
   </div>
   <div id={actionsId} class="more-actions" hidden={!actionsOpen} data-service-actions>
-    <button
-      type="button"
-      disabled={!switchAvailable || actionPending}
-      onclick={() => onswitch(serviceKey)}
-      onkeydown={closeOnEscape}
-    >
-      <SwitchInstanceIcon />{switchLabel}
-    </button>
+    {@render moreActions?.()}
     <button
       type="button"
       onclick={async () => {
         await browser.tabs.create({ url: browser.runtime.getURL(`pages/options/index.html#services:${serviceKey}`) })
         window.close()
       }}
-      onkeydown={closeOnEscape}
     >
       <SettingsIcon />{settingsLabel}
     </button>
   </div>
+  {#if primaryActions}
+    <div class="primary-actions">{@render primaryActions()}</div>
+  {/if}
 </Row>
 
 <style>
@@ -121,7 +102,7 @@
     background: transparent;
     color: inherit;
     font: inherit;
-    min-block-size: 34px;
+    min-block-size: 32px;
     padding: 0;
     cursor: pointer;
     border-radius: 7px;
@@ -154,8 +135,8 @@
   .service-icon {
     display: inline-grid;
     place-items: center;
-    inline-size: 26px;
-    block-size: 26px;
+    inline-size: 24px;
+    block-size: 24px;
     border-radius: 7px;
     background: var(--bg-secondary);
     flex-shrink: 0;
@@ -173,9 +154,7 @@
 
   .more-button {
     justify-content: center;
-    min-inline-size: 30px;
-    font-size: 1.2rem;
-    line-height: 1;
+    min-inline-size: 28px;
   }
 
   .more-button[aria-expanded="true"] {
@@ -183,17 +162,24 @@
     color: var(--active);
   }
 
+  .primary-actions,
   .more-actions:not([hidden]) {
     display: grid;
   }
 
+  .primary-actions,
   .more-actions {
     grid-column: 1 / -1;
+  }
+
+  .primary-actions:empty {
+    display: none;
+  }
+
+  .more-actions {
     gap: 2px;
-    padding: 4px;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    background: var(--bg-main);
+    padding-block-start: 4px;
+    border-block-start: 1px solid var(--border-color);
   }
 
   .more-actions button {

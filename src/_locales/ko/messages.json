@@ -244,6 +244,9 @@
     "invalidExceptionUrl": {
         "message": "올바른 HTTP 또는 HTTPS URL을 입력하세요."
     },
+    "exceptionNavigationOnly": {
+        "message": "페이지와 iframe 리디렉션에만 적용됩니다."
+    },
     "invalidExceptionRegex": {
         "message": "올바른 정규 표현식을 입력하세요."
     },
@@ -252,6 +255,41 @@
     },
     "disableTwimg": {
         "message": "twimg.com을 리디렉션하지 않음"
+    },
+    "openInFrontend": {
+        "message": "$FRONTEND$에서 열기",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "인스턴스 선택"
+    },
+    "serviceStatusActive": {
+        "message": "활성"
+    },
+    "serviceStatusPrivate": {
+        "message": "시크릿 탭만"
+    },
+    "serviceStatusPending": {
+        "message": "대기 중"
+    },
+    "serviceStatusAttention": {
+        "message": "확인 필요"
+    },
+    "serviceOn": {
+        "message": "켜짐"
+    },
+    "serviceOff": {
+        "message": "꺼짐"
+    },
+    "settingsAdvanced": {
+        "message": "고급 설정"
+    },
+    "settingsSaving": {
+        "message": "저장하는 중…"
     },
     "settingsSaveFailed": {
         "message": "설정을 저장하지 못했습니다."

@@ -1,20 +1,22 @@
 import { getDefaults, initDefaults, processUpdate } from "./preferences.ts"
 import { customDesktopDestination, desktopVideoSource } from "./desktop-apps.ts"
 import {
-  addressToLatLng,
   appleMapUrl,
   coordinateBounds,
   decodeMapText,
   googleMapPin,
+  hasUnsupportedGoogleMapView,
+  isMapEmbed,
   mapCentre,
+  mapDirections,
   mapPosition,
+  mapSearchQuery,
   parseCoordinates,
 } from "./maps.ts"
 import {
   canRedirect,
   findServiceFrontend,
   instanceSwitchPlan,
-  originalUrl,
   planRedirect,
   previousInstanceRequest,
   regexArray,
@@ -22,16 +24,23 @@ import {
   tabActions,
 } from "./service-selection.ts"
 import {
+  booruViewMediaOrigin,
   domainMatches,
+  compileExceptionPattern,
   exceptionUrl,
   isTwitterWidgetHost,
   noInstanceOrigin,
+  pinterestMediaPaths,
+  quoraLanguage,
   redditImageHost,
+  stackExchangePostPath,
   staticDestination,
+  tenorMediaHost,
   twitterEmbedInstance,
+  twitterImageHost,
   twitterTrackingParams,
 } from "./targets.ts"
-import { instancePath } from "./utils.ts"
+import { instanceUrl } from "./utils.ts"
 import utils from "./utils.ts"
 import { configuredInstances, priorityInstance, serviceSettings } from "./types.ts"
 import type { Config, InstanceSwitchRequest, RequestType, Settings } from "./types.ts"
@@ -49,29 +58,48 @@ function searchQuery(url: URL): string {
 }
 
 function twitterQuery(url: URL) {
-  const params = new URLSearchParams(url.search)
+  if (!twitterTrackingParams.some(key => url.searchParams.has(key))) return url.search
+  const params = new URLSearchParams(url.searchParams)
   for (const key of twitterTrackingParams) params.delete(key)
   const query = params.toString()
   return query ? `?${query}` : ""
 }
 
-function shortOrLiveVideoId(url: URL) {
+function youtubeShareVideoId(url: URL) {
   if (url.hostname === "youtu.be" || url.hostname === "www.youtu.be") {
     return /^\/([\w-]+)\/?$/.exec(url.pathname)?.[1]
   }
-  if (domainMatches(url.hostname, "youtube.com")) {
-    return /^\/live\/([\w-]+)\/?$/.exec(url.pathname)?.[1]
-  }
 }
 
-async function rewrite(
+function youtubePathVideoId(url: URL) {
+  if (domainMatches(url.hostname, "youtube.com")) {
+    return /^\/(?:shorts|live)\/([\w-]+)\/?$/.exec(url.pathname)?.[1]
+  }
+  return youtubeShareVideoId(url)
+}
+
+function setYoutubeWatchUrl(url: URL, video?: string) {
+  if (!video) return
+  url.hostname = "www.youtube.com"
+  url.pathname = "/watch"
+  url.searchParams.set("v", video)
+}
+
+const soundCloakSearchTypes: Readonly<Record<string, string>> = {
+  "/search": "any",
+  "/search/sounds": "tracks",
+  "/search/people": "users",
+  "/search/albums": "playlists",
+  "/search/sets": "playlists",
+}
+
+function rewrite(
   url: URL,
   originUrl: URL | null,
   frontend: string,
   randomInstance: string | undefined,
-  type: RequestType,
-  config: Config
-): Promise<string | null | undefined> {
+  type: RequestType
+): string | null | undefined {
   switch (frontend) {
     case "hyperpipe":
       return `${randomInstance}${url.pathname}${searchQuery(url)}`.replace(/\/search\?q=.*/, query =>
@@ -104,6 +132,7 @@ async function rewrite(
       return "freetube://" + url.href
     case "poketube": {
       url.searchParams.delete("si")
+      setYoutubeWatchUrl(url, youtubeShareVideoId(url))
       const channel = /^\/channel\/([^/]+)(?:\/|$)/.exec(url.pathname)
       if (channel) {
         const query = new URLSearchParams(url.search)
@@ -159,7 +188,7 @@ async function rewrite(
       if (media) {
         const [, kind, dir1, dir2, name, extension] = media
         const ext = kind === "samples" || /^(jpe?g|png|bmp)$/.test(extension) ? "webp" : extension
-        return `https://media.booruview.com/${dir1}/${dir2}/${name}.${ext}`
+        return `${booruViewMediaOrigin}/${dir1}/${dir2}/${name}.${ext}`
       }
       // Thumbnails aren't mirrored
       if (/^\/(images|samples|thumbnails)\//.test(url.pathname)) return
@@ -187,26 +216,34 @@ async function rewrite(
     case "libMedium":
     case "freedium":
     case "scribe": {
-      const regex = url.hostname.match(/^(link|cdn-images-\d+|.*)\.medium\.com/)
-      if (regex && regex.length > 1) {
-        const subdomain = regex[1]
-        if (subdomain != "link" || !subdomain.startsWith("cdn-images")) {
-          return `${randomInstance}/@${subdomain}${url.pathname}${url.search}`
-        }
+      const subdomain = /^([a-z\d-]+)\.medium\.com$/.exec(url.hostname)?.[1]
+      if (subdomain && subdomain !== "www" && subdomain !== "link" && !subdomain.startsWith("cdn-images")) {
+        return `${randomInstance}/@${subdomain}${url.pathname}${url.search}`
       }
       return `${randomInstance}${url.pathname}${url.search}`
     }
     case "translite":
     case "simplyTranslate":
       return `${randomInstance}/${url.search}`
+    case "mozhi": {
+      const query = new URLSearchParams()
+      const from = url.searchParams.get("sl")
+      const to = url.searchParams.get("tl")
+      const text = url.searchParams.get("text") ?? url.searchParams.get("q")
+      if (from) query.set("from", from)
+      if (to) query.set("to", to)
+      if (text) query.set("text", text)
+      if (!query.size) return randomInstance
+      query.set("engine", "google")
+      return `${randomInstance}/?${query}`
+    }
     case "send":
     case "patchy":
-    case "mozhi":
     case "rens":
       return randomInstance
     case "soprano":
     case "mezzo":
-      if (url.hostname === "media.tenor.com" || url.hostname === "media1.tenor.com") {
+      if (tenorMediaHost.test(url.hostname)) {
         return frontend === "soprano"
           ? `${randomInstance}/proxy?url=${encodeURIComponent(url.href)}`
           : `${randomInstance}/media/${url.hostname}${url.pathname}`
@@ -215,17 +252,21 @@ async function rewrite(
     case "libreTranslate": {
       const query = new URLSearchParams()
       for (const [key, value] of url.searchParams) {
-        const name = key === "sl" ? "source" : key === "tl" ? "target" : key === "text" ? "q" : key
+        if (key === "text" || key === "q") continue
+        const name = key === "sl" ? "source" : key === "tl" ? "target" : key
         query.append(name, value)
       }
-      return query.size ? `${randomInstance}/?${query.toString()}` : `${randomInstance}/`
+      const text = url.searchParams.get("text") ?? url.searchParams.get("q")
+      const search = query.size ? `?${query}` : ""
+      const fragment = text ? `#q=${encodeURIComponent(text)}` : ""
+      return `${randomInstance}/${search}${fragment}`
     }
     case "cartes":
     case "wikimapia": {
-      if (url.pathname.includes("/dir") || url.pathname.includes("/embed")) return
-      const query = utils.getQuery(url)
+      if (isMapEmbed(url) || mapDirections(url) !== undefined) return
+      const query = mapSearchQuery(url)
       if (query && !parseCoordinates(query)) return
-      const point = mapPosition(url)
+      const point = mapPosition(url, query)
       if (!point) return
       const { lat, lon, zoom } = point
       return frontend === "cartes"
@@ -239,46 +280,44 @@ async function rewrite(
 
       const centre = mapCentre(url)
       const fragment = centre ? `#map=${centre.zoom}/${centre.lat}/${centre.lon}` : ""
+      const query = mapSearchQuery(url)
 
-      if (url.pathname.includes("/embed")) {
-        const query = utils.getQuery(url)
-        const location = query ? await addressToLatLng(query) : undefined
-        const embed = new URLSearchParams({ layer: "mapnik" })
-        const bbox =
-          location?.boundingbox ?? (centre && coordinateBounds(centre, 180 / 2 ** Math.min(Number(centre.zoom), 22)))
-        if (bbox) embed.set("bbox", bbox)
-        const pin = parseCoordinates(url.searchParams.get("ll"))
-        const marker = location?.coordinate ?? (pin && `${pin.lat},${pin.lon}`)
-        if (marker) embed.set("marker", marker)
+      if (isMapEmbed(url)) {
+        const point = parseCoordinates(query)
+        if (query && !point) return
+        const pin = point ?? parseCoordinates(url.searchParams.get("ll"))
+        const bbox = point
+          ? coordinateBounds(point)
+          : centre
+            ? coordinateBounds(centre, 180 / 2 ** Math.min(Number(centre.zoom), 22))
+            : pin && coordinateBounds(pin)
+        if (!bbox) return
+        const embed = new URLSearchParams({ layer: "mapnik", bbox })
+        if (pin) embed.set("marker", `${pin.lat},${pin.lon}`)
         return `${randomInstance}/export/embed.html?${embed}`
       }
 
-      if (url.pathname.includes("/dir")) {
-        if (url.searchParams.has("travelmode")) {
-          const travelModes: Record<string, string> = {
+      const directions = mapDirections(url)
+      if (directions !== undefined) {
+        if (!directions) return
+        if (directions.travelMode) {
+          const travelModes = {
             driving: "fossgis_osrm_car",
             walking: "fossgis_osrm_foot",
             bicycling: "fossgis_osrm_bike",
-            transit: "fossgis_osrm_car", // not implemented on OSM, default to car.
           }
-          const mode = url.searchParams.get("travelmode") ?? ""
-          if (Object.hasOwn(travelModes, mode)) prefs.engine = travelModes[mode]
+          prefs.engine = travelModes[directions.travelMode]
         }
-        const regex1 = /\/dir\/([^@/]+)\/([^@/]+)\/@-?\d[0-9.]*,-?\d[0-9.]*,\d{1,2}[.z]/.exec(url.pathname)
-        const regex2 = /\/dir\/([^@/]+)\//.exec(url.pathname)
-        const originQuery = regex1 || regex2 ? decodeMapText((regex1 ?? regex2)![1]) : url.searchParams.get("origin")
-        const destinationQuery = regex1 ? decodeMapText(regex1[2]) : regex2 ? null : url.searchParams.get("destination")
-        if (originQuery === undefined || destinationQuery === undefined || (!originQuery && !destinationQuery)) return
-        const origin = (await addressToLatLng(originQuery)).coordinate
-        if (originQuery && !origin) return
-        const destination =
-          originQuery === destinationQuery ? origin : (await addressToLatLng(destinationQuery)).coordinate
-        if (destinationQuery && !destination) return
-        prefs.route = `${origin ?? ""};${destination ?? ""}`
+        const { origin, destination } = directions
+        const start = origin ? `${origin.lat},${origin.lon}` : ""
+        const end = destination ? `${destination.lat},${destination.lon}` : ""
+        prefs.route = `${start};${end}`
         return `${randomInstance}/directions?${utils.prefsEncoded(prefs)}${fragment}`
       }
 
-      const pin = googleMapPin(url)
+      const pin =
+        googleMapPin(url) ??
+        (url.hostname === "maps.libredirect.invalid" ? parseCoordinates(url.searchParams.get("marker")) : undefined)
       if (pin) {
         const params = new URLSearchParams({ mlat: String(pin.lat), mlon: String(pin.lon) })
         return `${randomInstance}/?${params}#map=${centre?.zoom ?? "17"}/${pin.lat}/${pin.lon}`
@@ -291,112 +330,60 @@ async function rewrite(
       }
 
       const location = url.searchParams.get("ll") ?? url.searchParams.get("viewpoint")
+      if (query && (location === null || !parseCoordinates(query)))
+        return `${randomInstance}/search?${new URLSearchParams({ query, ...prefs })}${fragment}`
       if (location !== null) {
         const point = parseCoordinates(location)
         return point ? `${randomInstance}/search?query=${point.lat}%2C${point.lon}` : undefined
       }
 
-      const query = utils.getQuery(url)
-      if (query) return `${randomInstance}/search?${new URLSearchParams({ query, ...prefs })}${fragment}`
       return `${randomInstance}/?${utils.prefsEncoded(prefs)}${fragment}`
     }
     case "geo": {
       if (originUrl && originUrl.host === "earth.google.com") return null
 
-      if (url.hostname === "consent.google.com") {
-        const innerUrl = URL.parse(url.searchParams.get("continue") ?? "")
-        if (
-          !innerUrl ||
-          innerUrl.hostname === "consent.google.com" ||
-          innerUrl.hostname === "maps.libredirect.invalid" ||
-          !regexArray("maps", innerUrl, config)
-        )
-          return null
-        const point =
-          parseCoordinates(innerUrl.searchParams.get("q")?.split("(", 1)[0]) ??
-          parseCoordinates(innerUrl.searchParams.get("ll"))
-        return point ? `geo:${point.lat},${point.lon}?z=15` : null
-      }
-
       const centre = mapCentre(url)
       const fallback = centre ? `geo:${centre.lat},${centre.lon}?z=${centre.zoom}` : null
+      const query = mapSearchQuery(url)
 
-      if (url.pathname.includes("/embed")) {
-        const query = utils.getQuery(url)
-        const { coordinate } = await addressToLatLng(query)
-        if (coordinate) {
-          const [lat, lon] = coordinate.split(",")
-          return `geo:${lat},${lon}?z=15`
-        }
-        return fallback
+      if (isMapEmbed(url)) {
+        if (!query) return fallback
+        const point = parseCoordinates(query)
+        if (point) return `geo:${point.lat},${point.lon}?z=15`
+        return
       }
 
-      if (url.pathname.includes("/dir")) {
-        const regex1 = /\/dir\/([^@/]+)\/([^@/]+)\/@-?\d[0-9.]*,-?\d[0-9.]*,\d{1,2}[.z]/.exec(url.pathname)
-        const regex2 = /\/dir\/([^@/]+)\//.exec(url.pathname)
-        if (regex1) {
-          const origin = (await addressToLatLng(decodeMapText(regex1[1]))).coordinate ?? ""
-          if (origin) {
-            const [lat, lon] = origin.split(",")
-            return `geo:${lat},${lon}?z=15`
-          }
-        } else if (regex2) {
-          const origin = (await addressToLatLng(decodeMapText(regex2[1]))).coordinate ?? ""
-          if (origin) {
-            const [lat, lon] = origin.split(",")
-            return `geo:${lat},${lon}?z=15`
-          }
-        } else {
-          const origin = (await addressToLatLng(url.searchParams.get("origin"))).coordinate ?? ""
-          if (origin) {
-            const [lat, lon] = origin.split(",")
-            return `geo:${lat},${lon}?z=15`
-          }
-        }
-        return fallback
-      }
+      // A geo URI represents one location and cannot carry the original route.
+      if (mapDirections(url) !== undefined) return
 
       const pin = googleMapPin(url)
       if (pin) return `geo:${pin.lat},${pin.lon}?z=${centre?.zoom ?? "17"}`
       const place = /\/place\/([^/]+)(?:\/|$)/.exec(url.pathname)
       if (place) {
-        const query = place[1]
-        const { coordinate } = await addressToLatLng(decodeMapText(query))
-        if (coordinate) {
-          const [lat, lon] = coordinate.split(",")
-          return `geo:${lat},${lon}?z=15`
-        }
-        return fallback
+        const point = parseCoordinates(decodeMapText(place[1]))
+        if (point) return `geo:${point.lat},${point.lon}?z=15`
+        return
       }
 
-      const point = parseCoordinates(
-        url.searchParams.get("ll") ?? url.searchParams.get("viewpoint") ?? url.searchParams.get("q")?.split("(", 1)[0]
-      )
+      const queryPoint = parseCoordinates(query?.split("(", 1)[0])
+      if (query && !queryPoint) return null
+      const location = url.searchParams.get("ll") ?? url.searchParams.get("viewpoint")
+      const point = location === null ? queryPoint : parseCoordinates(location)
       return point ? `geo:${point.lat},${point.lon}?z=15` : fallback
     }
     case "phantom":
     case "breezeWiki": {
-      let wiki,
-        urlpath = ""
-      if (url.hostname.match(/^[a-zA-Z0-9-]+\.(?:fandom|wikia)\.com/)) {
-        wiki = url.hostname.match(/^[a-zA-Z0-9-]+(?=\.(?:fandom|wikia)\.com)/)?.[0]
-        if (wiki == "www" || !wiki) wiki = ""
-        else wiki = `/${wiki}`
-        urlpath = url.pathname
-      } else {
-        wiki = url.pathname.match(/(?<=wiki\/w:c:)[a-zA-Z0-9-]+(?=:)/)?.[0]
-        if (!wiki) wiki = ""
-        else {
-          wiki = "/" + wiki + "/wiki/"
-          urlpath = url.pathname.match(/(?<=wiki\/w:c:[a-zA-Z0-9-]+:).+/)?.[0] ?? ""
-        }
+      const subdomain = /^([a-z\d-]+)\.(?:fandom|wikia)\.com$/i.exec(url.hostname)?.[1]
+      const central = (!subdomain || subdomain === "www") && /^\/wiki\/w:c:([a-z\d-]+):(.+)$/i.exec(url.pathname)
+      const wiki = central ? `/${central[1]}` : subdomain && subdomain !== "www" ? `/${subdomain}` : ""
+      const path = central ? `/wiki/${central[2]}` : url.pathname
+      if (path === "/wiki/Special:Search" && url.searchParams.has("query")) {
+        const query = new URLSearchParams(url.search)
+        query.set("q", query.get("query") ?? "")
+        query.delete("query")
+        return `${randomInstance}${wiki}/search?${query}${url.hash}`
       }
-      if (url.href.search(/Special:Search\?query/) > -1) {
-        return `${randomInstance}${wiki}${urlpath}${url.search}`
-          .replace(/Special:Search\?query/, "search?q")
-          .replace(/\/wiki/, "")
-      }
-      return `${randomInstance}${wiki}${urlpath}${url.search}`
+      return `${randomInstance}${wiki}${path}${url.search}${url.hash}`
     }
     case "rimgo":
       if (url.href.search(/^https?:\/{2}(?:[im]\.)?stack\./) > -1)
@@ -405,31 +392,36 @@ async function rewrite(
     case "downdoot":
     case "redlib":
     case "libreddit": {
-      const subdomain = url.hostname.match(/^(?:((?:external-)?preview|i)\.)?redd\.it/)
-      if (!subdomain) return `${randomInstance}${url.pathname}${url.search}`
-      switch (subdomain[1]) {
-        case "preview":
-          return `${randomInstance}/preview/pre${url.pathname}${url.search}`
-        case "external-preview":
-          return `${randomInstance}/preview/external-pre${url.pathname}${url.search}`
-        case "i":
-          return `${randomInstance}/img${url.pathname}`
+      const suffix = `${url.pathname}${url.search}${url.hash}`
+      switch (url.hostname) {
+        case "preview.redd.it":
+          return `${randomInstance}/preview/pre${suffix}`
+        case "external-preview.redd.it":
+          return `${randomInstance}/preview/external-pre${suffix}`
+        case "i.redd.it":
+          return `${randomInstance}/img${url.pathname}${url.hash}`
+        case "redd.it":
+          return `${randomInstance}/comments${suffix}`
+        default:
+          return `${randomInstance}${suffix}`
       }
-      return `${randomInstance}/comments${url.pathname}`
     }
+    case "ryomi":
+      return `${randomInstance}${url.pathname}${url.search}${url.hash}`
     case "kddit":
       if (redditImageHost.test(url.hostname)) return `${randomInstance}/proxy/${url.href}`
-      if (url.hostname === "redd.it") return `${randomInstance}/comments${url.pathname}${url.search}`
-      return `${randomInstance}${url.pathname}${url.search}`
+      if (url.hostname === "redd.it") return `${randomInstance}/comments${url.pathname}${url.search}${url.hash}`
+      return `${randomInstance}${url.pathname}${url.search}${url.hash}`
     case "teddit":
-      if (/^(?:(?:external-)?preview|i)\.redd\.it/.test(url.hostname)) {
-        if (url.search == "") return `${randomInstance}${url.pathname}?teddit_proxy=${url.hostname}`
-        else return `${randomInstance}${url.pathname}${url.search}&teddit_proxy=${url.hostname}`
+      if (redditImageHost.test(url.hostname)) {
+        if (url.searchParams.has("teddit_proxy")) url.searchParams.delete("teddit_proxy")
+        const query = url.search ? url.search + "&" : "?"
+        return `${randomInstance}${url.pathname}${query}teddit_proxy=${url.hostname}${url.hash}`
       }
-      return `${randomInstance}${url.pathname}${url.search}`
+      return `${randomInstance}${url.pathname}${url.search}${url.hash}`
     case "eddrit":
-      if (/^(?:(?:external-)?preview|i)\.redd\.it/.test(url.hostname)) return randomInstance
-      return `${randomInstance}${url.pathname}${url.search}`
+      if (redditImageHost.test(url.hostname)) return randomInstance
+      return `${randomInstance}${url.pathname}${url.search}${url.hash}`
     case "neuters": {
       const p = url.pathname
       if (p.startsWith("/article/") || p.startsWith("/pf/") || p.startsWith("/arc/") || p.startsWith("/resizer/")) {
@@ -454,49 +446,46 @@ async function rewrite(
       return `${randomInstance}${path}${url.search}${url.hash}`
     }
     case "anonymousOverflow": {
-      if (url.hostname == "stackoverflow.com") {
-        const threadID = /^\/a\/(\d+)\/?/.exec(url.pathname)
-        if (threadID) return `${randomInstance}/questions/${threadID[1]}${url.search}`
-        return `${randomInstance}${url.pathname}${url.search}`
-      }
-      if (url.pathname == "/" || url.pathname == "") {
-        // https://stackexchange.com or https://superuser.com
-        return `${randomInstance}${url.pathname}${url.search}`
-      }
-      const regex = url.href.match(/https?:\/{2}(?:([a-zA-Z0-9-]+)\.(meta\.)?)?stackexchange\.com\//)
-      if (regex && regex.length > 1) {
-        if (regex[2]) {
-          return `${randomInstance}/exchange/${url.hostname}${url.pathname}${url.search}`
-        }
-        const subdomain = regex[1]
-        return `${randomInstance}/exchange/${subdomain}${url.pathname}${url.search}`
-      }
-      const notExchangeRegex = url.hostname.match(
-        /(?:[a-zA-Z]+\.)?(?:askubuntu\.com|mathoverflow\.net|serverfault\.com|stackapps\.com|superuser\.com|stackoverflow\.com)/
-      )
-      if (notExchangeRegex) {
-        return `${randomInstance}/exchange/${notExchangeRegex[0]}${url.pathname}${url.search}`
-      }
-      return `${randomInstance}${url.pathname}${url.search}`
+      if (url.pathname === "/") return `${randomInstance}/${url.search}`
+      if (!stackExchangePostPath.test(url.pathname)) return
+      const path = `${url.pathname}${url.search}${url.hash}`
+      if (url.hostname === "stackoverflow.com" || url.hostname === "www.stackoverflow.com")
+        return `${randomInstance}${path}`
+      const exchange = /^([a-z\d-]+)\.stackexchange\.com$/.exec(url.hostname)
+      return `${randomInstance}/exchange/${exchange?.[1] ?? url.hostname}${path}`
     }
     case "biblioReads":
       return `${randomInstance}${url.pathname}${url.search}`
     case "wikiviewer":
       return `${randomInstance}${url.pathname}${url.search}${url.hash}`
     case "wikimore": {
-      if (url.pathname.includes("wiki")) {
+      if (url.pathname === "/w/index.php") {
+        const title = url.searchParams.get("title")?.trim()
+        const action = url.searchParams.get("action")
+        if (
+          !title ||
+          title === "." ||
+          title === ".." ||
+          (action && action !== "view") ||
+          url.searchParams.has("oldid") ||
+          url.searchParams.has("diff")
+        )
+          return
+        const query = new URLSearchParams(url.search)
+        query.delete("title")
+        query.delete("action")
+        const search = query.size ? `?${query}` : ""
+        return `${randomInstance}/${url.host}/wiki/${encodeURIComponent(title.replaceAll(" ", "_"))}${search}${url.hash}`
+      }
+      if (url.pathname.startsWith("/wiki/")) {
         return `${randomInstance}/${url.host}${url.pathname}${url.search}${url.hash}`
       }
       return `${randomInstance}${url.pathname}${url.search}${url.hash}`
     }
     case "wikiless": {
-      const hostSplit = url.host.split(".")
-      // wikiless doesn't have mobile view support yet
-      if (hostSplit[0] != "wikipedia" && hostSplit[0] != "www") {
-        if (hostSplit[0] == "m") url.searchParams.append("mobileaction", "toggle_view_mobile")
-        else url.searchParams.append("lang", hostSplit[0])
-        if (hostSplit[1] == "m") url.searchParams.append("mobileaction", "toggle_view_mobile")
-      }
+      const [language, subdomain] = url.hostname.split(".")
+      if (language !== "wikipedia" && language !== "www" && language !== "m") url.searchParams.set("lang", language)
+      if (language === "m" || subdomain === "m") url.searchParams.set("mobileaction", "toggle_view_mobile")
       return `${randomInstance}${url.pathname}${url.search}${url.hash}`
     }
     case "offtiktok":
@@ -504,33 +493,33 @@ async function rewrite(
       if (url.pathname.startsWith("/email")) return randomInstance
       return `${randomInstance}${url.pathname}${url.search}`
     case "waybackClassic": {
-      const regex = /^\/\web\/(?:[0-9]+)?\*\/(.*)/.exec(url.pathname)
-      if (regex) {
-        const link = regex[1]
+      const history = /^\/web\/\d*\*\/(.+)$/.exec(url.pathname)
+      if (history) {
+        const link = `${history[1]}${url.search}${url.hash}`
         return `${randomInstance}/cgi-bin/history.cgi?utf8=✓&q=${encodeURIComponent(link)}`
       }
-      const regex2 = /(^\/\web\/([0-9]+)\/.*)/.exec(url.pathname)
-      if (regex2) {
-        let link = regex2[1]
-        link = link.replace(regex2[2], regex2[2] + "if_")
-        return `https://web.archive.org${link}`
+      const snapshot = /^\/web\/(\d+)\/(.+)$/.exec(url.pathname)
+      if (snapshot) {
+        return `https://web.archive.org/web/${snapshot[1]}if_/${snapshot[2]}${url.search}${url.hash}`
       }
       return
     }
     case "gothub":
-      if (url.hostname == "gist.github.com") return `${randomInstance}/gist${url.pathname}${url.search}`
-      if (url.hostname == "raw.githubusercontent.com") return `${randomInstance}/raw${url.pathname}${url.search}`
-      return `${randomInstance}${url.pathname}${url.search}`
+      if (url.hostname === "gist.github.com") return `${randomInstance}/gist${url.pathname}${url.search}${url.hash}`
+      if (url.hostname === "raw.githubusercontent.com")
+        return `${randomInstance}/raw${url.pathname}${url.search}${url.hash}`
+      return `${randomInstance}${url.pathname}${url.search}${url.hash}`
     case "mikuInvidiousApicalshark":
     case "mikuInvidious":
       if (url.hostname == "space.bilibili.com") return `${randomInstance}/space${url.pathname}${url.search}`
       return `${randomInstance}${url.pathname}${url.search}`
     case "tent": {
-      if (url.hostname == "bandcamp.com" && url.pathname == "/search") {
-        const query = url.searchParams.get("q")
-        return `${randomInstance}/search.php?query=${encodeURIComponent(String(query))}`
+      const mainSite = url.hostname === "bandcamp.com" || url.hostname === "www.bandcamp.com"
+      if (mainSite && (url.pathname === "/search" || url.pathname === "/search/")) {
+        const query = url.searchParams.get("q") ?? ""
+        return `${randomInstance}/search.php?query=${encodeURIComponent(query)}`
       }
-      const artist = /^(.*)\.bandcamp\.com$/.exec(url.hostname)?.[1]
+      const artist = !mainSite && /^(.*)\.bandcamp\.com$/.exec(url.hostname)?.[1]
       if (artist) {
         if (url.pathname === "/" || url.pathname === "/music") {
           return `${randomInstance}/artist.php?name=${artist}`
@@ -563,25 +552,20 @@ async function rewrite(
       return `${randomInstance}${url.pathname}${url.search}`
     }
     case "binternet":
-      if (url.hostname == "i.pinimg.com") return `${randomInstance}/image_proxy.php?url=${encodeURIComponent(url.href)}`
-      return `${randomInstance}${url.pathname}${url.search}`
-    case "painterest": {
-      if (url.hostname == "i.pinimg.com") return `${randomInstance}/_/proxy?url=${encodeURIComponent(url.href)}`
-      const regex = /^\/pin\/[^/]+/.exec(url.pathname)
-      if (regex) return `${randomInstance}${regex[0]}`
-      return `${randomInstance}${url.pathname}${url.search}`
-    }
-    case "pinless":
-      if (url.hostname == "i.pinimg.com") return `${randomInstance}/image?url=${encodeURIComponent(url.href)}`
-      return `${randomInstance}${url.pathname}${url.search}`
-    case "quetre": {
-      const regex = /([a-z]+)\.quora\.com/.exec(url.hostname)
-      if (regex) {
-        const lang = regex[1]
-        url.searchParams.append("lang", lang)
-        return `${randomInstance}${url.pathname}${url.search}`
+    case "painterest":
+    case "pinless": {
+      if (url.hostname === "i.pinimg.com")
+        return `${randomInstance}${pinterestMediaPaths[frontend]}?url=${encodeURIComponent(url.href)}`
+      if (frontend === "painterest") {
+        const pin = /^\/pin\/[^/]+/.exec(url.pathname)
+        if (pin) return `${randomInstance}${pin[0]}`
       }
       return `${randomInstance}${url.pathname}${url.search}`
+    }
+    case "quetre": {
+      const language = /^([^.]+)\.quora\.com$/.exec(url.hostname)?.[1]
+      if (language && quoraLanguage.test(language)) url.searchParams.set("lang", language)
+      return `${randomInstance}${url.pathname}${url.search}${url.hash}`
     }
     case "pixivViewer":
     case "liteXiv":
@@ -640,7 +624,7 @@ async function rewrite(
 
       if (type === "sub_frame") url.searchParams.set("autoplay", "0")
 
-      const watch = shortOrLiveVideoId(url)
+      const watch = youtubePathVideoId(url)
       if (watch) {
         url.searchParams.set("v", watch)
         return `${randomInstance}/watch${url.search}`
@@ -648,19 +632,22 @@ async function rewrite(
       return `${randomInstance}${url.pathname}${url.search}`
     }
     case "freetubeMusic": {
-      const watch = shortOrLiveVideoId(url)
-      if (watch) return `freetube://youtube.com/watch?v=${watch}`
+      setYoutubeWatchUrl(url, youtubePathVideoId(url))
+      url.searchParams.delete("si")
       return "freetube://" + url.href
     }
     case "invidiousMusic": {
-      const watch = shortOrLiveVideoId(url)
-      if (watch) return `${randomInstance}/watch?v=${watch}`
+      setYoutubeWatchUrl(url, youtubePathVideoId(url))
+      url.searchParams.delete("si")
       return `${randomInstance}${url.pathname}${url.search}`
     }
     case "materialious": {
       url.searchParams.delete("si")
-      const video = shortOrLiveVideoId(url)
-      if (video) return `${randomInstance}/watch/${video}${url.search}`
+      const video = youtubePathVideoId(url)
+      if (video) {
+        url.searchParams.delete("v")
+        return `${randomInstance}/watch/${video}${url.search}`
+      }
       if (domainMatches(url.hostname, "youtube.com")) {
         if (url.pathname.startsWith("/watch")) {
           if (url.searchParams.has("v")) {
@@ -689,7 +676,10 @@ async function rewrite(
     }
     case "tuboYoutube":
       url.searchParams.delete("si")
-      if (url.pathname.startsWith("/channel")) return `${randomInstance}/channel?url=${encodeURIComponent(url.href)}`
+      setYoutubeWatchUrl(url, youtubePathVideoId(url))
+      if (url.pathname.startsWith("/channel") || /^\/@[^/]/.test(url.pathname)) {
+        return `${randomInstance}/channel?url=${encodeURIComponent(url.href)}`
+      }
       if (url.pathname.startsWith("/watch")) return `${randomInstance}/stream?url=${encodeURIComponent(url.href)}`
       return randomInstance
     case "tuboSoundcloud":
@@ -698,9 +688,19 @@ async function rewrite(
       if (url.pathname.match(/^\/[^/]+\/[^/]+/)) return `${randomInstance}/stream?url=${encodeURIComponent(url.href)}`
       return randomInstance
     case "twineo":
-    case "safetwitch":
-      if (url.hostname.startsWith("clips.")) return `${randomInstance}/clip${url.pathname}${url.search}`
+    case "safetwitch": {
+      if (url.hostname.startsWith("clips.")) {
+        if (url.pathname === "/embed" || url.pathname === "/embed/") {
+          const clip = url.searchParams.get("clip")
+          if (!clip || !/^[a-z\d_-]+$/i.test(clip)) return
+          url.searchParams.delete("clip")
+          url.searchParams.delete("parent")
+          return `${randomInstance}/clip/${clip}${url.search}`
+        }
+        return `${randomInstance}/clip${url.pathname}${url.search}`
+      }
       return `${randomInstance}${url.pathname}${url.search}`
+    }
 
     case "tekstoLibre":
       return `${randomInstance}/?${url.pathname.slice(1)}`
@@ -717,23 +717,18 @@ async function rewrite(
       if (isTwitterWidgetHost(url.hostname)) {
         return `${randomInstance}${url.pathname}${search}${url.hash}`
       }
-      if (url.host.split(".")[0] === "pbs" || url.host.split(".")[0] === "video") {
-        const match = search.match(/(.*)\?format=(.*)&(.*)/)
-        if (match) {
-          const [, id, format, extra] = match
-          const query = encodeURIComponent(`${id}.${format}?${extra}`)
-          return `${randomInstance}/pic${url.pathname}${query}`
-        }
-        return `${randomInstance}/pic${url.pathname}${search}`
+      if (url.hostname === twitterImageHost) {
+        const source = `https://${twitterImageHost}${url.pathname}${search}`
+        return `${randomInstance}/pic/${encodeURIComponent(source)}${url.hash}`
       }
       if (url.pathname.split("/").includes("tweets"))
         return `${randomInstance}${url.pathname.replace("/tweets", "")}${search}`
       return `${randomInstance}${url.pathname}${search}#m`
     }
     case "priviblur": {
-      if (url.hostname == "www.tumblr.com") return `${randomInstance}${url.pathname}${url.search}`
-      if (url.hostname.startsWith("assets")) return `${randomInstance}/tblr/assets${url.pathname}${url.search}`
-      if (url.hostname.startsWith("static")) return `${randomInstance}/tblr/static${url.pathname}${url.search}`
+      if (url.hostname === "www.tumblr.com") return `${randomInstance}${url.pathname}${url.search}`
+      if (url.hostname === "assets.tumblr.com") return `${randomInstance}/tblr/assets${url.pathname}${url.search}`
+      if (url.hostname === "static.tumblr.com") return `${randomInstance}/tblr/static${url.pathname}${url.search}`
 
       const reg = /^([0-9]+)\.media\.tumblr\.com/.exec(url.hostname) // *.media.tumblr.com
       if (reg) return `${randomInstance}/tblr/media/${reg[1]}${url.pathname}${url.search}`
@@ -742,7 +737,7 @@ async function rewrite(
       if (blogregex) {
         const blog_name = blogregex[1]
         // Under the <blog>.tumblr.com domain posts are under a /post path
-        if (url.pathname.startsWith("/post"))
+        if (url.pathname.startsWith("/post/"))
           return `${randomInstance}/${blog_name}${url.pathname.slice(5)}${url.search}`
         else return `${randomInstance}/${blog_name}${url.pathname}${url.search}`
       }
@@ -785,8 +780,9 @@ async function rewrite(
     }
     case "ytifyMusic":
     case "ytify": {
-      if (url.pathname.startsWith("/watch"))
-        return `${randomInstance}/?s=${encodeURIComponent(String(url.searchParams.get("v")))}`
+      const video = youtubePathVideoId(url) ?? (url.pathname === "/watch" ? url.searchParams.get("v") : null)
+      if (video) return `${randomInstance}/?s=${encodeURIComponent(video)}`
+      if (url.pathname === "/watch") return
 
       const channelReg = /\/channel\/([^/]+)/.exec(url.pathname)
       if (channelReg) return `${randomInstance}/list?channel=${channelReg[1]}`
@@ -836,45 +832,29 @@ async function rewrite(
         if (track) return `${randomInstance}/w/player?${new URLSearchParams({ url: track })}`
         return
       }
-      if (url.pathname.startsWith("/feed") || url.pathname.startsWith("/stream")) {
+      if (url.hostname === "on.soundcloud.com") {
+        return `${randomInstance}/on${url.pathname}${url.search}${url.hash}`
+      }
+      if (/^\/(?:feed|stream)(?:\/|$)/.test(url.pathname)) {
         // this feature requires authentication and is unsupported, so just redirect to main page
         return randomInstance
       }
 
-      if (url.pathname.startsWith("/search")) {
-        if (!url.search) {
-          return randomInstance
-        }
-
-        let type = ""
-        if (url.pathname.startsWith("/search/sounds")) {
-          type = "tracks"
-        } else if (url.pathname.startsWith("/search/people")) {
-          type = "users"
-        } else if (url.pathname.startsWith("/search/albums") || url.pathname.startsWith("/search/sets")) {
-          type = "playlists"
-        }
-
-        if (type) {
-          type = "&type=" + type
-        } else {
-          return randomInstance // fallback for unsupported search types (searching for anything for example)
-        }
-
-        return `${randomInstance}/search${url.search}${type}`
+      if (url.pathname === "/search" || url.pathname.startsWith("/search/")) {
+        const type = soundCloakSearchTypes[url.pathname.replace(/\/$/, "")]
+        if (!url.search || !type) return randomInstance
+        url.searchParams.set("type", type)
+        return `${randomInstance}/search${url.search}${url.hash}`
       }
 
-      if (url.host == "on.soundcloud.com") {
-        return `${randomInstance}/on${url.pathname}`
-      }
-
-      return `${randomInstance}${url.pathname}${url.search}`
+      return `${randomInstance}${url.pathname}${url.search}${url.hash}`
     case "piped":
     case "pipedMaterial":
     case "cloudtube":
     case "lightTube":
     case "viewtube":
       url.searchParams.delete("si")
+      setYoutubeWatchUrl(url, youtubeShareVideoId(url))
     // falls through
     default:
       return `${randomInstance}${url.pathname}${url.search}`
@@ -885,15 +865,22 @@ async function redirect(
   url: URL,
   type: RequestType,
   originUrl: URL | null,
-  documentUrl: URL | null,
+  documentUrl: URL | null | (() => Promise<URL | null>),
   incognito: boolean | undefined,
   forceRedirection: boolean,
   options: Settings,
-  config: Config
+  config: Config,
+  sourceDocument?: () => Promise<URL | null>
 ): Promise<string | null | undefined> {
-  const plan = planRedirect(url, type, documentUrl, incognito, forceRedirection, options, config)
+  const readDocument = typeof documentUrl === "function" ? documentUrl : undefined
+  const document = typeof documentUrl === "function" ? null : documentUrl
+  const plan = planRedirect(url, type, document, incognito, forceRedirection, options, config)
   if (!plan || plan === "CANCEL") return plan
-  const { frontend, info, localhost } = plan
+  const { service, frontend, info, localhost, redirectType } = plan
+  if (type === "sub_frame" && redirectType === "sub_frame" && readDocument) {
+    const parent = await readDocument()
+    if (parent && regexArray(service, parent, config, options, frontend)) return
+  }
   const youtube = serviceSettings(options, "youtube")
   if (type === "main_frame" && frontend === "customDesktopApp") {
     return customDesktopDestination(url, youtube?.desktopProtocol)
@@ -908,10 +895,44 @@ async function redirect(
     if (video) return `freetube:https://www.youtube.com/watch?v=${video[1]}`
   }
   let rewriteUrl = url
-  if (url.hostname === "maps.apple.com" || url.hostname === "www.maps.apple.com") {
-    const normalized = appleMapUrl(url, frontend, type === "sub_frame")
-    if (!normalized) return
-    rewriteUrl = normalized
+  if (service === "reddit" && url.pathname.startsWith("/gallery/")) {
+    rewriteUrl = new URL(url)
+    rewriteUrl.pathname = `/comments${url.pathname.slice("/gallery".length)}`
+  } else if (service === "maps") {
+    if (url.hostname === "consent.google.com") {
+      const inner = URL.parse(url.searchParams.get("continue") ?? "")
+      if (
+        !inner ||
+        inner.username ||
+        inner.password ||
+        inner.hostname === "consent.google.com" ||
+        inner.hostname === "maps.libredirect.invalid" ||
+        !regexArray("maps", inner, config)
+      )
+        return
+      rewriteUrl = inner
+    }
+    if (rewriteUrl.hostname === "maps.apple.com" || rewriteUrl.hostname === "www.maps.apple.com") {
+      const normalized = appleMapUrl(rewriteUrl, frontend, type === "sub_frame")
+      if (!normalized) return
+      rewriteUrl = normalized
+    } else {
+      const params = rewriteUrl.searchParams
+      const action = params.get("map_action")
+      const basemap = params.get("basemap") ?? "roadmap"
+      const layer = params.get("layer") ?? "none"
+      if (
+        params.has("query_place_id") ||
+        params.has("pano") ||
+        hasUnsupportedGoogleMapView(rewriteUrl) ||
+        (action !== null && action !== "map") ||
+        (action === "map" && (basemap !== "roadmap" || layer !== "none")) ||
+        (isMapEmbed(rewriteUrl) &&
+          ((params.get("maptype") ?? "roadmap") !== "roadmap" ||
+            /^\/(?:maps\/)?embed\/v1\/(?:directions|streetview)\/?$/.test(rewriteUrl.pathname)))
+      )
+        return
+    }
   }
   const instanceList = configuredInstances(options, frontend)
   const preferred = priorityInstance(options, frontend, instanceList)
@@ -923,23 +944,37 @@ async function redirect(
     if (!instance) return
     randomInstance = utils.protocolHost(instance)
   }
+  randomInstance ??= localInstance
+  const missingInstance = !randomInstance && instanceList?.length === 0
   if (!randomInstance && instanceList) {
-    if (localInstance) randomInstance = localInstance
-    else if (!instanceList.length) {
-      return `${noInstanceOrigin}/?${new URLSearchParams({ frontend, url: url.href })}`
-    } else {
-      randomInstance = preferred ?? utils.getRandomInstance(instanceList)
-    }
+    randomInstance = missingInstance ? noInstanceOrigin : (preferred ?? utils.getRandomInstance(instanceList))
   }
   if (
     originUrl &&
     (fixedInstance
-      ? instancePath(originUrl, fixedInstance) !== undefined
+      ? instanceUrl(fixedInstance)?.origin === originUrl.origin
       : originUrl.origin === localInstance ||
-        instanceList?.some(instance => URL.parse(instance)?.origin === originUrl.origin))
+        instanceList?.some(instance => instanceUrl(instance)?.origin === originUrl.origin))
+  ) {
+    // Browser web-request events commonly supply an origin without the page path.
+    const source =
+      originUrl.pathname !== "/" || originUrl.search || originUrl.hash ? originUrl : await sourceDocument?.()
+    if (!source || source.origin !== originUrl.origin) return null
+    const selection = findServiceFrontend(source, options, config)
+    if (selection?.frontend === frontend) return null
+  }
+  // Try the rewrite before offering an instance so unsupported links can stay on the original site.
+  const destination = rewrite(
+    missingInstance ? new URL(rewriteUrl) : rewriteUrl,
+    originUrl,
+    frontend,
+    randomInstance,
+    type
   )
-    return null
-  return rewrite(rewriteUrl, originUrl, frontend, randomInstance, type, config)
+  if (missingInstance && destination && URL.parse(destination)?.origin === noInstanceOrigin) {
+    return `${noInstanceOrigin}/?${new URLSearchParams({ frontend, url: url.href })}`
+  }
+  return destination
 }
 
 async function redirectAsync(
@@ -959,18 +994,37 @@ async function computeServiceFrontend(url: URL): Promise<{ service: string; fron
   return findServiceFrontend(url, options, config)
 }
 
-async function switchInstance(url: URL, request: InstanceSwitchRequest = {}) {
-  const [options, config] = await Promise.all([utils.getOptions(), utils.getConfig()])
+async function switchInstance(url: URL, request: InstanceSwitchRequest = {}, snapshot?: Settings) {
+  const [options, config] = await Promise.all([snapshot ?? utils.getOptions(), utils.getConfig()])
   if (!options) return
-  const direct = instanceSwitchPlan(url, options, config, request)
-  if (direct || request.service) return direct
-  const known = await previousInstanceRequest(url, options, config)
-  if (known) return instanceSwitchPlan(url, options, config, known)
+  const previous = request.previousInstance ? undefined : await previousInstanceRequest(url, options, config)
+  const recovered =
+    previous &&
+    (!request.service || request.service === previous.service) &&
+    (!request.frontend || request.frontend === previous.frontend)
+      ? previous
+      : undefined
+  const resolved = recovered ? { ...request, ...recovered } : request
+  if (request.addPreferredInstance) {
+    const { service, frontend, preferredInstance } = request
+    if (!service || !frontend || !preferredInstance) return
+    const instance = instanceUrl(preferredInstance)
+    if (!instance || instance.username || instance.password || utils.protocolHost(instance) !== preferredInstance)
+      return
+    const selection = findServiceFrontend(url, options, config, service)
+    if (
+      (!recovered && selection?.frontend !== frontend) ||
+      !config.services[service]?.frontends[frontend]?.instanceList
+    )
+      return
+    return instanceSwitchPlan(url, options, config, resolved, selection, preferredInstance)
+  }
+  return instanceSwitchPlan(url, options, config, resolved)
 }
 
 async function reverse(url: URL): Promise<string | undefined> {
   const [options, config] = await Promise.all([utils.getOptions(), utils.getConfig()])
-  if (options) return originalUrl(url, options, config)
+  if (options) return tabActions(url, options, config, await previousInstanceRequest(url, options, config)).original
 }
 
 async function copyRaw(url: URL) {
@@ -992,12 +1046,9 @@ function isException(url: URL | string | null, options: Settings) {
       const normalized = exceptionUrl(item)
       if (normalized) exact.add(normalized.href)
     }
-    for (const pattern of regex) {
-      try {
-        patterns.push(new RegExp(pattern))
-      } catch {
-        // Ignore malformed regexes in imported settings.
-      }
+    for (const source of regex) {
+      const pattern = compileExceptionPattern(source)
+      if (pattern) patterns.push(pattern)
     }
     compiled = { exact, patterns }
     exceptionCache.set(options, compiled)

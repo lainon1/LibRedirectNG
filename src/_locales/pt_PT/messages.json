@@ -253,6 +253,9 @@
     "invalidExceptionUrl": {
         "message": "Introduza um URL HTTP ou HTTPS válido."
     },
+    "exceptionNavigationOnly": {
+        "message": "Aplica-se apenas a redirecionamentos de páginas e iframes."
+    },
     "invalidExceptionRegex": {
         "message": "Introduza uma expressão regular válida."
     },
@@ -261,6 +264,41 @@
     },
     "disableTwimg": {
         "message": "Não redirecionar twimg.com"
+    },
+    "openInFrontend": {
+        "message": "Abrir no $FRONTEND$",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "Escolher uma instância"
+    },
+    "serviceStatusActive": {
+        "message": "Ativo"
+    },
+    "serviceStatusPrivate": {
+        "message": "Apenas separadores privados"
+    },
+    "serviceStatusPending": {
+        "message": "Pendente"
+    },
+    "serviceStatusAttention": {
+        "message": "Requer atenção"
+    },
+    "serviceOn": {
+        "message": "Ativo"
+    },
+    "serviceOff": {
+        "message": "Inativo"
+    },
+    "settingsAdvanced": {
+        "message": "Definições avançadas"
+    },
+    "settingsSaving": {
+        "message": "A guardar…"
     },
     "settingsSaveFailed": {
         "message": "Não foi possível guardar as definições."

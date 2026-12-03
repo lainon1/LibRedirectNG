@@ -259,6 +259,9 @@
     "invalidExceptionUrl": {
         "message": "有効な HTTP または HTTPS の URL を入力してください。"
     },
+    "exceptionNavigationOnly": {
+        "message": "ページと iframe のリダイレクトにのみ適用されます。"
+    },
     "invalidExceptionRegex": {
         "message": "有効な正規表現を入力してください。"
     },
@@ -267,6 +270,41 @@
     },
     "disableTwimg": {
         "message": "twimg.com をリダイレクトしない"
+    },
+    "openInFrontend": {
+        "message": "$FRONTEND$で開く",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "インスタンスを選択"
+    },
+    "serviceStatusActive": {
+        "message": "有効"
+    },
+    "serviceStatusPrivate": {
+        "message": "プライベートタブのみ"
+    },
+    "serviceStatusPending": {
+        "message": "処理待ち"
+    },
+    "serviceStatusAttention": {
+        "message": "確認が必要"
+    },
+    "serviceOn": {
+        "message": "オン"
+    },
+    "serviceOff": {
+        "message": "オフ"
+    },
+    "settingsAdvanced": {
+        "message": "詳細設定"
+    },
+    "settingsSaving": {
+        "message": "保存中…"
     },
     "settingsSaveFailed": {
         "message": "設定を保存できませんでした。"

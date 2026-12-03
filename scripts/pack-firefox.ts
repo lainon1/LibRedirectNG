@@ -1,19 +1,13 @@
-import { mkdtemp, rename, rm } from "node:fs/promises"
+import { mkdir, mkdtemp, rename, rm } from "node:fs/promises"
 import { join, resolve } from "node:path"
+import { archiveExtension } from "./build.ts"
 
-const build = Bun.spawn(["bun", "run", "build:firefox"], { stdout: "inherit", stderr: "inherit" })
-if (await build.exited) process.exit(1)
-
-const archive = resolve("dist/libredirect-firefox-unsigned.xpi")
-const directory = await mkdtemp(join(resolve("dist"), "firefox-pack-"))
+const dist = resolve("dist")
+const archive = join(dist, "libredirect-firefox-unsigned.xpi")
+await mkdir(dist, { recursive: true })
+const directory = await mkdtemp(join(dist, ".libredirect-pack-"))
 try {
-  const temporary = join(directory, "extension.xpi")
-  const zip = Bun.spawn(["zip", "-q", "-X", "-r", temporary, "."], {
-    cwd: "dist/libredirect-firefox",
-    stderr: "inherit",
-  })
-  if (await zip.exited) throw new Error("Could not package the Firefox extension")
-  await rename(temporary, archive)
+  await rename(await archiveExtension(directory, true), archive)
 } finally {
   await rm(directory, { recursive: true, force: true })
 }

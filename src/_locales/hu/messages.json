@@ -236,6 +236,9 @@
     "invalidExceptionUrl": {
         "message": "Adjon meg érvényes HTTP- vagy HTTPS-URL-t."
     },
+    "exceptionNavigationOnly": {
+        "message": "Csak az oldalak és a beágyazott keretek átirányításaira vonatkozik."
+    },
     "invalidExceptionRegex": {
         "message": "Adjon meg érvényes reguláris kifejezést."
     },
@@ -244,6 +247,41 @@
     },
     "disableTwimg": {
         "message": "A twimg.com átirányításának kihagyása"
+    },
+    "openInFrontend": {
+        "message": "Megnyitás itt: $FRONTEND$",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "Példány kiválasztása"
+    },
+    "serviceStatusActive": {
+        "message": "Aktív"
+    },
+    "serviceStatusPrivate": {
+        "message": "Csak privát lapokon"
+    },
+    "serviceStatusPending": {
+        "message": "Függőben"
+    },
+    "serviceStatusAttention": {
+        "message": "Ellenőrizendő"
+    },
+    "serviceOn": {
+        "message": "Be"
+    },
+    "serviceOff": {
+        "message": "Ki"
+    },
+    "settingsAdvanced": {
+        "message": "Speciális beállítások"
+    },
+    "settingsSaving": {
+        "message": "Mentés…"
     },
     "settingsSaveFailed": {
         "message": "Nem sikerült menteni a beállításokat."

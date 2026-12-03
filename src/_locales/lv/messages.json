@@ -230,6 +230,9 @@
     "invalidExceptionUrl": {
         "message": "Ievadiet derīgu HTTP vai HTTPS adresi."
     },
+    "exceptionNavigationOnly": {
+        "message": "Attiecas tikai uz lapu un iframe pāradresācijām."
+    },
     "invalidExceptionRegex": {
         "message": "Ievadiet derīgu regulāro izteiksmi."
     },
@@ -238,6 +241,41 @@
     },
     "disableTwimg": {
         "message": "Nenovirzīt twimg.com"
+    },
+    "openInFrontend": {
+        "message": "Atvērt ar $FRONTEND$",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "Izvēlēties instanci"
+    },
+    "serviceStatusActive": {
+        "message": "Aktīvs"
+    },
+    "serviceStatusPrivate": {
+        "message": "Tikai privātās cilnēs"
+    },
+    "serviceStatusPending": {
+        "message": "Gaida"
+    },
+    "serviceStatusAttention": {
+        "message": "Jāpārbauda"
+    },
+    "serviceOn": {
+        "message": "Ieslēgts"
+    },
+    "serviceOff": {
+        "message": "Izslēgts"
+    },
+    "settingsAdvanced": {
+        "message": "Papildu iestatījumi"
+    },
+    "settingsSaving": {
+        "message": "Saglabā…"
     },
     "settingsSaveFailed": {
         "message": "Nevarēja saglabāt iestatījumus."

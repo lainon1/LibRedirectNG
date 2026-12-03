@@ -259,6 +259,9 @@
     "invalidExceptionUrl": {
         "message": "请输入有效的 HTTP 或 HTTPS 网址。"
     },
+    "exceptionNavigationOnly": {
+        "message": "仅适用于页面和 iframe 重定向。"
+    },
     "invalidExceptionRegex": {
         "message": "请输入有效的正则表达式。"
     },
@@ -267,6 +270,41 @@
     },
     "disableTwimg": {
         "message": "不重定向 twimg.com"
+    },
+    "openInFrontend": {
+        "message": "在 $FRONTEND$ 中打开",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "选择实例"
+    },
+    "serviceStatusActive": {
+        "message": "已启用"
+    },
+    "serviceStatusPrivate": {
+        "message": "仅限无痕标签页"
+    },
+    "serviceStatusPending": {
+        "message": "等待中"
+    },
+    "serviceStatusAttention": {
+        "message": "需要处理"
+    },
+    "serviceOn": {
+        "message": "开启"
+    },
+    "serviceOff": {
+        "message": "关闭"
+    },
+    "settingsAdvanced": {
+        "message": "高级设置"
+    },
+    "settingsSaving": {
+        "message": "正在保存…"
     },
     "settingsSaveFailed": {
         "message": "无法保存设置。"

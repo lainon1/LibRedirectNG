@@ -33,6 +33,11 @@
       .filter(([, entry]) => entry.embeddable && entry.instanceList)
       .map(([value, entry]) => ({ value, label: entry.name }))
   )
+  let embedChoice = $derived(
+    embeddableFrontends.find(
+      frontend => frontend.value === selectedFrontend(serviceOptions, "sub_frame", serviceConf)
+    ) ?? null
+  )
   let values = $derived.by(() => {
     if (frontend.embeddable) return [both, subFrame, mainFrame]
     if (frontend.desktopApp && embeddableFrontends.length) return [both, mainFrame]
@@ -43,12 +48,9 @@
 <Row>
   <Label>{browser.i18n.getMessage("redirectType") || "Redirect Type"}</Label>
   <Select
+    aria-label={browser.i18n.getMessage("redirectType") || "Redirect Type"}
     value={redirectType}
-    onchange={e => {
-      const value = e.currentTarget.value
-      if (value === "both" || value === "sub_frame" || value === "main_frame")
-        void options.save(selectedService, value, "redirectType")
-    }}
+    onsave={value => options.save(selectedService, value, "redirectType")}
     {values}
   />
 </Row>
@@ -62,12 +64,20 @@
       class="svelte_select"
       placeholder={browser.i18n.getMessage("embedFrontend")}
       inputAttributes={{ "aria-label": browser.i18n.getMessage("embedFrontend") || "Embed Frontend" }}
-      value={embeddableFrontends.find(
-        frontend => frontend.value === selectedFrontend(serviceOptions, "sub_frame", serviceConf)
-      ) ?? null}
-      onselect={item => {
+      bind:value={embedChoice}
+      onselect={async item => {
         if (typeof item.value !== "string") return
-        void options.save(selectedService, item.value, "embedFrontend")
+        const service = selectedService
+        if (
+          !(await options.save(service, item.value, "embedFrontend")) &&
+          selectedService === service &&
+          embedChoice?.value === item.value
+        ) {
+          embedChoice =
+            embeddableFrontends.find(
+              choice => choice.value === selectedFrontend(serviceOptions, "sub_frame", serviceConf)
+            ) ?? null
+        }
       }}
       items={embeddableFrontends}
     >

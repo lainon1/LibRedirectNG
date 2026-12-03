@@ -1,4 +1,11 @@
 <script lang="ts">
+  import {
+    getPingCacheGeneration,
+    getSettingsGeneration,
+    pingCacheCleared,
+    readPingCache,
+    savePingResults,
+  } from "../../../assets/javascripts/settings.ts"
   import { probeInstance } from "../../instance-probe.ts"
   import type { Settings, ServiceDefinition, PingCache, PingResult } from "../../../assets/javascripts/types.ts"
   import { configuredInstances, priorityInstance } from "../../../assets/javascripts/types.ts"
@@ -12,10 +19,13 @@
   import Row from "../../components/Row.svelte"
   import Input from "../../components/Input.svelte"
   import CloseIcon from "../../icons/CloseIcon.svelte"
-  import { onMount } from "svelte"
+  import SettingsSection from "../SettingsSection.svelte"
+  import { getAbortSignal, onMount } from "svelte"
+  import { MediaQuery, SvelteSet } from "svelte/reactivity"
   import utils, {
     bundledConfig,
     instanceInputUrl,
+    instanceUrl,
     type InstanceDirectory,
     type InstancePickError,
   } from "../../../assets/javascripts/utils.ts"
@@ -47,7 +57,28 @@
   let anubisInstances = $derived(new Set(directory?.blacklist?.anubis))
   let goAwayInstances = $derived(new Set(directory?.blacklist?.["go-away"]))
   let allInstances = $derived([...new Set([...selectedInstances, ...(redirects?.[selectedFrontend]?.clearnet ?? [])])])
-  let pingCache = $state<PingCache>()
+  let pingCache = $state<PingCache>({})
+  let pingController = new AbortController()
+  class FrontendView {
+    pendingPings = $state.raw(new SvelteSet<string>())
+    pinging = $state(false)
+    autoPicking = $state(false)
+    failure = $state<InstancePickError>()
+    addInstanceValue = $state("")
+    invalidInstance = $state(false)
+
+    readonly frontend: string
+    readonly signal: AbortSignal
+
+    constructor(frontend: string, signal: AbortSignal) {
+      this.frontend = frontend
+      this.signal = signal
+    }
+  }
+  const frontendWork = $derived(new FrontendView(selectedFrontend, getAbortSignal()))
+  const loadingMessage = browser.i18n.getMessage("loading")
+  const wide = new MediaQuery("(min-width: 48rem)")
+
   let publicNetworks = $derived(
     Object.entries(bundledConfig.networks).flatMap(([id, network]) => {
       const urls = redirects?.[selectedFrontend]?.[id]
@@ -77,14 +108,37 @@
   let loadingInstances = $state(false)
   let instanceError = $state(false)
   let instanceSource = $derived(settings.fetchInstances)
+  let loaded = false
 
   onMount(() => {
-    void utils.getPingCache().then(cachedPings => {
-      pingCache ??= cachedPings
-    })
-    void loadPublicInstances()
-    return () => directoryController.abort()
+    const onStorageChanged: Parameters<typeof browser.storage.onChanged.addListener>[0] = (changes, area) => {
+      if (area !== "local" || !pingCacheCleared(changes)) return
+      pingController.abort()
+      pingController = new AbortController()
+      pingCache = {}
+      frontendWork.pendingPings = new SvelteSet()
+      frontendWork.pinging = false
+    }
+    browser.storage.onChanged.addListener(onStorageChanged)
+    return () => {
+      browser.storage.onChanged.removeListener(onStorageChanged)
+      pingController.abort()
+      directoryController.abort()
+    }
   })
+
+  function loadInstancePanel() {
+    if (loaded) return
+    loaded = true
+    const { signal } = pingController
+    void readPingCache()
+      .then(cachedPings => {
+        if (signal.aborted) return
+        for (const [instance, result] of Object.entries(cachedPings)) pingCache[instance] ??= result
+      })
+      .catch(console.error)
+    void loadPublicInstances()
+  }
 
   async function loadPublicInstances(refresh = false) {
     const source = instanceSource
@@ -100,217 +154,248 @@
     loadingInstances = false
   }
 
-  let addInstanceValue = $state("")
-  let invalidInstance = $state(false)
   async function addInstance() {
-    const url = instanceInputUrl(addInstanceValue)
-    invalidInstance = !url
+    const view = frontendWork
+    const input = view.addInstanceValue
+    const url = instanceInputUrl(input)
+    view.invalidInstance = !url
     if (!url) return
     const instance = utils.protocolHost(url)
-    await options.updateList(selectedFrontend, current => [...current, instance])
-    addInstanceValue = ""
+    if ((await options.updateInstances(view.frontend, [instance])) && view.addInstanceValue === input)
+      view.addInstanceValue = ""
   }
 
   function removeInstance(instance: string) {
-    void options.updateList(selectedFrontend, current => current.filter(value => value !== instance))
+    void options.updateInstances(selectedFrontend, [], [instance])
   }
 
-  let autoPicking = $state(false)
-  let failure = $state<{ frontend: string; message: InstancePickError }>()
-  let pinging = $state(false)
   async function autoPick() {
-    if (autoPicking) return
-    autoPicking = true
-    failure = undefined
-    const frontend = selectedFrontend
-    const { signal } = directoryController
+    const work = frontendWork
+    if (work.autoPicking) return
+    const { frontend, signal } = work
+    work.autoPicking = true
+    work.failure = undefined
+    const source = instanceSource
     try {
-      const picked = await utils.pickPublicInstance(instanceSource, frontend, {
+      const generation = await getSettingsGeneration()
+      if (signal.aborted) return
+      const picked = await utils.pickPublicInstance(source, frontend, {
         excluded: selectedInstances,
         signal,
         probe: probeInstance,
       })
       if (signal.aborted) return
       if ("error" in picked) {
-        if (selectedFrontend === frontend) failure = { frontend, message: picked.error }
+        work.failure = picked.error
       } else {
-        await options.updateList(frontend, current => [...current, picked.instance])
+        await options.updateInstances(frontend, [picked.instance], [], { generation, source })
       }
+    } catch (problem) {
+      console.error(problem)
+      if (!signal.aborted) work.failure = "autoPickFailed"
     } finally {
-      autoPicking = false
+      work.autoPicking = false
     }
   }
 
   async function pingInstances() {
+    const work = frontendWork
+    if (work.pinging) return
     const instances = allInstances
-    if (!instances.length || pinging) return
-    pinging = true
-    const { signal } = directoryController
-    pingCache ??= {}
-    const results = pingCache
+    if (!instances.length) return
+    work.pinging = true
+    const signal = AbortSignal.any([work.signal, pingController.signal])
+    const pending = work.pendingPings
     let next = 0
     async function pingBatch() {
       while (!signal.aborted && next < instances.length) {
         const instance = instances[next++]
-        results[instance] = { color: "lightblue", value: "pinging..." }
-        results[instance] = describeProbe(await probeInstance(instance, signal))
+        pending.add(instance)
+        try {
+          const result = await probeInstance(instance, signal)
+          if (!signal.aborted) pingCache[instance] = describeProbe(result)
+        } finally {
+          pending.delete(instance)
+        }
       }
     }
     try {
+      const generation = await getPingCacheGeneration()
       await Promise.all(Array.from({ length: Math.min(8, instances.length) }, pingBatch))
       if (!signal.aborted) {
-        const previouslySaved = await utils.getPingCache()
-        const measured = Object.fromEntries(instances.map(instance => [instance, $state.snapshot(results[instance])]))
-        await browser.storage.local.set({ pingCache: { ...previouslySaved, ...measured } })
+        const measured = Object.fromEntries(instances.map(instance => [instance, $state.snapshot(pingCache[instance])]))
+        await savePingResults(generation, measured)
       }
+    } catch (problem) {
+      console.error(problem)
     } finally {
-      pinging = false
+      if (!signal.aborted) work.pinging = false
     }
   }
 </script>
 
-{#if serviceConf.frontends[selectedFrontend].instanceList}
-  <div class="instance-actions">
-    <Button onclick={pingInstances} disabled={pinging || allInstances.length === 0}>
-      <PingIcon class="margin margin_{document.body.dir}" />
-      {browser.i18n.getMessage("pingInstances") || "Ping Instances"}
-    </Button>
-    <Button onclick={autoPick} disabled={autoPicking || loadingInstances || instanceSource === "disable"}>
-      <AutoPickIcon class="margin margin_{document.body.dir}" />
-      {browser.i18n.getMessage("autoPickInstance") || "Auto Pick Instance"}
-    </Button>
-  </div>
-  {#if failure && failure.frontend === selectedFrontend}
-    <p role="status">{browser.i18n.getMessage(failure.message)}</p>
-  {/if}
-
-  <div class="list-heading">
-    <h3>{browser.i18n.getMessage("selectedInstances")}</h3>
-    <button
-      onclick={() => options.updateList(selectedFrontend, () => [])}
-      class="add"
-      disabled={selectedInstances.length === 0}
-      aria-label={browser.i18n.getMessage("clearSelectedInstances")}
-      title={browser.i18n.getMessage("clearSelectedInstances")}
-    >
-      <CloseIcon style="color: var(--active);" />
-    </button>
-  </div>
-  <div>
-    <div class="instance-row">
-      <Input
-        bind:value={addInstanceValue}
-        dir="ltr"
-        type="text"
-        inputmode="url"
-        placeholder="https://instance.com"
-        aria-label={browser.i18n.getMessage("newInstanceUrl")}
-        aria-invalid={invalidInstance}
-        aria-describedby={invalidInstance ? "instance-url-error" : undefined}
-        oninput={() => (invalidInstance = false)}
-        onkeydown={e => e.key === "Enter" && addInstance()}
-      />
-      <button
-        onclick={addInstance}
-        class="add"
-        aria-label={browser.i18n.getMessage("addInstance")}
-        title={browser.i18n.getMessage("addInstance")}
+{#if serviceConf.frontends[frontendWork.frontend]?.instanceList}
+  <SettingsSection title={browser.i18n.getMessage("serviceInstances")}>
+    <div class="instance-actions" {@attach loadInstancePanel}>
+      <Button onclick={pingInstances} disabled={frontendWork.pinging || allInstances.length === 0}>
+        <PingIcon class="margin margin_{document.body.dir}" />
+        {browser.i18n.getMessage("pingInstances") || "Ping Instances"}
+      </Button>
+      <Button
+        onclick={autoPick}
+        disabled={frontendWork.autoPicking || loadingInstances || instanceSource === "disable"}
       >
-        <AddIcon />
+        <AutoPickIcon class="margin margin_{document.body.dir}" />
+        {browser.i18n.getMessage("autoPickInstance") || "Auto Pick Instance"}
+      </Button>
+    </div>
+    {#if frontendWork.failure}
+      <p role="status">{browser.i18n.getMessage(frontendWork.failure)}</p>
+    {/if}
+
+    <div class="list-heading">
+      <h3>{browser.i18n.getMessage("selectedInstances")}</h3>
+      <button
+        onclick={() => options.updateInstances(selectedFrontend, [], "all")}
+        class="add"
+        disabled={selectedInstances.length === 0}
+        aria-label={browser.i18n.getMessage("clearSelectedInstances")}
+        title={browser.i18n.getMessage("clearSelectedInstances")}
+      >
+        <CloseIcon style="color: var(--active);" />
       </button>
     </div>
-    {#if invalidInstance}
-      <p id="instance-url-error" role="alert">{browser.i18n.getMessage("invalidInstanceUrl")}</p>
-    {/if}
-
-    <div class="instance-list">
-      {#each selectedInstances as instance (instance)}
-        {@render instanceRow(instance, false)}
-      {:else}
-        <p class="hint">{browser.i18n.getMessage("noSelectedInstances")}</p>
-      {/each}
-    </div>
-
-    <div class="list-heading public-heading">
-      <h3>{browser.i18n.getMessage("publicInstances")}</h3>
-      {#if instanceSource !== "disable"}
-        <Button disabled={loadingInstances} onclick={() => loadPublicInstances(true)}>
-          {browser.i18n.getMessage("refreshPublicInstances")}
-        </Button>
+    <div>
+      <div class="instance-row">
+        <Input
+          bind:value={frontendWork.addInstanceValue}
+          dir="ltr"
+          type="text"
+          inputmode="url"
+          placeholder="https://instance.com"
+          aria-label={browser.i18n.getMessage("newInstanceUrl")}
+          aria-invalid={frontendWork.invalidInstance}
+          aria-describedby={frontendWork.invalidInstance ? "instance-url-error" : undefined}
+          oninput={() => (frontendWork.invalidInstance = false)}
+          onkeydown={e => e.key === "Enter" && addInstance()}
+        />
+        <button
+          onclick={addInstance}
+          class="add"
+          aria-label={browser.i18n.getMessage("addInstance")}
+          title={browser.i18n.getMessage("addInstance")}
+        >
+          <AddIcon />
+        </button>
+      </div>
+      {#if frontendWork.invalidInstance}
+        <p id="instance-url-error" role="alert">{browser.i18n.getMessage("invalidInstanceUrl")}</p>
       {/if}
+
+      <div class="instance-list">
+        {#each selectedInstances as instance (instance)}
+          {@render instanceRow(instance, false)}
+        {:else}
+          <p class="hint">{browser.i18n.getMessage("noSelectedInstances")}</p>
+        {/each}
+      </div>
+
+      <details class="public-directory" open={wide.current}>
+        <summary>{browser.i18n.getMessage("publicInstances")}</summary>
+        {#if instanceSource !== "disable"}
+          <Button disabled={loadingInstances} onclick={() => loadPublicInstances(true)}>
+            {browser.i18n.getMessage("refreshPublicInstances")}
+          </Button>
+        {/if}
+        {#if loadingInstances}
+          <p role="status">{browser.i18n.getMessage("loadingPublicInstances")}</p>
+        {:else if instanceSource === "disable"}
+          <p class="hint">{browser.i18n.getMessage("publicInstancesDisabled")}</p>
+        {:else if instanceError}
+          <p role="status">
+            {browser.i18n.getMessage(directory ? "publicInstancesRefreshFailed" : "publicInstancesUnavailable")}
+          </p>
+        {/if}
+        {#if directory && instanceSource !== "disable"}
+          <p class="hint">
+            {browser.i18n.getMessage("publicInstancesUpdatedAt", new Date(directory.updatedAt).toLocaleString())}
+          </p>
+          {#each publicNetworks as network (network.id)}
+            <details open={network.id === "clearnet"}>
+              <summary>
+                <bdi>{network.name} <span class="hint">({network.urls.length})</span></bdi>
+              </summary>
+              <Row>
+                <Button
+                  disabled={network.urls.every(instance => selectedSet.has(instance))}
+                  onclick={() => options.updateInstances(selectedFrontend, network.urls)}
+                  >{browser.i18n.getMessage("addAllInstances")}</Button
+                >
+              </Row>
+              <div class="instance-list">
+                {#each network.urls as instance (instance)}
+                  {@render instanceRow(instance, true)}
+                {/each}
+              </div>
+            </details>
+          {:else}
+            <p class="hint">{browser.i18n.getMessage("noPublicInstances")}</p>
+          {/each}
+        {/if}
+      </details>
     </div>
-    {#if loadingInstances}
-      <p role="status">{browser.i18n.getMessage("loadingPublicInstances")}</p>
-    {:else if instanceSource === "disable"}
-      <p class="hint">{browser.i18n.getMessage("publicInstancesDisabled")}</p>
-    {:else if instanceError}
-      <p role="status">
-        {browser.i18n.getMessage(directory ? "publicInstancesRefreshFailed" : "publicInstancesUnavailable")}
-      </p>
-    {/if}
-    {#if directory && instanceSource !== "disable"}
-      <p class="hint">
-        {browser.i18n.getMessage("publicInstancesUpdatedAt", new Date(directory.updatedAt).toLocaleString())}
-      </p>
-      {#each publicNetworks as network (network.id)}
-        <details open={network.id === "clearnet"}>
-          <summary>
-            <bdi>{network.name} <span class="hint">({network.urls.length})</span></bdi>
-          </summary>
-          <Row>
-            <Button
-              disabled={network.urls.every(instance => selectedSet.has(instance))}
-              onclick={() => options.updateList(selectedFrontend, current => [...current, ...network.urls])}
-              >{browser.i18n.getMessage("addAllInstances")}</Button
-            >
-          </Row>
-          <div class="instance-list">
-            {#each network.urls as instance (instance)}
-              {@render instanceRow(instance, true)}
-            {/each}
-          </div>
-        </details>
-      {:else}
-        <p class="hint">{browser.i18n.getMessage("noPublicInstances")}</p>
-      {/each}
-    {/if}
-  </div>
+  </SettingsSection>
 {/if}
 
 {#snippet instanceRow(instance: string, publicList: boolean)}
+  {@const address = instanceUrl(instance)}
   {@const selected = selectedSet.has(instance)}
   {@const isPreferred = preferred === instance}
   {@const action = browser.i18n.getMessage(selected ? "removeInstance" : "addInstance")}
   <div class="instance-row">
-    <span>
-      <a href={instance} dir="ltr" target="_blank" rel="noopener noreferrer">{instance}</a>
-      {#if (publicList && cloudflareInstances.has(instance)) || pingCache?.[instance]?.challenge === "cloudflare"}
-        <a
-          class="warning"
-          href="https://libredirect.manerakai.com/docs.html#instances"
-          target="_blank"
-          rel="noopener noreferrer"
-          >Cloudflare</a
-        >
-      {/if}
-      {#if (publicList && anubisInstances.has(instance)) || pingCache?.[instance]?.challenge === "anubis"}
-        <span class="warning">Anubis</span>
-      {/if}
-      {#if (publicList && goAwayInstances.has(instance)) || pingCache?.[instance]?.challenge === "go-away"}
-        <span class="warning">go-away</span>
-      {/if}
-      {#if publicList && selected}
-        <span class="hint">{browser.i18n.getMessage("instanceSelected")}</span>
-      {:else if !publicList && !publicInstanceSet.has(instance)}
-        <span class="hint">{browser.i18n.getMessage("instanceCustom")}</span>
-      {/if}
-      {#if pingCache?.[instance]?.value}
-        <span style:color={pingCache[instance].color}>{pingCache[instance].value}</span>
-      {/if}
-      {#if !publicList && isPreferred}
-        <span class="priority-label">{browser.i18n.getMessage("priorityInstanceLabel")}</span>
-      {/if}
-    </span>
+    <div class="instance-info">
+      <div class="instance-heading">
+        <a class="instance-address" href={instance} target="_blank" rel="noopener noreferrer">
+          <bdi class="instance-host" dir="ltr">{address?.host ?? instance}</bdi>
+          {#if address && address.pathname !== "/"}
+            <bdi class="instance-path" dir="ltr">{address.pathname}</bdi>
+          {/if}
+        </a>
+        {#if !publicList && isPreferred}
+          <span class="priority-label">{browser.i18n.getMessage("priorityInstanceLabel")}</span>
+        {/if}
+      </div>
+      <div class="instance-meta">
+        {#if address?.protocol === "http:"}
+          <bdi>HTTP</bdi>
+        {/if}
+        {#if (publicList && cloudflareInstances.has(instance)) || pingCache[instance]?.challenge === "cloudflare"}
+          <a
+            class="warning"
+            href="https://libredirect.manerakai.com/docs.html#instances"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Cloudflare</a
+          >
+        {/if}
+        {#if (publicList && anubisInstances.has(instance)) || pingCache[instance]?.challenge === "anubis"}
+          <span class="warning">Anubis</span>
+        {/if}
+        {#if (publicList && goAwayInstances.has(instance)) || pingCache[instance]?.challenge === "go-away"}
+          <span class="warning">go-away</span>
+        {/if}
+        {#if publicList && selected}
+          <span class="hint">{browser.i18n.getMessage("instanceSelected")}</span>
+        {:else if !publicList && !publicInstanceSet.has(instance)}
+          <span class="hint">{browser.i18n.getMessage("instanceCustom")}</span>
+        {/if}
+        {#if frontendWork.pendingPings.has(instance)}
+          <span class="hint">{loadingMessage}</span>
+        {:else if pingCache[instance]?.value}
+          <span style:color={pingCache[instance].color}>{pingCache[instance].value}</span>
+        {/if}
+      </div>
+    </div>
     <div class="instance-row-actions">
       {#if !publicList}
         {@const label = browser.i18n.getMessage("useInstanceByDefault", instance)}
@@ -337,8 +422,7 @@
         class="add"
         aria-label={browser.i18n.getMessage(selected ? "removeItem" : "addItem", instance)}
         title={action}
-        onclick={() =>
-          selected ? removeInstance(instance) : options.updateList(selectedFrontend, current => [...current, instance])}
+        onclick={() => (selected ? removeInstance(instance) : options.updateInstances(selectedFrontend, [instance]))}
       >
         {#if selected}
           <CloseIcon />
@@ -351,6 +435,17 @@
 {/snippet}
 
 <style>
+  .public-directory {
+    margin-block-start: 12px;
+    border-block-start: 1px solid var(--border-color);
+  }
+
+  .public-directory > summary {
+    padding-block: 12px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
   .instance-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -369,6 +464,50 @@
     align-items: center;
   }
 
+  .instance-info,
+  .instance-address {
+    min-inline-size: 0;
+  }
+
+  .instance-host,
+  .instance-path {
+    max-inline-size: 100%;
+  }
+
+  .instance-heading,
+  .instance-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 3px 8px;
+  }
+
+  .instance-address {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+  }
+
+  .instance-host {
+    font-weight: 650;
+  }
+
+  .instance-path,
+  .instance-meta,
+  .instance-meta .hint {
+    color: var(--muted);
+    font-size: 0.825rem;
+  }
+
+  .instance-meta {
+    margin-block-start: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .instance-meta:empty {
+    display: none;
+  }
+
   .add.priority {
     display: grid;
     place-items: center;
@@ -380,7 +519,10 @@
   }
 
   .priority-label {
-    font-size: 0.875rem;
+    padding-inline: 6px;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--bg-panel), var(--accent-fill) 18%);
+    font-size: 0.775rem;
     font-weight: 600;
   }
 
@@ -435,12 +577,6 @@
     font-size: 0.925rem;
   }
 
-  .public-heading {
-    flex-wrap: wrap;
-    gap: 6px 12px;
-    margin-block: 18px 8px;
-  }
-
   .instance-list {
     border-block-start: 1px solid var(--border-color);
   }
@@ -454,11 +590,9 @@
     color: var(--danger);
   }
 
-  details {
-    margin-block: 6px;
-    padding: 8px 10px;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
+  .public-directory > details {
+    padding-block: 9px;
+    border-block-start: 1px solid var(--border-color);
   }
 
   summary {

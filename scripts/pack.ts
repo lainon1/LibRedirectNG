@@ -1,26 +1,61 @@
 import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, sign } from "node:crypto"
-import { mkdir, mkdtemp, rename, rm, writeFile } from "node:fs/promises"
-import { tmpdir } from "node:os"
-import { dirname, join, resolve } from "node:path"
+import { link, mkdir, mkdtemp, readFile, realpath, rename, rm, writeFile } from "node:fs/promises"
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path"
+import { archiveExtension } from "./build.ts"
 
-const build = Bun.spawn(["bun", "run", "build"], { stdout: "inherit", stderr: "inherit" })
-if (await build.exited) process.exit(1)
+const dist = resolve("dist")
+const output = join(dist, "libredirect-mv3.crx")
+const requestedKey = resolve(process.env.LIBREDIRECT_PACK_KEY ?? ".libredirect-mv3.pem")
 
-const output = resolve("dist/libredirect-mv3")
-const keyPath = resolve(process.env.LIBREDIRECT_PACK_KEY ?? ".libredirect-mv3.pem")
+async function physicalPath(path: string): Promise<string> {
+  try {
+    return await realpath(path)
+  } catch (error) {
+    if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) throw error
+    const parent = dirname(path)
+    if (parent === path) throw error
+    return join(await physicalPath(parent), basename(path))
+  }
+}
+
+function containsPath(directory: string, path: string) {
+  const entry = relative(directory, path)
+  return !isAbsolute(entry) && entry !== ".." && !entry.startsWith(`..${sep}`)
+}
+
+const source = resolve("src")
+const [keyPath, realSource, realDist] = await Promise.all([requestedKey, source, dist].map(physicalPath))
+if (
+  [source, realSource, dist, realDist].some(directory =>
+    [requestedKey, keyPath].some(path => containsPath(directory, path))
+  )
+) {
+  throw new Error("Keep the CRX signing key outside the src and dist directories")
+}
 
 async function signingKey() {
-  const key = Bun.file(keyPath)
-  if (await key.exists()) return createPrivateKey(await key.text())
-
-  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 })
-  await mkdir(dirname(keyPath), { recursive: true })
   try {
-    await writeFile(keyPath, privateKey.export({ type: "pkcs8", format: "pem" }), { mode: 0o600, flag: "wx" })
-    return privateKey
+    return createPrivateKey(await readFile(keyPath))
   } catch (error) {
-    if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) throw error
-    return createPrivateKey(await key.text())
+    if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) throw error
+  }
+  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 })
+  const parent = dirname(keyPath)
+  await mkdir(parent, { recursive: true })
+  const directory = await mkdtemp(join(parent, ".libredirect-key-"))
+  try {
+    const temporary = join(directory, "key")
+    await writeFile(temporary, privateKey.export({ type: "pkcs8", format: "pem" }), { mode: 0o600 })
+    try {
+      // Publish a complete key without replacing a key created by another pack job.
+      await link(temporary, keyPath)
+    } catch (error) {
+      if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) throw error
+      return createPrivateKey(await readFile(keyPath))
+    }
+    return privateKey
+  } finally {
+    await rm(directory, { recursive: true, force: true })
   }
 }
 
@@ -44,18 +79,16 @@ function uint32(value: number) {
   return buffer
 }
 
-const key = await signingKey()
-if (key.asymmetricKeyType !== "rsa") throw new Error("The CRX signing key must be RSA")
-const publicKey = createPublicKey(key).export({ format: "der", type: "spki" })
-const id = createHash("sha256").update(publicKey).digest().subarray(0, 16)
-const extensionId = [...id.toString("hex")].map(digit => String.fromCharCode(97 + parseInt(digit, 16))).join("")
-
-const directory = await mkdtemp(join(tmpdir(), "libredirect-pack-"))
+await mkdir(dist, { recursive: true })
+const directory = await mkdtemp(join(dist, ".libredirect-pack-"))
 try {
-  const zipPath = join(directory, "extension.zip")
-  const zip = Bun.spawn(["zip", "-q", "-X", "-r", zipPath, "."], { cwd: output, stderr: "inherit" })
-  if (await zip.exited) throw new Error("Could not create the extension ZIP")
+  const zipPath = await archiveExtension(directory, false)
   const archive = Buffer.from(await Bun.file(zipPath).arrayBuffer())
+  const key = await signingKey()
+  if (key.asymmetricKeyType !== "rsa") throw new Error("The CRX signing key must be RSA")
+  const publicKey = createPublicKey(key).export({ format: "der", type: "spki" })
+  const id = createHash("sha256").update(publicKey).digest().subarray(0, 16)
+  const extensionId = [...id.toString("hex")].map(digit => String.fromCharCode(97 + parseInt(digit, 16))).join("")
 
   // https://chromium.googlesource.com/chromium/src/+/main/components/crx_file/crx3.proto
   const signedData = bytesField(1, id)
@@ -65,14 +98,10 @@ try {
   const header = Buffer.concat([bytesField(2, proof), bytesField(10000, signedData)])
   const file = Buffer.concat([Buffer.from("Cr24"), uint32(3), uint32(header.length), header, archive])
 
-  const temporaryCrx = `${output}.crx.${process.pid}.tmp`
-  try {
-    await Bun.write(temporaryCrx, file)
-    await rename(temporaryCrx, `${output}.crx`)
-  } finally {
-    await rm(temporaryCrx, { force: true })
-  }
+  const temporaryCrx = join(directory, "extension.crx")
+  await Bun.write(temporaryCrx, file)
+  await rename(temporaryCrx, output)
+  console.log(`Packed ${output} (${extensionId})`)
 } finally {
   await rm(directory, { recursive: true, force: true })
 }
-console.log(`Packed ${output}.crx (${extensionId})`)

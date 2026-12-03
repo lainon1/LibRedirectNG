@@ -259,6 +259,9 @@
     "invalidExceptionUrl": {
         "message": "Anna kelvollinen HTTP- tai HTTPS-osoite."
     },
+    "exceptionNavigationOnly": {
+        "message": "Koskee vain sivujen ja iframe-kehysten uudelleenohjauksia."
+    },
     "invalidExceptionRegex": {
         "message": "Anna kelvollinen säännöllinen lauseke."
     },
@@ -267,6 +270,41 @@
     },
     "disableTwimg": {
         "message": "Älä uudelleenohjaa twimg.com-osoitteita"
+    },
+    "openInFrontend": {
+        "message": "Avaa palvelussa $FRONTEND$",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "Valitse instanssi"
+    },
+    "serviceStatusActive": {
+        "message": "Aktiivinen"
+    },
+    "serviceStatusPrivate": {
+        "message": "Vain yksityiset välilehdet"
+    },
+    "serviceStatusPending": {
+        "message": "Odottaa"
+    },
+    "serviceStatusAttention": {
+        "message": "Vaatii huomiota"
+    },
+    "serviceOn": {
+        "message": "Päällä"
+    },
+    "serviceOff": {
+        "message": "Pois"
+    },
+    "settingsAdvanced": {
+        "message": "Lisäasetukset"
+    },
+    "settingsSaving": {
+        "message": "Tallennetaan…"
     },
     "settingsSaveFailed": {
         "message": "Asetuksia ei voitu tallentaa."

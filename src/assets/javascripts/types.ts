@@ -101,26 +101,59 @@ export interface NavigationResponse {
   url?: string
   blocked?: boolean
   requireClick?: boolean
+  retryable?: true
 }
+
+export type RedirectAvailability = { ready: boolean; requiresInstance?: true; sameOrigin?: true }
 
 export type RuleStatus = "active" | "partial" | "unavailable" | "incognito" | "error"
 export type RuleStatuses = Partial<Record<string, RuleStatus>>
-export type RuleStatusSnapshot = { revision: string; status: RuleStatuses }
+export type RuleStatusSnapshot = { revision: string; status: RuleStatuses; retryRequired?: true }
 export const ruleStatusKey = "dynamicRuleStatuses"
 export const privateRuleStatusKey = "privateRuleStatuses"
+
+export type ExceptionCoverage = {
+  navigationOnly: string[]
+  navigationOnlyUrls: string[]
+  unavailableUrls: string[]
+}
+
+export type InstancePickContext = { generation?: string; source: string }
 
 export interface InstanceSwitchRequest {
   service?: string
   frontend?: string
   previousInstance?: string
   preferredInstance?: string
+  addPreferredInstance?: boolean
   removeCurrent?: boolean
+  pickContext?: InstancePickContext
 }
 
+export type PreviousInstance = Required<Pick<InstanceSwitchRequest, "service" | "frontend" | "previousInstance">>
+
 export type NavigationMessage =
-  | { message: "resolveNavigation" }
+  | { message: "resolveNavigation"; routerId?: string }
+  | { message: "openOriginalFromNotice" }
   | { message: "getRuleStatus" }
-  | { message: "retryNavigation"; url: string; enable?: boolean; picked?: { frontend: string; instance: string } }
+  | { message: "getExceptionCoverage" }
+  | { message: "getPreviousInstance"; tabId: number; expectedUrl: string }
+  | { message: "getRedirectAvailability"; tabId: number; expectedUrl: string }
+  | {
+      message: "retryNavigation"
+      url: string
+      enable?: boolean
+      picked?: { frontend: string; instance: string; context?: InstancePickContext }
+    }
   | { message: "validateRuleBudget"; settings: Settings }
+  | { message: "addException"; field: "url" | "regex"; value: string }
+  | { message: "saveRuleSetting"; section: string; field?: string; value: string | boolean | null }
+  | {
+      message: "editInstances"
+      frontend: string
+      add: readonly string[]
+      remove: readonly string[] | "all"
+      pickContext?: InstancePickContext
+    }
   | { message: "reverse" | "redirect"; tabId: number; expectedUrl: string }
   | ({ message: "switchInstance"; tabId: number; expectedUrl: string } & InstanceSwitchRequest)

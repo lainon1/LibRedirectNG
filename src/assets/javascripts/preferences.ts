@@ -1,11 +1,11 @@
-import { replaceSettings } from "./settings.ts"
 import { customDesktopProtocol } from "./desktop-apps.ts"
-import { exceptionUrl } from "./targets.ts"
+import { getSettingsGeneration, replaceSettings } from "./settings.ts"
+import { compileExceptionPattern, exceptionUrl } from "./targets.ts"
+import type { Config, Settings } from "./types.ts"
 import { isRecord } from "./types.ts"
-import type { Settings } from "./types.ts"
 import utils, { instanceUrl } from "./utils.ts"
 
-const defaultInstances = {
+const defaultInstances: Readonly<Record<string, readonly string[]>> = {
   vivid: ["https://vivid.errexe.xyz"],
   vividMusic: ["https://vivid.errexe.xyz"],
   typetype: ["https://watch.typetype.video"],
@@ -68,8 +68,6 @@ const defaultInstances = {
   twineo: ["https://twineo.exozy.me"],
   kittygram: ["https://kittygram.irelephant.net"],
   proxigram: ["https://ig.opnxng.com"],
-  tuboYoutube: ["https://tubo.media"],
-  tuboSoundcloud: ["https://tubo.media"],
   tekstoLibre: ["https://davilarek.github.io/TekstoLibre"],
   skyview: ["https://skyview.social"],
   skylib: ["https://skylib.coffee"],
@@ -96,7 +94,7 @@ const defaultInstances = {
   libreTranslate: ["https://libretranslate.com"],
   cryptPad: ["https://cryptpad.org"],
   phantom: ["https://phantom.kuuro.net"],
-  "gelbooru-go": ["https://gel.bloat.cat", "https://gel.nadeko.net"],
+  "gelbooru-Go": ["https://gel.bloat.cat", "https://gel.nadeko.net"],
   booruview: ["https://booruview.com"],
 }
 
@@ -114,26 +112,33 @@ export async function getDefaults(): Promise<Settings> {
   for (const [service, definition] of Object.entries(config.services)) {
     options[service] = { ...definition.options }
     for (const [frontend, metadata] of Object.entries(definition.frontends)) {
-      if (metadata.instanceList) options[frontend] = []
+      if (metadata.instanceList) options[frontend] = defaultInstances[frontend]?.slice() ?? []
     }
   }
-  return { ...options, ...defaultInstances }
+  return options
 }
 
 export async function initDefaults() {
   await replaceSettings(await getDefaults(), { clearPingCache: true })
 }
 
-export async function processUpdate(importedOptions?: unknown, beforeSave?: (settings: Settings) => Promise<void>) {
-  const importing = importedOptions !== undefined
-  const [config, defaults, input] = await Promise.all([
-    utils.getConfig(),
-    getDefaults(),
-    importing ? Promise.resolve(importedOptions) : utils.getOptions(),
-  ])
+function normalizeInstance(frontend: string, value: string) {
+  const url = instanceUrl(value)
+  if (!url) return
+  const instance = utils.protocolHost(url)
+  // Drop the retired Tubo default when updating or restoring settings.
+  if ((frontend === "tuboYoutube" || frontend === "tuboSoundcloud") && instance === "https://tubo.media") return null
+  // Earlier versions truncated the public TekstoLibre project path.
+  if (frontend === "tekstoLibre" && instance === "https://davilarek.github.io/TekstoLibr") {
+    return defaultInstances.tekstoLibre[0]
+  }
+  return instance
+}
+
+function normalizeSettings(input: unknown, defaults: Settings, config: Config, importing: boolean) {
   const previous = isRecord(input) ? input : {}
   const options = { ...defaults }
-  if (importing && (!isRecord(importedOptions) || !Object.keys(defaults).some(key => Object.hasOwn(previous, key)))) {
+  if (importing && !Object.keys(defaults).some(key => Object.hasOwn(previous, key))) {
     throw new Error("No recognized LibRedirect settings.")
   }
 
@@ -156,16 +161,9 @@ export async function processUpdate(importedOptions?: unknown, beforeSave?: (set
         } else if (name === "popupServices") {
           if (Object.hasOwn(config.services, item)) entries.add(item)
         } else {
-          const url = instanceUrl(item)
-          if (url) {
-            const instance = utils.protocolHost(url)
-            // Earlier versions truncated the public TekstoLibre project path.
-            entries.add(
-              name === "tekstoLibre" && instance === "https://davilarek.github.io/TekstoLibr"
-                ? defaultInstances.tekstoLibre[0]
-                : instance
-            )
-          } else invalid(name)
+          const instance = normalizeInstance(name, item)
+          if (instance) entries.add(instance)
+          else if (instance !== null) invalid(name)
         }
       }
       options[name] = [...entries]
@@ -233,18 +231,8 @@ export async function processUpdate(importedOptions?: unknown, beforeSave?: (set
       }
       const values: unknown[] = entries
       options.exceptions[category] = values.filter((item): item is string => {
-        if (typeof item === "string") {
-          if (category === "url") {
-            if (exceptionUrl(item)) return true
-          } else {
-            try {
-              new RegExp(item)
-              return true
-            } catch {
-              // Patterns that don't compile are invalid and dropped below.
-            }
-          }
-        }
+        if (typeof item === "string" && (category === "url" ? exceptionUrl(item) : compileExceptionPattern(item)))
+          return true
         invalid(`exceptions.${category}`)
         return false
       })
@@ -254,15 +242,41 @@ export async function processUpdate(importedOptions?: unknown, beforeSave?: (set
     if (isRecord(previous.priorityInstances)) {
       options.priorityInstances = Object.fromEntries(
         Object.entries(previous.priorityInstances).flatMap(([frontend, value]) => {
-          const instance = typeof value === "string" && instanceUrl(value)
+          const instance = typeof value === "string" && normalizeInstance(frontend, value)
           const list = options[frontend]
-          if (!instance || !Array.isArray(list)) return []
-          const normalized = utils.protocolHost(instance)
-          return list.includes(normalized) ? [[frontend, normalized]] : []
+          return instance && Array.isArray(list) && list.includes(instance) ? [[frontend, instance]] : []
         })
       )
     } else invalid("priorityInstances")
   }
+  return options
+}
+
+export async function processUpdate(
+  importedOptions?: unknown,
+  beforeSave?: (settings: Settings) => Promise<void>,
+  expected?: { generation?: string }
+) {
+  const importing = importedOptions !== undefined
+  const config = utils.getConfig()
+  const defaults = getDefaults()
+  if (!importing && !beforeSave) {
+    const [definition, baseline] = await Promise.all([config, defaults])
+    await replaceSettings(current => normalizeSettings(current, baseline, definition, false), {
+      preserveInstanceHistory: true,
+      expected,
+    })
+    return
+  }
+
+  const [generation, definition, baseline, input] = await Promise.all([
+    expected ? expected.generation : getSettingsGeneration(),
+    config,
+    defaults,
+    importing ? importedOptions : utils.getOptions(),
+  ])
+  const options = normalizeSettings(input, baseline, definition, importing)
   await beforeSave?.(options)
-  await replaceSettings(options, { preserveInstanceHistory: !importing })
+  const saved = await replaceSettings(options, { preserveInstanceHistory: !importing, expected: { generation } })
+  if (!saved && importing) throw new Error("Settings were replaced while the import was in progress.")
 }

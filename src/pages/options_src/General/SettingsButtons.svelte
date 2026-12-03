@@ -8,6 +8,7 @@
   import ResetIcon from "../../icons/ResetIcon.svelte"
   import { validateRuleBudget } from "../stores"
   import { initDefaults, processUpdate } from "../../../assets/javascripts/preferences.ts"
+  import { getSettingsGeneration } from "../../../assets/javascripts/settings.ts"
   import { readSyncBackup, SyncBackupError, writeSyncBackup } from "../../../assets/javascripts/settings-sync.ts"
   import { onMount } from "svelte"
   let { settings }: { settings: Settings } = $props()
@@ -34,12 +35,16 @@
       .catch(console.error)
   })
 
-  async function applySettings(data: unknown, warn = (message: string) => alert(message)) {
+  async function applySettings(
+    data: unknown,
+    generation: string | undefined,
+    warn = (message: string) => alert(message)
+  ) {
     if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid settings")
     if (!("version" in data) || data.version !== browser.runtime.getManifest().version) {
       warn(browser.i18n.getMessage("settingsOldVersion"))
     }
-    await processUpdate(data, validateRuleBudget)
+    await processUpdate(data, validateRuleBudget, { generation })
   }
 
   function importFailed(key: string, error: unknown) {
@@ -50,7 +55,8 @@
 
   async function importFile(file: File) {
     try {
-      await applySettings(JSON.parse(await file.text()))
+      const generation = await getSettingsGeneration()
+      await applySettings(JSON.parse(await file.text()), generation)
     } catch (error) {
       importFailed("settingsImportFailed", error)
     }
@@ -81,13 +87,14 @@
         syncNotice = browser.i18n.getMessage("settingsSyncExported")
         await browser.storage.local.set({ settingsSyncExportedAt: syncExportedAt }).catch(console.error)
       } else {
+        const generation = await getSettingsGeneration()
         const settings = await readSyncBackup(browser.storage.sync)
         if (settings === undefined) {
           syncError = browser.i18n.getMessage("noSyncedSettings")
           return
         }
         let warning = ""
-        await applySettings(settings, message => (warning = message))
+        await applySettings(settings, generation, message => (warning = message))
         syncImportedAt = Date.now()
         syncNotice = [browser.i18n.getMessage("settingsSyncImported"), warning].filter(Boolean).join(" ")
         await browser.storage.local.set({ settingsSyncImportedAt: syncImportedAt }).catch(console.error)
@@ -133,7 +140,7 @@
   <input
     type="file"
     accept=".json"
-    style="display: none"
+    style="display: none;"
     bind:this={importSettingsInput}
     onchange={event => {
       const file = event.currentTarget.files?.[0]

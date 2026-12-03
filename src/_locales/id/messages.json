@@ -259,6 +259,9 @@
     "invalidExceptionUrl": {
         "message": "Masukkan URL HTTP atau HTTPS yang valid."
     },
+    "exceptionNavigationOnly": {
+        "message": "Hanya berlaku untuk pengalihan halaman dan iframe."
+    },
     "invalidExceptionRegex": {
         "message": "Masukkan ekspresi reguler yang valid."
     },
@@ -267,6 +270,41 @@
     },
     "disableTwimg": {
         "message": "Jangan alihkan twimg.com"
+    },
+    "openInFrontend": {
+        "message": "Buka di $FRONTEND$",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "Pilih instans"
+    },
+    "serviceStatusActive": {
+        "message": "Aktif"
+    },
+    "serviceStatusPrivate": {
+        "message": "Hanya tab privat"
+    },
+    "serviceStatusPending": {
+        "message": "Menunggu"
+    },
+    "serviceStatusAttention": {
+        "message": "Perlu perhatian"
+    },
+    "serviceOn": {
+        "message": "Aktif"
+    },
+    "serviceOff": {
+        "message": "Nonaktif"
+    },
+    "settingsAdvanced": {
+        "message": "Pengaturan lanjutan"
+    },
+    "settingsSaving": {
+        "message": "Menyimpan…"
     },
     "settingsSaveFailed": {
         "message": "Tidak dapat menyimpan setelan."

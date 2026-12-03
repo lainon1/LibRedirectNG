@@ -13,9 +13,21 @@ import type {
 
 const patterns = new Map<string, RegExp>()
 const normalizedTargets = new WeakMap<ServiceDefinition["targets"], { index: number; target: RouteTarget }[]>()
+export const twitterImageHost = "pbs.twimg.com"
+export const booruViewMediaOrigin = "https://media.booruview.com"
 export const twitterTrackingParams = ["ref_src", "ref_url", "s", "t"] as const
 export const redditImageHost = /^(?:(?:external-)?preview|i)\.redd\.it$/
+export const tenorMediaHost = /^media1?\.tenor\.com$/
+export const stackExchangePostPath = /^\/(?:(?:a|q)\/\d+(?:\/\d+)?|questions\/\d+(?:\/[^/]+(?:\/\d+)?)?)\/?$/
+export const pinterestMediaPaths: Readonly<Record<string, string>> = {
+  binternet: "/image_proxy.php",
+  painterest: "/_/proxy",
+  pinless: "/image",
+}
+export const quoraLanguage = /^(?!www$)[a-z]{2,3}(?:-[a-z\d]{2,8})*$/i
 export const noInstanceOrigin = "https://no-instance.libredirect.invalid"
+export const virtualHost = /^https?:\/\/(?:[^/?#]+\.)?libredirect\.invalid(?:[/:?#]|$)/
+export const isVirtual = (url: URL) => virtualHost.test(url.href)
 
 export function isTwitterWidgetHost(hostname: string) {
   return hostname === "platform.x.com" || hostname === "platform.twitter.com"
@@ -52,6 +64,16 @@ export function exceptionUrl(value: URL | string) {
   const url = typeof value === "string" ? URL.parse(value) : value
   return url?.protocol === "http:" || url?.protocol === "https:" ? url : undefined
 }
+
+export function compileExceptionPattern(pattern: string) {
+  if (!pattern) return
+  try {
+    return new RegExp(pattern)
+  } catch {
+    return undefined
+  }
+}
+
 function matches(pattern: string, href: string) {
   let compiled = patterns.get(pattern)
   if (!compiled) {

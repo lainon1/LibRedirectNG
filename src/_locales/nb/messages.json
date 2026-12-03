@@ -244,6 +244,9 @@
     "invalidExceptionUrl": {
         "message": "Skriv inn en gyldig HTTP- eller HTTPS-adresse."
     },
+    "exceptionNavigationOnly": {
+        "message": "Gjelder bare omdirigering av sider og iframe-elementer."
+    },
     "invalidExceptionRegex": {
         "message": "Skriv inn et gyldig regulært uttrykk."
     },
@@ -252,6 +255,41 @@
     },
     "disableTwimg": {
         "message": "Ikke videresend twimg.com"
+    },
+    "openInFrontend": {
+        "message": "Åpne i $FRONTEND$",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "Velg en instans"
+    },
+    "serviceStatusActive": {
+        "message": "Aktiv"
+    },
+    "serviceStatusPrivate": {
+        "message": "Bare private faner"
+    },
+    "serviceStatusPending": {
+        "message": "Venter"
+    },
+    "serviceStatusAttention": {
+        "message": "Må sjekkes"
+    },
+    "serviceOn": {
+        "message": "På"
+    },
+    "serviceOff": {
+        "message": "Av"
+    },
+    "settingsAdvanced": {
+        "message": "Avanserte innstillinger"
+    },
+    "settingsSaving": {
+        "message": "Lagrer…"
     },
     "settingsSaveFailed": {
         "message": "Kunne ikke lagre innstillingene."

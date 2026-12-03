@@ -259,6 +259,9 @@
     "invalidExceptionUrl": {
         "message": "Wpisz prawidłowy adres URL HTTP lub HTTPS."
     },
+    "exceptionNavigationOnly": {
+        "message": "Dotyczy tylko przekierowań stron i ramek iframe."
+    },
     "invalidExceptionRegex": {
         "message": "Wpisz prawidłowe wyrażenie regularne."
     },
@@ -267,6 +270,41 @@
     },
     "disableTwimg": {
         "message": "Nie przekierowuj twimg.com"
+    },
+    "openInFrontend": {
+        "message": "Otwórz w $FRONTEND$",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "Wybierz instancję"
+    },
+    "serviceStatusActive": {
+        "message": "Aktywne"
+    },
+    "serviceStatusPrivate": {
+        "message": "Tylko karty prywatne"
+    },
+    "serviceStatusPending": {
+        "message": "Oczekuje"
+    },
+    "serviceStatusAttention": {
+        "message": "Wymaga uwagi"
+    },
+    "serviceOn": {
+        "message": "Wł."
+    },
+    "serviceOff": {
+        "message": "Wył."
+    },
+    "settingsAdvanced": {
+        "message": "Ustawienia zaawansowane"
+    },
+    "settingsSaving": {
+        "message": "Zapisywanie…"
     },
     "settingsSaveFailed": {
         "message": "Nie udało się zapisać ustawień."

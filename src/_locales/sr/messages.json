@@ -259,6 +259,9 @@
     "invalidExceptionUrl": {
         "message": "Унесите важећи HTTP или HTTPS URL."
     },
+    "exceptionNavigationOnly": {
+        "message": "Примењује се само на преусмеравања страница и уграђених оквира."
+    },
     "invalidExceptionRegex": {
         "message": "Унесите важећи регуларни израз."
     },
@@ -267,6 +270,41 @@
     },
     "disableTwimg": {
         "message": "Не преусмеравај twimg.com"
+    },
+    "openInFrontend": {
+        "message": "Отвори у $FRONTEND$",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "Изабери инстанцу"
+    },
+    "serviceStatusActive": {
+        "message": "Активно"
+    },
+    "serviceStatusPrivate": {
+        "message": "Само приватне картице"
+    },
+    "serviceStatusPending": {
+        "message": "На чекању"
+    },
+    "serviceStatusAttention": {
+        "message": "Потребна је пажња"
+    },
+    "serviceOn": {
+        "message": "Укљ."
+    },
+    "serviceOff": {
+        "message": "Искљ."
+    },
+    "settingsAdvanced": {
+        "message": "Напредна подешавања"
+    },
+    "settingsSaving": {
+        "message": "Чување…"
     },
     "settingsSaveFailed": {
         "message": "Није било могуће сачувати подешавања."

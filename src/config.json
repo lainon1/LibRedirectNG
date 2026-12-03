@@ -272,7 +272,7 @@
       "targets": [
         "^https?:\\/{2}(www\\.|mobile\\.)?twitter\\.com\\/",
         "^https?:\\/{2}(www\\.|mobile\\.)?x\\.com\\/",
-        "^https?:\\/{2}(pbs\\.|video\\.)twimg\\.com\\/",
+        "^https?://pbs\\.twimg\\.com/",
         "^https?:\\/{2}platform\\.x\\.com/embed\\/",
         "^https?:\\/{2}platform\\.twitter\\.com/embed\\/"
       ],
@@ -342,6 +342,7 @@
         "libreddit": {
           "name": "Libreddit",
           "instanceList": true,
+          "excludeTargets": [2],
           "url": "https://github.com/spikecodes/libreddit",
           "localhost": true
         },
@@ -355,18 +356,25 @@
         "downdoot": {
           "name": "Downdoot",
           "instanceList": true,
+          "excludeTargets": [2],
           "targetExclusions": { "0": ["^https?://[^/?#]+/(?:r/[^/?#]+/)?commentstats(?:[/?#]|$)"] },
           "url": "https://downdoot.com/"
         },
         "teddit": {
           "name": "Teddit",
           "instanceList": true,
+          "excludeTargets": [2, 3],
           "url": "https://codeberg.org/teddit/teddit",
           "localhost": false
         },
         "eddrit": {
           "name": "Eddrit",
           "instanceList": true,
+          "excludeTargets": [2, 3],
+          "targetExclusions": {
+            "0": ["^https?://[^/?#]+/(?:comments/|r/[^/?#]+/s/)"],
+            "1": ["^https?://redd\\.it/"]
+          },
           "url": "https://github.com/corenting/eddrit",
           "localhost": false
         },
@@ -375,17 +383,18 @@
           "instanceList": false,
           "fixedInstance": "https://ryomi.app",
           "url": "https://ryomi.app/",
-          "excludeTargets": [1]
+          "excludeTargets": [1, 2, 3]
         },
         "kddit": {
           "name": "kddit",
           "instanceList": true,
+          "excludeTargets": [2],
           "url": "https://github.com/kzarist/kddit"
         }
       },
       "targets": [
         {
-          "pattern": "^https?://(?:(?:www|old|np|new|amp)\\.)?[a-z0-9]+\\.(?:com|onion)(?:/u(?:ser)?/|/r/|/search|/new|/comments/|/?$)",
+          "pattern": "^https?://(?:(?:www|old|np|new|amp)\\.)?[a-z0-9]+\\.(?:com|onion)(?:/u(?:ser)?/|/r/|/search|/new|/comments/|/?(?:[?#]|$))",
           "includeDomains": [
             "reddit.com",
             "reddit.onion",
@@ -393,7 +402,12 @@
             "reddittorjg6rue252oqsxryoxengawnmo46qy4kyii5wtqnwfj4ooad.onion"
           ]
         },
-        "^https?:\\/{2}((i|(external-)?preview)\\.)?redd\\.it\\/"
+        "^https?:\\/{2}((i|(external-)?preview)\\.)?redd\\.it\\/",
+        {
+          "pattern": "^https?://(?:(?:www|old|np|new|amp)\\.)?reddit\\.com/(?:best|hot|top|rising|controversial)/?(?:[?#]|$)",
+          "includeDomains": ["reddit.com"]
+        },
+        "^https?://(?:(?:www|old|np|new|amp)\\.)?reddit\\.com/gallery(/[a-z0-9]+/?(?:[?#].*)?)$"
       ],
       "name": "Reddit",
       "options": {
@@ -409,7 +423,7 @@
     "gelbooru": {
       "frontends": {
         "gelbooru-go": {
-          "name": "Gelbooru-go",
+          "name": "Gelbooru-Go",
           "embeddable": true,
           "instanceList": true,
           "url": "https://git.bloat.cat/vlnst/gelbooru-go"
@@ -541,7 +555,6 @@
       "options": {
         "enabled": false,
         "frontend": "kittygram",
-        "embedFrontend": "kittygram",
         "unsupportedUrls": "bypass",
         "instance": "public",
         "redirectOnlyInIncognito": false
@@ -723,7 +736,7 @@
           "name": "Tubo",
           "embeddable": false,
           "instanceList": true,
-          "excludeTargets": [1],
+          "excludeTargets": [1, 2],
           "url": "https://github.com/migalmoreno/tubo"
         },
         "soundcloak": {
@@ -733,7 +746,11 @@
           "url": "https://git.maid.zone/stuff/soundcloak"
         }
       },
-      "targets": ["^https?:\\/{2}soundcloud\\.com\\/", "^https?://w\\.soundcloud\\.com/player/?(?:[?#]|$)"],
+      "targets": [
+        "^https?:\\/{2}soundcloud\\.com\\/",
+        "^https?://w\\.soundcloud\\.com/player/?(?:[?#]|$)",
+        "^https?:\\/{2}on\\.soundcloud\\.com\\/[^/?#]+"
+      ],
       "name": "SoundCloud",
       "options": {
         "enabled": false,
@@ -1147,10 +1164,10 @@
         "wikiviewer": {
           "name": "WikiViewer",
           "instanceList": true,
-          "url": "codeberg.org/bnyro/wikiviewer"
+          "url": "https://codeberg.org/bnyro/wikiviewer"
         }
       },
-      "targets": ["^https?:\\/{2}([a-z]+\\.)*wikipedia\\.org\\/"],
+      "targets": ["^https?:\\/{2}(?:[a-z0-9]+(?:-[a-z0-9]+)*\\.)*wikipedia\\.org\\/"],
       "name": "Wikipedia",
       "options": {
         "enabled": false,
@@ -1166,7 +1183,8 @@
         "waybackClassic": {
           "name": "Wayback Classic",
           "instanceList": true,
-          "url": "https://github.com/ticky/wayback-classic"
+          "url": "https://github.com/ticky/wayback-classic",
+          "targets": ["^https?://web\\.archive\\.org/web/(?:\\d+|\\d*\\*)/[^?#]+"]
         }
       },
       "targets": ["^https?:\\/{2}web\\.archive\\.org\\/"],
@@ -1361,7 +1379,10 @@
         "^https?:\\/{2}maps\\.libredirect\\.invalid\\/",
         "^https?:\\/{2}(www\\.)?maps\\.google(\\.[a-z]{2,3}){1,2}\\/",
         "^https?:\\/{2}(www\\.)?google(\\.[a-z]{2,3}){1,2}\\/maps(?:[/?#]|$)",
-        "^https?://consent\\.google\\.com/.*maps\\.google",
+        "^https?://consent\\.google\\.com/[^?#]*\\?(?:[^&#]*&)*continue=https?://(?:www\\.)?maps\\.google(?:\\.[a-z]{2,3}){1,2}(?:[/?&#]|$)",
+        "^https?://consent\\.google\\.com/[^?#]*\\?(?:[^&#]*&)*continue=https?://(?:www\\.)?google(?:\\.[a-z]{2,3}){1,2}/maps(?:[/?&#]|$)",
+        "^https?://consent\\.google\\.com/[^?#]*\\?(?:[^&#]*&)*continue=https?%3[aA]%2[fF]%2[fF](?:www\\.)?maps\\.google(?:\\.[a-z]{2,3}){1,2}(?:%(?:2[fF]|3[fF]|23)|[&#]|$)",
+        "^https?://consent\\.google\\.com/[^?#]*\\?(?:[^&#]*&)*continue=https?%3[aA]%2[fF]%2[fF](?:www\\.)?google(?:\\.[a-z]{2,3}){1,2}%2[fF]maps(?:%(?:2[fF]|3[fF]|23)|[&#]|$)",
         "^https?://(www\\.)?maps\\.apple\\.com/(?:[?#]|$|(?:frame|place|search|directions)(?:[/?#]|$))"
       ],
       "name": "Google Maps / Apple Maps",
@@ -1373,6 +1394,7 @@
         "redirectOnlyInIncognito": false
       },
       "imageType": "svgMono",
+      "embeddable": true,
       "url": "https://maps.libredirect.invalid"
     },
     "meet": {

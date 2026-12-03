@@ -13,8 +13,8 @@
   div {
     display: grid;
     grid-template-columns: minmax(0, 1fr) max-content;
-    gap: 8px;
+    gap: 4px 6px;
     align-items: center;
-    margin: 4px 0;
+    margin: 0;
   }
 </style>

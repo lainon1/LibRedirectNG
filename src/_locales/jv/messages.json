@@ -244,6 +244,9 @@
     "invalidExceptionUrl": {
         "message": "Lebokaké URL HTTP utawa HTTPS sing sah."
     },
+    "exceptionNavigationOnly": {
+        "message": "Mung ditrapake kanggo pangalihan kaca lan iframe."
+    },
     "invalidExceptionRegex": {
         "message": "Lebokaké ekspresi reguler sing sah."
     },
@@ -252,6 +255,41 @@
     },
     "disableTwimg": {
         "message": "Aja ngalihaké twimg.com"
+    },
+    "openInFrontend": {
+        "message": "Bukak ing $FRONTEND$",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "Pilih instans"
+    },
+    "serviceStatusActive": {
+        "message": "Aktif"
+    },
+    "serviceStatusPrivate": {
+        "message": "Mung tab privat"
+    },
+    "serviceStatusPending": {
+        "message": "Ngenteni"
+    },
+    "serviceStatusAttention": {
+        "message": "Perlu dipriksa"
+    },
+    "serviceOn": {
+        "message": "Urip"
+    },
+    "serviceOff": {
+        "message": "Mati"
+    },
+    "settingsAdvanced": {
+        "message": "Setelan lanjutan"
+    },
+    "settingsSaving": {
+        "message": "Nyimpen…"
     },
     "settingsSaveFailed": {
         "message": "Setelan ora bisa disimpen."

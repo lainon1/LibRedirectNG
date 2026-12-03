@@ -101,6 +101,9 @@
     "invalidExceptionUrl": {
         "message": "मान्य HTTP या HTTPS यूआरएल डालें।"
     },
+    "exceptionNavigationOnly": {
+        "message": "केवल पेज और आईफ़्रेम रीडायरेक्ट पर लागू होता है।"
+    },
     "invalidExceptionRegex": {
         "message": "मान्य रेगुलर एक्सप्रेशन डालें।"
     },
@@ -109,6 +112,41 @@
     },
     "disableTwimg": {
         "message": "twimg.com को रीडायरेक्ट न करें"
+    },
+    "openInFrontend": {
+        "message": "$FRONTEND$ में खोलें",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "इंस्टेंस चुनें"
+    },
+    "serviceStatusActive": {
+        "message": "सक्रिय"
+    },
+    "serviceStatusPrivate": {
+        "message": "केवल निजी टैब"
+    },
+    "serviceStatusPending": {
+        "message": "लंबित"
+    },
+    "serviceStatusAttention": {
+        "message": "ध्यान देने की ज़रूरत है"
+    },
+    "serviceOn": {
+        "message": "चालू"
+    },
+    "serviceOff": {
+        "message": "बंद"
+    },
+    "settingsAdvanced": {
+        "message": "उन्नत सेटिंग"
+    },
+    "settingsSaving": {
+        "message": "सहेजा जा रहा है…"
     },
     "settingsSaveFailed": {
         "message": "सेटिंग सेव नहीं हो सकीं।"

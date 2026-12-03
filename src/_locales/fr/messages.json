@@ -259,6 +259,9 @@
     "invalidExceptionUrl": {
         "message": "Saisissez une URL HTTP ou HTTPS valide."
     },
+    "exceptionNavigationOnly": {
+        "message": "S’applique uniquement aux redirections de pages et d’iframes."
+    },
     "invalidExceptionRegex": {
         "message": "Saisissez une expression régulière valide."
     },
@@ -267,6 +270,41 @@
     },
     "disableTwimg": {
         "message": "Ne pas rediriger twimg.com"
+    },
+    "openInFrontend": {
+        "message": "Ouvrir dans $FRONTEND$",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "Choisir une instance"
+    },
+    "serviceStatusActive": {
+        "message": "Actif"
+    },
+    "serviceStatusPrivate": {
+        "message": "Onglets privés uniquement"
+    },
+    "serviceStatusPending": {
+        "message": "En attente"
+    },
+    "serviceStatusAttention": {
+        "message": "À vérifier"
+    },
+    "serviceOn": {
+        "message": "Activé"
+    },
+    "serviceOff": {
+        "message": "Désactivé"
+    },
+    "settingsAdvanced": {
+        "message": "Paramètres avancés"
+    },
+    "settingsSaving": {
+        "message": "Enregistrement…"
     },
     "settingsSaveFailed": {
         "message": "Impossible d’enregistrer les paramètres."

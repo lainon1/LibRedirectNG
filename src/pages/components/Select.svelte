@@ -4,16 +4,42 @@
   interface Props extends Omit<HTMLSelectAttributes, "value" | "multiple"> {
     values: { value: string; name: string }[]
     value?: string
+    onsave?: (value: string) => Promise<boolean>
   }
 
-  let { values, value = $bindable(), ...attributes }: Props = $props()
+  let { values, value = $bindable(), disabled, onsave, ...attributes }: Props = $props()
+  let saving = $state(false)
+
+  async function change(event: Event & { currentTarget: HTMLSelectElement }) {
+    const input = event.currentTarget
+    const requested = input.value
+    input.value = value ?? ""
+    if (!onsave || disabled || saving || requested === value || !values.some(option => option.value === requested))
+      return
+    saving = true
+    try {
+      await onsave(requested)
+    } finally {
+      saving = false
+    }
+  }
 </script>
 
-<select {...attributes} bind:value>
+{#snippet choices()}
   {#each values as option (option.value)}
     <option value={option.value}>{option.name}</option>
   {/each}
-</select>
+{/snippet}
+
+{#if onsave}
+  <select {...attributes} {value} disabled={disabled || saving} aria-busy={saving || undefined} onchange={change}>
+    {@render choices()}
+  </select>
+{:else}
+  <select {...attributes} {disabled} bind:value>
+    {@render choices()}
+  </select>
+{/if}
 
 <style>
   select {

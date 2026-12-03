@@ -3,8 +3,15 @@ import type { NavigationMessage, Settings } from "../../assets/javascripts/types
 
 export const options = settingsStore()
 
-export async function validateRuleBudget(settings: Settings) {
-  const request: NavigationMessage = { message: "validateRuleBudget", settings }
+async function sendValidatedChange(request: NavigationMessage) {
   const reply: { valid?: boolean; error?: string } | undefined = await chrome.runtime.sendMessage(request)
   if (!reply?.valid) throw new Error(reply?.error ?? "Could not check the browser's automatic rule limit.")
+}
+
+export function validateRuleBudget(settings: Settings) {
+  return sendValidatedChange({ message: "validateRuleBudget", settings })
+}
+
+export function addException(field: "url" | "regex", value: string) {
+  return sendValidatedChange({ message: "addException", field, value })
 }

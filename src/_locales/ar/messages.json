@@ -260,6 +260,9 @@
     "invalidExceptionUrl": {
         "message": "أدخل عنوان URL صالحًا يستخدم HTTP أو HTTPS."
     },
+    "exceptionNavigationOnly": {
+        "message": "يسري على عمليات إعادة توجيه الصفحات والإطارات المضمّنة فقط."
+    },
     "invalidExceptionRegex": {
         "message": "أدخل تعبيرًا نمطيًا صالحًا."
     },
@@ -268,6 +271,41 @@
     },
     "disableTwimg": {
         "message": "عدم إعادة توجيه twimg.com"
+    },
+    "openInFrontend": {
+        "message": "فتح في $FRONTEND$",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "اختيار مثيل"
+    },
+    "serviceStatusActive": {
+        "message": "نشط"
+    },
+    "serviceStatusPrivate": {
+        "message": "علامات تبويب خاصة فقط"
+    },
+    "serviceStatusPending": {
+        "message": "قيد الانتظار"
+    },
+    "serviceStatusAttention": {
+        "message": "يتطلب الانتباه"
+    },
+    "serviceOn": {
+        "message": "مفعّل"
+    },
+    "serviceOff": {
+        "message": "متوقف"
+    },
+    "settingsAdvanced": {
+        "message": "الإعدادات المتقدمة"
+    },
+    "settingsSaving": {
+        "message": "جارٍ الحفظ…"
     },
     "settingsSaveFailed": {
         "message": "تعذّر حفظ الإعدادات."

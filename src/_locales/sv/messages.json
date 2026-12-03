@@ -270,6 +270,9 @@
     "invalidExceptionUrl": {
         "message": "Ange en giltig HTTP- eller HTTPS-adress."
     },
+    "exceptionNavigationOnly": {
+        "message": "Gäller endast omdirigeringar av sidor och iframe-element."
+    },
     "invalidExceptionRegex": {
         "message": "Ange ett giltigt reguljärt uttryck."
     },
@@ -290,6 +293,41 @@
     },
     "disableTwimg": {
         "message": "Omdirigera inte twimg.com"
+    },
+    "openInFrontend": {
+        "message": "Öppna i $FRONTEND$",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "Välj en instans"
+    },
+    "serviceStatusActive": {
+        "message": "Aktivt"
+    },
+    "serviceStatusPrivate": {
+        "message": "Endast privata flikar"
+    },
+    "serviceStatusPending": {
+        "message": "Väntar"
+    },
+    "serviceStatusAttention": {
+        "message": "Behöver ses över"
+    },
+    "serviceOn": {
+        "message": "På"
+    },
+    "serviceOff": {
+        "message": "Av"
+    },
+    "settingsAdvanced": {
+        "message": "Avancerade inställningar"
+    },
+    "settingsSaving": {
+        "message": "Sparar…"
     },
     "settingsSaveFailed": {
         "message": "Det gick inte att spara inställningarna."

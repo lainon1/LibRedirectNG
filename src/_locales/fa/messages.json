@@ -236,6 +236,9 @@
     "invalidExceptionUrl": {
         "message": "یک نشانی معتبر HTTP یا HTTPS وارد کنید."
     },
+    "exceptionNavigationOnly": {
+        "message": "فقط برای تغییر مسیر صفحه‌ها و قاب‌های درون‌خطی اعمال می‌شود."
+    },
     "invalidExceptionRegex": {
         "message": "یک عبارت منظم معتبر وارد کنید."
     },
@@ -244,6 +247,41 @@
     },
     "disableTwimg": {
         "message": "تغییر مسیر ندادن twimg.com"
+    },
+    "openInFrontend": {
+        "message": "باز کردن در $FRONTEND$",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "انتخاب نمونه"
+    },
+    "serviceStatusActive": {
+        "message": "فعال"
+    },
+    "serviceStatusPrivate": {
+        "message": "فقط زبانه‌های خصوصی"
+    },
+    "serviceStatusPending": {
+        "message": "در انتظار"
+    },
+    "serviceStatusAttention": {
+        "message": "نیازمند بررسی"
+    },
+    "serviceOn": {
+        "message": "روشن"
+    },
+    "serviceOff": {
+        "message": "خاموش"
+    },
+    "settingsAdvanced": {
+        "message": "تنظیمات پیشرفته"
+    },
+    "settingsSaving": {
+        "message": "در حال ذخیره…"
     },
     "settingsSaveFailed": {
         "message": "ذخیرهٔ تنظیمات ممکن نشد."

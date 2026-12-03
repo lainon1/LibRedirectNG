@@ -1,17 +1,22 @@
 <script lang="ts">
   import { configuredInstances } from "../../assets/javascripts/types.ts"
-  import type { InstanceSwitchRequest, Settings } from "../../assets/javascripts/types.ts"
+  import type {
+    InstanceSwitchRequest,
+    NavigationMessage,
+    PreviousInstance,
+    RedirectAvailability,
+    Settings,
+  } from "../../assets/javascripts/types.ts"
+  import { getSettingsGeneration } from "../../assets/javascripts/settings.ts"
   const browser = globalThis.chrome
 
-  import Label from "../components/Label.svelte"
   import CopyIcon from "../icons/CopyIcon.svelte"
   import RedirectToOriginalIcon from "../icons/RedirectToOriginalIcon.svelte"
   import RedirectIcon from "../icons/RedirectIcon.svelte"
   import SwitchInstanceIcon from "../icons/SwitchInstanceIcon.svelte"
   import SettingsIcon from "../icons/SettingsIcon.svelte"
-  import { options } from "./stores"
   import { onMount } from "svelte"
-  import { canRedirect, previousInstanceRequest, tabActions } from "../../assets/javascripts/service-selection.ts"
+  import { planRedirect, tabActions } from "../../assets/javascripts/service-selection.ts"
   import Switch from "./components/Switch.svelte"
   import AutoPickIcon from "../icons/AutoPickIcon.svelte"
   import { probeInstance } from "../instance-probe.ts"
@@ -19,16 +24,31 @@
 
   let { settings, dark }: { settings: Settings; dark: boolean } = $props()
   let url = $state.raw<URL>()
-  let previousInstance = $state.raw<InstanceSwitchRequest>()
-  let actions = $derived(url ? tabActions(url, settings, bundledConfig) : undefined)
+  let previousInstance = $state.raw<PreviousInstance>()
+  let actions = $derived(url ? tabActions(url, settings, bundledConfig, previousInstance) : undefined)
   let canSwitch = $derived(actions?.canSwitch ?? false)
   let redirectToOriginal = $derived(actions?.original)
-  let tabId: number | undefined
+  let tabId = $state<number>()
   let frontend = $derived(actions?.selection?.frontend)
-  let service = $derived(actions?.selection?.service)
-  let redirect = $derived(!!(url && canRedirect(url, settings, bundledConfig)))
+  let manualPlan = $derived.by(() => {
+    const plan = url && planRedirect(url, "main_frame", null, false, true, settings, bundledConfig)
+    return typeof plan === "object" ? plan : undefined
+  })
+  let service = $derived(actions?.selection?.service ?? manualPlan?.service)
+  let canAutoPick = $derived(
+    !!(
+      service &&
+      frontend &&
+      settings.fetchInstances !== "disable" &&
+      bundledConfig.services[service].frontends[frontend]?.instanceList
+    )
+  )
+  let manualFrontendName = $derived(manualPlan?.info?.name)
+  let redirectAvailability = $derived(
+    url && tabId !== undefined && manualPlan ? checkRedirect(url.href, tabId) : undefined
+  )
   let instances = $derived(frontend ? (configuredInstances(settings, frontend) ?? []) : [])
-  let savedInstance = $derived(url && findInstance(url, instances))
+  let savedInstance = $derived(url && !actions?.previous && findInstance(url, instances))
   let pinned = $derived([...new Set(settings.popupServices)].filter(key => key !== service))
   let openActions = $state<string>()
   const probeController = new AbortController()
@@ -48,8 +68,17 @@
     const pageUrl = URL.parse(tab.url)
     if (!pageUrl) return
     tabId = tab.id
+    if (pageUrl.protocol === "http:" || pageUrl.protocol === "https:") {
+      const request: NavigationMessage = { message: "getPreviousInstance", tabId, expectedUrl: pageUrl.href }
+      previousInstance = await browser.runtime.sendMessage(request).catch(() => undefined)
+    }
     url = pageUrl
-    previousInstance = await previousInstanceRequest(pageUrl, settings, bundledConfig)
+  }
+
+  async function checkRedirect(expectedUrl: string, tabId: number) {
+    const request: NavigationMessage = { message: "getRedirectAvailability", tabId, expectedUrl }
+    const reply: RedirectAvailability | undefined = await browser.runtime.sendMessage(request).catch(() => undefined)
+    return reply?.ready === true ? reply : undefined
   }
 
   let autoPicking = $state(false)
@@ -57,16 +86,22 @@
   let actionPending = $state(false)
   let actionError = $state(false)
   async function autoPick(removeCurrent = false) {
-    if (!service || !frontend || !url || autoPicking || actionPending) return
+    if (!canAutoPick || !service || !frontend || !url || autoPicking || actionPending) return
     const selectedService = service
     const selectedFrontend = frontend
-    const current = url
+    const currentInstance =
+      actions?.previous?.previousInstance ?? (savedInstance ? instances[savedInstance.index] : undefined)
+    const current = currentInstance ? undefined : url
+    const source = settings.fetchInstances
     autoPicking = true
     autoPickError = ""
     try {
       const { signal } = probeController
-      const picked = await utils.pickPublicInstance(settings.fetchInstances, selectedFrontend, {
+      const generation = await getSettingsGeneration()
+      if (signal.aborted) return
+      const picked = await utils.pickPublicInstance(source, selectedFrontend, {
         current,
+        excluded: currentInstance ? [currentInstance] : undefined,
         signal,
         probe: probeInstance,
       })
@@ -75,18 +110,13 @@
         autoPickError = browser.i18n.getMessage(picked.error)
         return
       }
-      let previous: string | undefined
-      await options.updateList(selectedFrontend, configured => {
-        const match = findInstance(current, configured)
-        previous = match ? configured[match.index] : undefined
-        return [...configured, picked.instance]
-      })
       await execute("switchInstance", {
         service: selectedService,
         frontend: selectedFrontend,
-        previousInstance: previous,
         preferredInstance: picked.instance,
+        addPreferredInstance: true,
         removeCurrent,
+        pickContext: { generation, source },
       })
     } catch (problem) {
       console.error(problem)
@@ -116,12 +146,27 @@
     }
   }
 
-  function switchService(service: string) {
-    return execute("switchInstance", { service })
+  async function copyOriginal() {
+    if (!redirectToOriginal) return
+    actionError = false
+    try {
+      await navigator.clipboard.writeText(redirectToOriginal)
+    } catch {
+      actionError = true
+    }
+  }
+
+  function closeOnEscape(event: KeyboardEvent) {
+    if (!openActions || event.key !== "Escape") return
+    event.preventDefault()
+    const trigger = document.querySelector<HTMLButtonElement>('button[data-service-actions][aria-expanded="true"]')
+    openActions = undefined
+    trigger?.focus()
   }
 </script>
 
 <svelte:document
+  onkeydown={closeOnEscape}
   onclick={event => {
     if (openActions && event.target instanceof Element && !event.target.closest("[data-service-actions]")) {
       openActions = undefined
@@ -146,132 +191,115 @@
   </button>
 </header>
 
-{#if redirect || (service && frontend) || redirectToOriginal || previousInstance}
-  <div class="actions">
-    {#if previousInstance}
-      <button
-        type="button"
-        class="interactive"
-        disabled={actionPending}
-        onclick={() => execute("switchInstance", previousInstance)}
-      >
-        <Label class="margin">{browser.i18n.getMessage("switchInstance")}</Label>
-        <SwitchInstanceIcon />
-      </button>
-    {/if}
-    {#if redirect}
-      <button type="button" class="interactive primary" disabled={actionPending} onclick={() => execute("redirect")}>
-        <Label class="margin">{browser.i18n.getMessage("redirect") || "Redirect"}</Label>
-        <RedirectIcon />
-      </button>
-    {/if}
-
-    {#if service && frontend}
-      {#if canSwitch}
-        <button type="button" class="interactive" disabled={actionPending} onclick={() => execute("switchInstance")}>
-          <Label class="margin">{browser.i18n.getMessage("switchInstance") || "Switch Instance"}</Label>
-          <SwitchInstanceIcon />
-        </button>
-        {#if savedInstance}
-          <button
-            type="button"
-            class="interactive"
-            disabled={actionPending}
-            onclick={() => execute("switchInstance", { service, frontend, removeCurrent: true })}
-          >
-            <Label class="margin">
-              {browser.i18n.getMessage("remove")}
-              +
-              {browser.i18n.getMessage("switchInstance") || "Switch Instance"}
-            </Label>
-            <SwitchInstanceIcon />
-          </button>
-        {/if}
-      {:else}
-        {#if savedInstance}
-          <button
-            type="button"
-            class="interactive"
-            disabled={autoPicking || actionPending}
-            onclick={() => autoPick(true)}
-          >
-            <Label class="margin">
-              {browser.i18n.getMessage("remove")}
-              +
-              {browser.i18n.getMessage("autoPickInstance") || "Auto Pick Instance"}
-            </Label>
-            <AutoPickIcon />
-          </button>
-        {/if}
-        <button type="button" class="interactive" disabled={autoPicking || actionPending} onclick={() => autoPick()}>
-          <Label class="margin">
-            {browser.i18n.getMessage("autoPickInstance") || "Auto Pick Instance"}
-          </Label>
-          <AutoPickIcon />
-        </button>
-      {/if}
-    {/if}
-
-    {#if redirectToOriginal}
-      <button
-        type="button"
-        class="interactive"
-        onclick={() => {
-          if (redirectToOriginal) {
-            void navigator.clipboard.writeText(redirectToOriginal).catch(() => {
-              actionError = true
-            })
-          }
-        }}
-      >
-        <Label class="margin">{browser.i18n.getMessage("copyOriginal") || "Copy Original"}</Label>
-        <CopyIcon />
-      </button>
-      <button type="button" class="interactive" disabled={actionPending} onclick={() => execute("reverse")}>
-        <Label class="margin">{browser.i18n.getMessage("redirectToOriginal") || "Redirect to Original"}</Label>
-        <RedirectToOriginalIcon />
-      </button>
-    {/if}
-
-    {#if autoPickError}
-      <p class="error" role="status">{autoPickError}</p>
-    {/if}
-    {#if actionError}
-      <p class="error" role="alert">{browser.i18n.getMessage("popupActionFailed")}</p>
-    {/if}
-  </div>
-{/if}
+{#snippet action(
+  label: string,
+  Icon: typeof RedirectIcon,
+  run: () => void | Promise<void>,
+  primary = false,
+  disabled = actionPending
+)}
+  <button type="button" class={["interactive", { primary }]} {disabled} onclick={run}>
+    <Icon />
+    <span>{label}</span>
+  </button>
+{/snippet}
 
 {#if service || pinned.length}
   <div class="service-list">
     {#if service}
       <section class="current-service">
-        <h2>{browser.i18n.getMessage("popupCurrentService") || "Current service"}</h2>
+        <h2>{browser.i18n.getMessage("popupCurrentService")}</h2>
         <Switch
           serviceKey={service}
           {settings}
           {dark}
-          {actionPending}
-          switchAvailable={canSwitch}
           actionsOpen={openActions === service}
           ontoggleactions={toggleActions}
-          onswitch={switchService}
-        />
+        >
+          {#snippet primaryActions()}
+            {#await redirectAvailability then redirect}
+              {#if redirect}
+                {@const label = redirect.requiresInstance
+                  ? browser.i18n.getMessage("chooseRedirectInstance")
+                  : manualFrontendName && !redirect.sameOrigin
+                    ? browser.i18n.getMessage("openInFrontend", manualFrontendName)
+                    : browser.i18n.getMessage("redirect")}
+                {@render action(label, RedirectIcon, () => execute("redirect"), true)}
+              {:else if canSwitch}
+                {@render action(
+                  browser.i18n.getMessage("switchInstance"),
+                  SwitchInstanceIcon,
+                  () => execute("switchInstance"),
+                  true
+                )}
+              {/if}
+              {#if redirectToOriginal}
+                {@render action(
+                  browser.i18n.getMessage("redirectToOriginal"),
+                  RedirectToOriginalIcon,
+                  () => execute("reverse"),
+                  !redirect && !canSwitch
+                )}
+              {:else if canAutoPick && !canSwitch && !redirect}
+                {@render action(
+                  browser.i18n.getMessage("autoPickInstance"),
+                  AutoPickIcon,
+                  () => autoPick(),
+                  true,
+                  autoPicking || actionPending
+                )}
+              {/if}
+            {/await}
+          {/snippet}
+          {#snippet moreActions()}
+            {#if redirectToOriginal}
+              {@render action(browser.i18n.getMessage("copyOriginal"), CopyIcon, copyOriginal)}
+              {#if canAutoPick && !canSwitch}
+                {@render action(
+                  browser.i18n.getMessage("autoPickInstance"),
+                  AutoPickIcon,
+                  () => autoPick(),
+                  false,
+                  autoPicking || actionPending
+                )}
+              {/if}
+            {/if}
+            {#if frontend && savedInstance && (canSwitch || canAutoPick)}
+              {@const replacement = browser.i18n.getMessage(canSwitch ? "switchInstance" : "autoPickInstance")}
+              {@render action(
+                browser.i18n.getMessage("remove") + " + " + replacement,
+                canSwitch ? SwitchInstanceIcon : AutoPickIcon,
+                () =>
+                  canSwitch ? execute("switchInstance", { service, frontend, removeCurrent: true }) : autoPick(true),
+                false,
+                autoPicking || actionPending
+              )}
+            {/if}
+          {/snippet}
+        </Switch>
+        {#if autoPicking || autoPickError}
+          <p class={{ error: !autoPicking }} role="status">
+            {autoPicking ? browser.i18n.getMessage("loading") : autoPickError}
+          </p>
+        {/if}
+        {#if actionError}
+          <p class="error" role="alert">{browser.i18n.getMessage("popupActionFailed")}</p>
+        {/if}
       </section>
     {/if}
     {#if pinned.length}
       <section class="pinned-services">
-        <h2>{browser.i18n.getMessage("services") || "Services"}</h2>
+        <h2>{browser.i18n.getMessage("services")}</h2>
         {#each pinned as serviceKey (serviceKey)}
-          <Switch
-            {serviceKey}
-            {settings}
-            {dark}
-            {actionPending}
-            actionsOpen={openActions === serviceKey}
-            ontoggleactions={toggleActions}
-            onswitch={switchService}
-          />
+          <div class="pinned-row">
+            <Switch
+              {serviceKey}
+              {settings}
+              {dark}
+              actionsOpen={openActions === serviceKey}
+              ontoggleactions={toggleActions}
+            />
+          </div>
         {/each}
       </section>
     {/if}
@@ -292,57 +320,47 @@
     margin: 0;
   }
 
-  .actions {
-    display: grid;
-    gap: 4px;
-    margin-block: 8px;
-  }
-
   .service-list {
     display: grid;
-    gap: 7px;
-    margin-block-start: 9px;
+    gap: 9px;
+    margin-block-start: 8px;
   }
 
   .service-list h2 {
-    margin: 3px 8px 1px;
-    padding-block: 4px 2px;
+    margin: 0 0 3px;
     color: var(--muted);
     font-size: 0.75rem;
     font-weight: 650;
   }
 
   .current-service {
-    border: 1px solid var(--border-color);
-    border-inline-start: 3px solid var(--accent-fill);
-    border-radius: 10px;
-    background: color-mix(in srgb, var(--bg-panel), var(--accent-fill) 7%);
-    padding-inline: 5px;
-    padding-block-end: 2px;
-  }
-
-  .pinned-services {
-    border: 1px solid var(--border-color);
     border-radius: 10px;
     background: var(--bg-panel);
-    padding-inline: 5px;
-    padding-block-end: 2px;
+    padding: 7px;
   }
 
-  .error {
-    color: var(--danger);
+  .pinned-row + .pinned-row {
+    border-block-start: 1px solid var(--border-color);
+  }
+
+  p {
+    color: var(--muted);
     margin: 4px;
     font-size: 0.85rem;
     line-height: 1.45;
   }
 
+  .error {
+    color: var(--danger);
+  }
+
   button {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 8px;
     width: 100%;
-    min-height: 38px;
+    min-block-size: 34px;
     padding: 6px 8px;
     border: 1px solid transparent;
     border-radius: 8px;
@@ -378,7 +396,7 @@
 
   @media (pointer: coarse) {
     button {
-      min-height: 44px;
+      min-block-size: 44px;
     }
     button.settings {
       inline-size: 44px;

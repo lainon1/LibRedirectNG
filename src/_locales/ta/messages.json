@@ -236,6 +236,9 @@
     "invalidExceptionUrl": {
         "message": "செல்லுபடியாகும் HTTP அல்லது HTTPS URL ஐ உள்ளிடவும்."
     },
+    "exceptionNavigationOnly": {
+        "message": "பக்கம் மற்றும் iframe வழிமாற்றுகளுக்கு மட்டுமே பொருந்தும்."
+    },
     "invalidExceptionRegex": {
         "message": "செல்லுபடியாகும் வழக்கமான கோவையை உள்ளிடவும்."
     },
@@ -244,6 +247,41 @@
     },
     "disableTwimg": {
         "message": "twimg.com ஐ வழிமாற்ற வேண்டாம்"
+    },
+    "openInFrontend": {
+        "message": "$FRONTEND$ இல் திற",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "ஒரு சேவையகத்தைத் தேர்ந்தெடு"
+    },
+    "serviceStatusActive": {
+        "message": "செயலில்"
+    },
+    "serviceStatusPrivate": {
+        "message": "தனிப்பட்ட தாவல்கள் மட்டும்"
+    },
+    "serviceStatusPending": {
+        "message": "நிலுவையில்"
+    },
+    "serviceStatusAttention": {
+        "message": "கவனம் தேவை"
+    },
+    "serviceOn": {
+        "message": "இயக்கம்"
+    },
+    "serviceOff": {
+        "message": "நிறுத்தம்"
+    },
+    "settingsAdvanced": {
+        "message": "மேம்பட்ட அமைப்புகள்"
+    },
+    "settingsSaving": {
+        "message": "சேமிக்கிறது…"
     },
     "settingsSaveFailed": {
         "message": "அமைப்புகளைச் சேமிக்க முடியவில்லை."

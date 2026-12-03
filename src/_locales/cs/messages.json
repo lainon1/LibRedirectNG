@@ -259,6 +259,9 @@
     "invalidExceptionUrl": {
         "message": "Zadejte platnou adresu URL s protokolem HTTP nebo HTTPS."
     },
+    "exceptionNavigationOnly": {
+        "message": "Platí pouze pro přesměrování stránek a prvků iframe."
+    },
     "invalidExceptionRegex": {
         "message": "Zadejte platný regulární výraz."
     },
@@ -267,6 +270,41 @@
     },
     "disableTwimg": {
         "message": "Nepřesměrovávat twimg.com"
+    },
+    "openInFrontend": {
+        "message": "Otevřít v $FRONTEND$",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "Vybrat instanci"
+    },
+    "serviceStatusActive": {
+        "message": "Aktivní"
+    },
+    "serviceStatusPrivate": {
+        "message": "Jen anonymní karty"
+    },
+    "serviceStatusPending": {
+        "message": "Čeká se"
+    },
+    "serviceStatusAttention": {
+        "message": "Vyžaduje pozornost"
+    },
+    "serviceOn": {
+        "message": "Zapnuto"
+    },
+    "serviceOff": {
+        "message": "Vypnuto"
+    },
+    "settingsAdvanced": {
+        "message": "Pokročilá nastavení"
+    },
+    "settingsSaving": {
+        "message": "Ukládání…"
     },
     "settingsSaveFailed": {
         "message": "Nastavení se nepodařilo uložit."

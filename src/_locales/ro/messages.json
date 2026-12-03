@@ -256,6 +256,9 @@
     "invalidExceptionUrl": {
         "message": "Introdu o adresă URL HTTP sau HTTPS validă."
     },
+    "exceptionNavigationOnly": {
+        "message": "Se aplică doar redirecționărilor de pagini și iframe-uri."
+    },
     "invalidExceptionRegex": {
         "message": "Introdu o expresie regulată validă."
     },
@@ -264,6 +267,41 @@
     },
     "disableTwimg": {
         "message": "Nu redirecționa twimg.com"
+    },
+    "openInFrontend": {
+        "message": "Deschide în $FRONTEND$",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "Alege o instanță"
+    },
+    "serviceStatusActive": {
+        "message": "Activ"
+    },
+    "serviceStatusPrivate": {
+        "message": "Doar file private"
+    },
+    "serviceStatusPending": {
+        "message": "În așteptare"
+    },
+    "serviceStatusAttention": {
+        "message": "Necesită atenție"
+    },
+    "serviceOn": {
+        "message": "Activ"
+    },
+    "serviceOff": {
+        "message": "Inactiv"
+    },
+    "settingsAdvanced": {
+        "message": "Setări avansate"
+    },
+    "settingsSaving": {
+        "message": "Se salvează…"
     },
     "settingsSaveFailed": {
         "message": "Setările nu au putut fi salvate."

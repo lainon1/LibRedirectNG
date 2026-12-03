@@ -26,23 +26,16 @@
 
 <style>
   :global(body) {
-    inline-size: 19rem;
-    margin: 0;
+    inline-size: 18rem;
+    max-inline-size: 100%;
+    margin: 0 auto;
     padding: 0;
     box-sizing: border-box;
     background-color: var(--bg-main);
   }
 
-  @media (pointer: coarse) and (max-width: 32rem) {
-    :global(body) {
-      inline-size: 100%;
-    }
-  }
-
   div {
-    font-weight: bold;
-    margin: 0;
-    padding: 10px 12px;
+    padding: 8px 10px;
     font-family: "Inter", sans-serif;
     font-size: 14px;
     background-color: var(--bg-main);

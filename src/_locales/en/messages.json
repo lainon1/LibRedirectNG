@@ -270,6 +270,9 @@
     "invalidExceptionUrl": {
         "message": "Enter a valid HTTP or HTTPS URL."
     },
+    "exceptionNavigationOnly": {
+        "message": "Applies only to page and iframe redirects."
+    },
     "invalidExceptionRegex": {
         "message": "Enter a valid regular expression."
     },
@@ -290,6 +293,41 @@
     },
     "disableTwimg": {
         "message": "Don't redirect twimg.com"
+    },
+    "openInFrontend": {
+        "message": "Open in $FRONTEND$",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "Choose an instance"
+    },
+    "serviceStatusActive": {
+        "message": "Active"
+    },
+    "serviceStatusPrivate": {
+        "message": "Private tabs only"
+    },
+    "serviceStatusPending": {
+        "message": "Pending"
+    },
+    "serviceStatusAttention": {
+        "message": "Needs attention"
+    },
+    "serviceOn": {
+        "message": "On"
+    },
+    "serviceOff": {
+        "message": "Off"
+    },
+    "settingsAdvanced": {
+        "message": "Advanced settings"
+    },
+    "settingsSaving": {
+        "message": "Saving…"
     },
     "settingsSaveFailed": {
         "message": "Could not save settings."

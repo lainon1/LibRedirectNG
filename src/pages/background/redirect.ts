@@ -3,37 +3,61 @@ import { localizePage } from "../i18n"
 
 const status = document.querySelector<HTMLParagraphElement>("#status")
 const open = document.querySelector<HTMLAnchorElement>("#open")
-if (!status || !open) throw new Error("Missing redirect controls")
+const retry = document.querySelector<HTMLButtonElement>("#retry")
+if (!status || !open || !retry) throw new Error("Missing redirect controls")
 
 localizePage()
-status.textContent = chrome.i18n.getMessage("redirecting")
 open.textContent = chrome.i18n.getMessage("openDestination")
+retry.textContent = chrome.i18n.getMessage("tryAgain")
+const message: NavigationMessage = { message: "resolveNavigation", routerId: crypto.randomUUID() }
+const request = (): Promise<NavigationResponse | undefined> => chrome.runtime.sendMessage(message)
+let pending = false
 
-const revealStatus = setTimeout(() => {
-  status.hidden = false
-}, 200)
-let failure: string | undefined
-
-try {
-  const message: NavigationMessage = { message: "resolveNavigation" }
-  const result: NavigationResponse | undefined = await chrome.runtime.sendMessage(message)
-  if (result?.url) {
-    status.hidden = true
-    const url = new URL(result.url)
-    if (!["http:", "https:", location.protocol].includes(url.protocol)) {
-      open.href = url.href
-      open.hidden = false
-    }
-    if (!result.requireClick) location.replace(url.href)
-  } else {
-    failure = chrome.i18n.getMessage(result?.blocked ? "redirectBlocked" : "redirectFailed")
-  }
-} catch {
-  failure = chrome.i18n.getMessage("redirectFailed")
-} finally {
-  clearTimeout(revealStatus)
-  if (failure) {
-    status.textContent = failure
-    status.hidden = false
-  }
+async function resolveRedirect(signal: AbortSignal) {
+  const result = await request().catch(() => ({ retryable: true }) as const)
+  if (signal.aborted) return
+  return !result || result.retryable ? request() : result
 }
+
+async function followRedirect() {
+  if (!status || !open || !retry || pending) return
+  pending = true
+  retry.hidden = true
+  open.hidden = true
+  status.hidden = true
+  status.textContent = chrome.i18n.getMessage("redirecting")
+  const revealStatus = setTimeout(() => {
+    status.hidden = false
+  }, 200)
+  const controller = new AbortController()
+  const deadline = Promise.withResolvers<undefined>()
+  const timeout = setTimeout(() => deadline.resolve(undefined), 10000)
+  let blocked = false
+  try {
+    const result = await Promise.race([resolveRedirect(controller.signal), deadline.promise])
+    if (result?.url) {
+      const url = new URL(result.url)
+      status.hidden = true
+      if (result.requireClick || !["http:", "https:", location.protocol].includes(url.protocol)) {
+        open.href = url.href
+        open.hidden = false
+      }
+      if (!result.requireClick) location.replace(url.href)
+      return
+    }
+    blocked = result?.blocked === true
+  } catch (error) {
+    console.debug("LibRedirectNG navigation failed", error)
+  } finally {
+    controller.abort()
+    clearTimeout(revealStatus)
+    clearTimeout(timeout)
+    pending = false
+  }
+  status.textContent = chrome.i18n.getMessage(blocked ? "redirectBlocked" : "redirectFailed")
+  status.hidden = false
+  retry.hidden = blocked
+}
+
+retry.addEventListener("click", () => void followRedirect())
+await followRedirect()

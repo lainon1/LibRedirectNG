@@ -259,6 +259,9 @@
     "invalidExceptionUrl": {
         "message": "Enigu validan retadreson HTTP aŭ HTTPS."
     },
+    "exceptionNavigationOnly": {
+        "message": "Validas nur por alidirektoj de paĝoj kaj enliniaj kadroj."
+    },
     "invalidExceptionRegex": {
         "message": "Enigu validan regulan esprimon."
     },
@@ -267,6 +270,41 @@
     },
     "disableTwimg": {
         "message": "Ne alidirekti twimg.com"
+    },
+    "openInFrontend": {
+        "message": "Malfermi en $FRONTEND$",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "Elekti instancon"
+    },
+    "serviceStatusActive": {
+        "message": "Aktiva"
+    },
+    "serviceStatusPrivate": {
+        "message": "Nur privataj langetoj"
+    },
+    "serviceStatusPending": {
+        "message": "Atendanta"
+    },
+    "serviceStatusAttention": {
+        "message": "Postulas atenton"
+    },
+    "serviceOn": {
+        "message": "Ŝaltita"
+    },
+    "serviceOff": {
+        "message": "Malŝaltita"
+    },
+    "settingsAdvanced": {
+        "message": "Altnivelaj agordoj"
+    },
+    "settingsSaving": {
+        "message": "Konservante…"
     },
     "settingsSaveFailed": {
         "message": "Ne eblis konservi la agordojn."

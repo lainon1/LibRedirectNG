@@ -12,7 +12,7 @@
       "src/**/*.css",
       "src/**/*.html",
       "src/**/*.json",
-      "!src/_locales/**"
+      "!src/_locales"
     ]
   },
   "formatter": {

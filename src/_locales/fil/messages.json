@@ -236,6 +236,9 @@
     "invalidExceptionUrl": {
         "message": "Maglagay ng wastong HTTP o HTTPS na URL."
     },
+    "exceptionNavigationOnly": {
+        "message": "Para lamang sa mga pag-redirect ng pahina at iframe."
+    },
     "invalidExceptionRegex": {
         "message": "Maglagay ng wastong regular expression."
     },
@@ -244,6 +247,41 @@
     },
     "disableTwimg": {
         "message": "Huwag i-redirect ang twimg.com"
+    },
+    "openInFrontend": {
+        "message": "Buksan sa $FRONTEND$",
+        "placeholders": {
+            "frontend": {
+                "content": "$1"
+            }
+        }
+    },
+    "chooseRedirectInstance": {
+        "message": "Pumili ng instance"
+    },
+    "serviceStatusActive": {
+        "message": "Aktibo"
+    },
+    "serviceStatusPrivate": {
+        "message": "Mga pribadong tab lang"
+    },
+    "serviceStatusPending": {
+        "message": "Naghihintay"
+    },
+    "serviceStatusAttention": {
+        "message": "Kailangang suriin"
+    },
+    "serviceOn": {
+        "message": "Naka-on"
+    },
+    "serviceOff": {
+        "message": "Naka-off"
+    },
+    "settingsAdvanced": {
+        "message": "Mga advanced na setting"
+    },
+    "settingsSaving": {
+        "message": "Sine-save…"
     },
     "settingsSaveFailed": {
         "message": "Hindi na-save ang mga setting."

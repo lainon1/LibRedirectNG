@@ -13,8 +13,7 @@
   section {
     min-inline-size: 0;
     padding: clamp(14px, 2.5vw, 22px);
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
+    border-radius: 10px;
     background: var(--bg-panel);
   }
 
