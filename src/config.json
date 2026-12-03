@@ -207,7 +207,7 @@
         }
       },
       "targets": ["^https?:\\/{2}music\\.youtube\\.com\\/"],
-      "name": "YT Music",
+      "name": "YouTube Music",
       "options": {
         "enabled": false,
         "redirectType": "main_frame",

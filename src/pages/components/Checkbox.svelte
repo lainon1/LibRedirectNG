@@ -32,7 +32,8 @@
       {...attributes}
       id={controlId}
       {checked}
-      disabled={disabled || saving}
+      {disabled}
+      aria-disabled={saving || attributes["aria-disabled"]}
       aria-busy={saving || undefined}
       type="checkbox"
       onchange={change}

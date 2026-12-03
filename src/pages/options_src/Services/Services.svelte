@@ -131,14 +131,14 @@
             : pending
               ? "serviceStatusPending"
               : "serviceStatusAttention"}
-  <div id="service-rule-status" class="rule-status" role={status === "saveFailed" ? "alert" : "status"}>
-    <span class={["status-chip", { active, warning }]}>{browser.i18n.getMessage(label)}</span>
-    {#if status === "saveFailed"}
-      <p class="status-detail">{view.saveError}</p>
-    {:else if status !== "saving" && status !== "disabled" && status !== "active" && status !== "incognito"}
-      <p class="status-detail">{browser.i18n.getMessage(ruleStatusDetails[status])}</p>
-    {/if}
-  </div>
+  <span class={["status-chip", { active, warning }]}>{browser.i18n.getMessage(label)}</span>
+  {#if status === "saveFailed"}
+    <p class="status-detail">{view.saveError}</p>
+  {:else if status !== "saving" && status !== "disabled" && status !== "active" && status !== "incognito"}
+    <p class={["status-detail", { "visually-hidden": pending }]}>
+      {browser.i18n.getMessage(ruleStatusDetails[status])}
+    </p>
+  {/if}
 {/snippet}
 
 <div class="sections">
@@ -153,11 +153,13 @@
           onsave={setEnabled}
         />
       {/key}
-      {#await ruleStatus}
-        {@render statusLine(localStatus ?? "checking")}
-      {:then reply}
-        {@render statusLine(localStatus ?? reply)}
-      {/await}
+      <div id="service-rule-status" class="rule-status" role="status">
+        {#await ruleStatus}
+          {@render statusLine(localStatus ?? "checking")}
+        {:then reply}
+          {@render statusLine(localStatus ?? reply)}
+        {/await}
+      </div>
     </div>
 
     <Row>
@@ -362,7 +364,7 @@
   .enable-setting {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
-    align-items: baseline;
+    align-items: center;
     column-gap: 10px;
     margin-block: 12px;
   }
@@ -431,6 +433,15 @@
 
   .status-detail {
     margin: 4px 0 0;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .selector {
