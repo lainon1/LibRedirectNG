@@ -119,6 +119,7 @@ export type ExceptionCoverage = {
 }
 
 export type InstancePickContext = { generation?: string; source: string }
+export type RedirectInstanceChoice = { frontend: string; instance: string }
 
 export interface InstanceSwitchRequest {
   service?: string
@@ -155,5 +156,6 @@ export type NavigationMessage =
       remove: readonly string[] | "all"
       pickContext?: InstancePickContext
     }
-  | { message: "reverse" | "redirect"; tabId: number; expectedUrl: string }
+  | { message: "reverse"; tabId: number; expectedUrl: string }
+  | { message: "redirect"; tabId: number; expectedUrl: string; instanceChoice?: RedirectInstanceChoice }
   | ({ message: "switchInstance"; tabId: number; expectedUrl: string } & InstanceSwitchRequest)

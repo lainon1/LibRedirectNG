@@ -146,6 +146,16 @@ export function canRedirect(url: URL, options: Settings, config: Config) {
   return !!plan && plan !== "CANCEL"
 }
 
+export function canChooseRedirectInstance(plan: ReturnType<typeof planRedirect>) {
+  return !!(
+    plan &&
+    plan !== "CANCEL" &&
+    plan.info?.instanceList &&
+    !plan.info.fixedInstance &&
+    !(plan.info.localhost && plan.localhost)
+  )
+}
+
 export function findServiceFrontend(url: URL, options: Settings | undefined, config: Config, onlyService?: string) {
   let best: { service: string; frontend: string; pathLength: number } | undefined
   for (const service of onlyService ? [onlyService] : Object.keys(config.services)) {
@@ -613,16 +623,20 @@ export function tabActions(url: URL, options: Settings, config: Config, previous
     const path = instancePath(url, previous.previousInstance)
     if (path && path.length < previousPathLimit(url, options, config, selection)) {
       const recovered = { service: previous.service, frontend: previous.frontend }
+      const candidates = instanceSwitchPlan(url, options, config, previous, recovered)?.candidates ?? []
       return {
-        canSwitch: !!instanceSwitchPlan(url, options, config, previous, recovered),
+        canSwitch: candidates.length > 0,
+        switchCandidates: candidates,
         original: originalUrl(url, options, config, recovered, path),
         selection: recovered,
         previous,
       }
     }
   }
+  const candidates = instanceSwitchPlan(url, options, config, {}, selection)?.candidates ?? []
   return {
-    canSwitch: !!instanceSwitchPlan(url, options, config, {}, selection),
+    canSwitch: candidates.length > 0,
+    switchCandidates: candidates,
     original: originalUrl(url, options, config, selection),
     selection,
   }

@@ -18,11 +18,12 @@ import {
   ruleRevision,
 } from "../../assets/javascripts/targets.ts"
 import {
+  canChooseRedirectInstance,
   findServiceFrontend,
   planRedirect,
   previousInstanceRequest,
 } from "../../assets/javascripts/service-selection.ts"
-import utils, { instanceUrl } from "../../assets/javascripts/utils.ts"
+import utils, { instancePath, instanceUrl } from "../../assets/javascripts/utils.ts"
 import services from "../../assets/javascripts/services.ts"
 import { registerInstanceProbes } from "./instance-probe.ts"
 import {
@@ -55,6 +56,7 @@ import type {
   NavigationMessage,
   NavigationResponse,
   RedirectAvailability,
+  RedirectInstanceChoice,
   RuleStatuses,
   RuleStatusSnapshot,
   Settings,
@@ -1405,10 +1407,28 @@ function navigationResult(url: URL | null, original: URL, options?: Settings, ma
   }
 }
 
-async function manualRedirectDestination(url: URL, incognito?: boolean) {
-  const [config, options] = await settings()
+async function manualRedirectDestination(url: URL, incognito?: boolean, choice?: RedirectInstanceChoice) {
+  const [config, snapshot] = await Promise.all([utils.getConfig(), activeSnapshot()])
+  let { settings: options } = snapshot
+  if (choice !== undefined) {
+    if (!isRecord(choice) || typeof choice.frontend !== "string" || typeof choice.instance !== "string") return
+    const { frontend, instance } = choice
+    const plan = planRedirect(url, "main_frame", null, incognito, true, options, config)
+    if (
+      !plan ||
+      plan === "CANCEL" ||
+      plan.frontend !== frontend ||
+      !canChooseRedirectInstance(plan) ||
+      !configuredInstances(options, frontend)?.includes(instance) ||
+      !(await hasConfiguredInstance(frontend, instance, snapshot.generation))
+    )
+      return
+    options = { ...options, priorityInstances: { ...options.priorityInstances, [frontend]: instance } }
+  }
   const result = await services.redirect(new URL(url), "main_frame", null, null, incognito, true, options, config)
-  if (result) return navigationResult(asUrl(result), url, options, true)
+  const destination = asUrl(result)
+  if (choice !== undefined && (!isWeb(destination) || instancePath(destination, choice.instance) === undefined)) return
+  return navigationResult(destination, url, options, true)
 }
 
 async function openOriginalFromNotice(sender: chrome.runtime.MessageSender, page: URL): Promise<NavigationResponse> {
@@ -1908,7 +1928,13 @@ async function restoreTabActionRules(
   }
 }
 
-async function handleAction(action: string, tab?: chrome.tabs.Tab, linkUrl?: string, pageUrl?: string) {
+async function handleAction(
+  action: string,
+  tab?: chrome.tabs.Tab,
+  linkUrl?: string,
+  pageUrl?: string,
+  instanceChoice?: RedirectInstanceChoice
+) {
   if (action === "settings") return chrome.runtime.openOptionsPage()
   const tabUrl = asUrl(tab?.url)
   const url = linkUrl ? asUrl(linkUrl) : tabUrl
@@ -1922,15 +1948,15 @@ async function handleAction(action: string, tab?: chrome.tabs.Tab, linkUrl?: str
   if (operation === "switchInstance") {
     return tab?.id === undefined ? false : switchTabInstance(tab.id, url.href)
   }
-  let destination
+  let destination: string | undefined
   if (operation === "reverse") {
     destination = navigationResult(asUrl(await services.reverse(url)), url)
   } else if (operation === "bypass") {
     destination = navigationResult(url, url)
-  } else if (operation === "redirect") {
+  } else if (operation === "redirect" && instanceChoice === undefined) {
     destination = await manualRedirectDestination(url, tab?.incognito)
   }
-  if (!destination) return false
+  if (!destination && instanceChoice === undefined) return false
   const newTab = action.endsWith("InNewTab")
   let remove: TabRuleUpdate["remove"] | undefined
   let add: RuleDraft[] | undefined
@@ -1960,11 +1986,15 @@ async function handleAction(action: string, tab?: chrome.tabs.Tab, linkUrl?: str
   }
   if (tab?.id === undefined) return
   const targetTab = tab.id
+  const { incognito } = tab
   const expectedUrl = newTab ? blank : (linkUrl ? (asUrl(pageUrl) ?? tabUrl) : tabUrl)?.href
   const navigate = async () => {
+    const target =
+      instanceChoice === undefined ? destination : await manualRedirectDestination(url, incognito, instanceChoice)
+    if (!target) return false
     if (expectedUrl && !(await tabStillMatches(targetTab, expectedUrl))) return false
     if (!remove) {
-      await chrome.tabs.update(targetTab, { url: destination })
+      await chrome.tabs.update(targetTab, { url: target })
       return true
     }
 
@@ -1983,17 +2013,17 @@ async function handleAction(action: string, tab?: chrome.tabs.Tab, linkUrl?: str
       }
       if (expectedUrl && !(await tabStillMatches(targetTab, expectedUrl))) return false
       const allowance = addedRules?.find(tracksTabNavigation)
-      if (allowance && isWeb(asUrl(destination))) {
+      if (allowance && isWeb(asUrl(target))) {
         previousTracked = previous.find(rule => rule.priority === allowance.priority)
         previousPending = previousTracked ? await readPendingTabNavigation(targetTab, previousTracked) : null
         // A second Bypass action must keep an already committed bypass in place.
         if (allowance.priority !== priority.bypass || !previousTracked || previousPending) {
-          await savePendingTabNavigation(targetTab, allowance, destination)
+          await savePendingTabNavigation(targetTab, allowance, target)
           newTracked = allowance
           if (expectedUrl && !(await tabStillMatches(targetTab, expectedUrl))) return false
         }
       }
-      await chrome.tabs.update(targetTab, { url: destination })
+      await chrome.tabs.update(targetTab, { url: target })
       navigated = true
       return true
     } finally {
@@ -2124,7 +2154,13 @@ chrome.runtime.onMessage.addListener((request: NavigationMessage | undefined, se
       result = chrome.tabs.get(request.tabId).then(async tab => ({
         ready:
           asUrl(tab.pendingUrl ?? tab.url)?.href === request.expectedUrl &&
-          (await handleAction(request.message, tab)) === true,
+          (await handleAction(
+            request.message,
+            tab,
+            undefined,
+            undefined,
+            request.message === "redirect" ? request.instanceChoice : undefined
+          )) === true,
       }))
     }
   }

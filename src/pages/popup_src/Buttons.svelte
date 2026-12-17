@@ -5,6 +5,7 @@
     NavigationMessage,
     PreviousInstance,
     RedirectAvailability,
+    RedirectInstanceChoice,
     Settings,
   } from "../../assets/javascripts/types.ts"
   import { getSettingsGeneration } from "../../assets/javascripts/settings.ts"
@@ -16,7 +17,8 @@
   import SwitchInstanceIcon from "../icons/SwitchInstanceIcon.svelte"
   import SettingsIcon from "../icons/SettingsIcon.svelte"
   import { onMount } from "svelte"
-  import { planRedirect, tabActions } from "../../assets/javascripts/service-selection.ts"
+  import { canChooseRedirectInstance, planRedirect, tabActions } from "../../assets/javascripts/service-selection.ts"
+  import Select from "../components/Select.svelte"
   import Switch from "./components/Switch.svelte"
   import AutoPickIcon from "../icons/AutoPickIcon.svelte"
   import { probeInstance } from "../instance-probe.ts"
@@ -44,6 +46,11 @@
     )
   )
   let manualFrontendName = $derived(manualPlan?.info?.name)
+  let redirectCandidates = $derived(
+    manualPlan && canChooseRedirectInstance(manualPlan)
+      ? [...new Set(configuredInstances(settings, manualPlan.frontend) ?? [])]
+      : []
+  )
   let redirectAvailability = $derived(
     url && tabId !== undefined && manualPlan ? checkRedirect(url.href, tabId) : undefined
   )
@@ -85,6 +92,12 @@
   let autoPickError = $state("")
   let actionPending = $state(false)
   let actionError = $state(false)
+  let chosenInstance = $state("")
+  type PopupAction =
+    | { message: "reverse" }
+    | { message: "redirect"; instanceChoice?: RedirectInstanceChoice }
+    | ({ message: "switchInstance" } & InstanceSwitchRequest)
+
   async function autoPick(removeCurrent = false) {
     if (!canAutoPick || !service || !frontend || !url || autoPicking || actionPending) return
     const selectedService = service
@@ -110,7 +123,8 @@
         autoPickError = browser.i18n.getMessage(picked.error)
         return
       }
-      await execute("switchInstance", {
+      await execute({
+        message: "switchInstance",
         service: selectedService,
         frontend: selectedFrontend,
         preferredInstance: picked.instance,
@@ -126,17 +140,16 @@
     }
   }
 
-  async function execute(action: "redirect" | "reverse" | "switchInstance", switchRequest?: InstanceSwitchRequest) {
+  async function execute(action: PopupAction) {
     if (!url || tabId === undefined || actionPending) return
     actionPending = true
     actionError = false
     try {
       const reply = await browser.runtime.sendMessage({
-        message: action,
+        ...action,
         tabId,
         expectedUrl: url.href,
-        ...switchRequest,
-      })
+      } satisfies NavigationMessage)
       if (reply?.ready) window.close()
       else actionError = true
     } catch {
@@ -204,6 +217,35 @@
   </button>
 {/snippet}
 
+{#snippet instancePicker(candidates: string[], open: (instance: string) => Promise<void>)}
+  <form
+    class="instance-picker"
+    onsubmit={event => {
+      event.preventDefault()
+      if (candidates.includes(chosenInstance)) void open(chosenInstance)
+    }}
+  >
+    <Select
+      aria-label={browser.i18n.getMessage("chooseRedirectInstance")}
+      values={[
+        { value: "", name: browser.i18n.getMessage("chooseRedirectInstance") },
+        ...candidates.map(instance => ({ value: instance, name: instance })),
+      ]}
+      bind:value={chosenInstance}
+      disabled={actionPending || autoPicking}
+      dir="ltr"
+    />
+    <button
+      type="submit"
+      class="interactive"
+      disabled={actionPending || autoPicking || !candidates.includes(chosenInstance)}
+    >
+      <RedirectIcon />
+      {browser.i18n.getMessage("openDestination")}
+    </button>
+  </form>
+{/snippet}
+
 {#if service || pinned.length}
   <div class="service-list">
     {#if service}
@@ -224,12 +266,12 @@
                   : manualFrontendName && !redirect.sameOrigin
                     ? browser.i18n.getMessage("openInFrontend", manualFrontendName)
                     : browser.i18n.getMessage("redirect")}
-                {@render action(label, RedirectIcon, () => execute("redirect"), true)}
+                {@render action(label, RedirectIcon, () => execute({ message: "redirect" }), true)}
               {:else if canSwitch}
                 {@render action(
                   browser.i18n.getMessage("switchInstance"),
                   SwitchInstanceIcon,
-                  () => execute("switchInstance"),
+                  () => execute({ message: "switchInstance" }),
                   true
                 )}
               {/if}
@@ -237,7 +279,7 @@
                 {@render action(
                   browser.i18n.getMessage("redirectToOriginal"),
                   RedirectToOriginalIcon,
-                  () => execute("reverse"),
+                  () => execute({ message: "reverse" }),
                   !redirect && !canSwitch
                 )}
               {:else if canAutoPick && !canSwitch && !redirect}
@@ -252,6 +294,20 @@
             {/await}
           {/snippet}
           {#snippet moreActions()}
+            {#if frontend && actions?.switchCandidates.length}
+              {@render instancePicker(actions.switchCandidates, preferredInstance =>
+                execute({ message: "switchInstance", service, frontend, preferredInstance })
+              )}
+            {:else if manualPlan && redirectCandidates.length}
+              {@const redirectFrontend = manualPlan.frontend}
+              {#await redirectAvailability then redirect}
+                {#if redirect && !redirect.requiresInstance}
+                  {@render instancePicker(redirectCandidates, instance =>
+                    execute({ message: "redirect", instanceChoice: { frontend: redirectFrontend, instance } })
+                  )}
+                {/if}
+              {/await}
+            {/if}
             {#if redirectToOriginal}
               {@render action(browser.i18n.getMessage("copyOriginal"), CopyIcon, copyOriginal)}
               {#if canAutoPick && !canSwitch}
@@ -270,7 +326,9 @@
                 browser.i18n.getMessage("remove") + " + " + replacement,
                 canSwitch ? SwitchInstanceIcon : AutoPickIcon,
                 () =>
-                  canSwitch ? execute("switchInstance", { service, frontend, removeCurrent: true }) : autoPick(true),
+                  canSwitch
+                    ? execute({ message: "switchInstance", service, frontend, removeCurrent: true })
+                    : autoPick(true),
                 false,
                 autoPicking || actionPending
               )}
@@ -352,6 +410,12 @@
 
   .error {
     color: var(--danger);
+  }
+
+  .instance-picker {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
   }
 
   button {

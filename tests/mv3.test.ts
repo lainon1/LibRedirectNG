@@ -4365,6 +4365,7 @@ describe("MV3 navigation", () => {
     const previousReads = reads.settings
     expect(services.tabActions(new URL("https://first.example/r/privacy"), options, config)).toEqual({
       canSwitch: true,
+      switchCandidates: ["https://second.example"],
       original: "https://reddit.com/r/privacy",
       selection: { service: "reddit", frontend: "redlib" },
     })
@@ -5548,6 +5549,66 @@ describe("MV3 navigation", () => {
       expect(attempts).toEqual([])
     } finally {
       globalThis.fetch = previous
+      mockChrome.tabs.get = getTab
+    }
+  })
+
+  test("opens the popup's chosen YouTube instance for one navigation", async () => {
+    const { readSettings } = await import("../src/assets/javascripts/settings.ts")
+    const defaultInstance = "https://default.example"
+    const chosen = "https://chosen.example/invidious"
+    const alternate = "https://alternate.example/mirror"
+    const source = "https://youtu.be/dQw4w9WgXcQ?si=tracking&t=10"
+    await changeOptions(options => {
+      serviceSettings(options, "youtube").frontend = "invidious"
+      options.invidious = [defaultInstance, chosen, alternate]
+      options.priorityInstances = { invidious: defaultInstance }
+    })
+    await ruleStatus()
+
+    const getTab = mockChrome.tabs.get
+    let currentUrl = source
+    mockChrome.tabs.get = async id => ({ id, url: currentUrl, incognito: false })
+    const popup = { id, url: `${extension}/pages/popup/index.html` }
+    type RedirectAction = Omit<Extract<NavigationMessage, { message: "redirect" }>, "tabId" | "expectedUrl">
+    const request = (
+      action: RedirectAction | { message: "switchInstance"; preferredInstance: string },
+      expectedUrl = currentUrl
+    ) =>
+      new Promise<NavigationReply>(resolve =>
+        extensionEvents.message.emit({ ...action, tabId, expectedUrl }, popup, resolve)
+      )
+    const redirect: RedirectAction = {
+      message: "redirect",
+      instanceChoice: { frontend: "invidious", instance: chosen },
+    }
+    const switchToAlternate = { message: "switchInstance", preferredInstance: alternate } as const
+    try {
+      const before = navigations.length
+      expect((await request(redirect, source + "#stale")).ready).toBe(false)
+      expect((await request({ ...redirect, instanceChoice: { frontend: "piped", instance: chosen } })).ready).toBe(
+        false
+      )
+      expect(navigations).toHaveLength(before)
+      const settings = await readSettings()
+      expect((await request(redirect)).ready).toBe(true)
+      const watch = "/watch?t=10&v=dQw4w9WgXcQ"
+      expect(navigations.at(-1)).toEqual({ id: tabId, url: chosen + watch })
+
+      currentUrl = chosen + watch + "#player"
+      expect((await request({ ...switchToAlternate, preferredInstance: chosen })).ready).toBe(false)
+      expect((await request(switchToAlternate)).ready).toBe(true)
+      expect(navigations.at(-1)).toEqual({ id: tabId, url: alternate + watch + "#player" })
+      expect(await readSettings()).toEqual(settings)
+
+      await changeOptions(options => {
+        options.invidious = [defaultInstance]
+      })
+      await ruleStatus()
+      currentUrl = source
+      expect((await request(redirect)).ready).toBe(false)
+      expect(navigations).toHaveLength(before + 2)
+    } finally {
       mockChrome.tabs.get = getTab
     }
   })
