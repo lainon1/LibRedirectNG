@@ -4732,7 +4732,7 @@ describe("MV3 navigation", () => {
     }
   })
 
-  test("routes SoundCloud embeds and exact map pins without resolving arbitrary URLs", async () => {
+  test("routes SoundCloud embeds without resolving arbitrary URLs", async () => {
     const config = await (await import("../src/assets/javascripts/utils.ts")).default.getConfig()
     const options = structuredClone(savedOptions())
     const redirect = (url: string, type: "main_frame" | "sub_frame" = "main_frame") =>
@@ -4754,12 +4754,18 @@ describe("MV3 navigation", () => {
     expect(await redirect(widget.href, "sub_frame")).toBeUndefined()
     options.tuboSoundcloud = ["https://tubo.example/base"]
     expect(await redirect("https://soundcloud.com/")).toBe("https://tubo.example/base/kiosk?serviceId=1")
+  })
 
+  test("preserves exact Google Maps pins in plain and percent-encoded data", async () => {
+    const config = await (await import("../src/assets/javascripts/utils.ts")).default.getConfig()
+    const options = structuredClone(savedOptions())
     serviceSettings(options, "maps").frontend = "osm"
     options.osm = ["https://osm.example"]
-    expect(await redirect("https://www.google.com/maps/place/Park/@51.5,-0.13,14z/data=!3d51.501!4d-0.124")).toBe(
-      "https://osm.example/?mlat=51.501&mlon=-0.124#map=14/51.501/-0.124"
-    )
+    for (const data of ["data=!3d51.501!4d-0.124", "data=%213d51.501%214d-0.124", "?data=%213d51.501%214d-0.124"]) {
+      const url = new URL(`https://www.google.com/maps/place/Park/@51.5,-0.13,14z/${data}`)
+      const destination = await services.redirect(url, "main_frame", null, null, false, true, options, config)
+      expect(destination).toBe("https://osm.example/?mlat=51.501&mlon=-0.124#map=14/51.501/-0.124")
+    }
   })
 
   test("adds opt-in frontends and preserves unsupported or unresolved links", async () => {
@@ -6052,6 +6058,17 @@ describe("MV3 navigation", () => {
     } finally {
       await replaceSettings(initial)
     }
+  })
+
+  test("redirects Gelbooru posts with the bundled default instances", async () => {
+    const config = await (await import("../src/assets/javascripts/utils.ts")).default.getConfig()
+    const options = await services.getDefaults()
+    const instances = ["https://gel.bloat.cat", "https://gel.nadeko.net"]
+    expect(options["gelbooru-go"]).toEqual(instances)
+    serviceSettings(options, "gelbooru").enabled = true
+    const url = new URL("https://gelbooru.com/index.php?page=post&s=view&id=123")
+    const destination = await services.redirect(url, "main_frame", null, null, false, false, options, config)
+    expect(instances.map(instance => `${instance}/post/123`)).toContain(destination ?? "")
   })
 
   test("removes the retired Tubo default from upgrades and backups and keeps custom instances", async () => {

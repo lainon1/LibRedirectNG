@@ -22,15 +22,20 @@ function mapCamera(url: URL) {
   return segment && decodeMapText(segment)
 }
 
+function googleMapData(url: URL) {
+  const queryData = url.searchParams.get("data")
+  if (queryData !== null) return queryData
+  const pathData = /\/data=([^/]+)/.exec(url.pathname)?.[1]
+  return pathData && decodeMapText(pathData)
+}
+
 export function hasUnsupportedGoogleMapView(url: URL) {
   const camera = mapCamera(url)
   // Street View and aerial links describe a camera instead of a map zoom level.
   if (camera && /^[^,]+,[^,]+,\d+(?:\.\d+)?[am](?:,|$)/.test(camera)) return true
 
   // A link can also select satellite imagery in its saved map data.
-  const pathData = /\/data=([^/]+)/.exec(url.pathname)?.[1]
-  const data = url.searchParams.get("data") ?? (pathData && decodeMapText(pathData))
-  return /!3m1!1e3(?:!|$)/.test(data ?? "")
+  return /!3m1!1e3(?:!|$)/.test(googleMapData(url) ?? "")
 }
 
 export function mapCentre(url: URL) {
@@ -51,9 +56,9 @@ export function isMapEmbed(url: URL) {
 
 export function googleMapPin(url: URL) {
   if (!url.pathname.includes("/place/")) return
-  const data = url.searchParams.get("data") ?? url.pathname
+  const data = googleMapData(url)
   // Place data encodes the pin separately from the camera's @lat,lon position.
-  const marker = /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)(?=!|\/|$)/.exec(data)
+  const marker = data && /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)(?=!|\/|$)/.exec(data)
   if (marker) return parseCoordinates(`${marker[1]},${marker[2]}`)
 }
 

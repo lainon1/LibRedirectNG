@@ -94,7 +94,7 @@ const defaultInstances: Readonly<Record<string, readonly string[]>> = {
   libreTranslate: ["https://libretranslate.com"],
   cryptPad: ["https://cryptpad.org"],
   phantom: ["https://phantom.kuuro.net"],
-  "gelbooru-Go": ["https://gel.bloat.cat", "https://gel.nadeko.net"],
+  "gelbooru-go": ["https://gel.bloat.cat", "https://gel.nadeko.net"],
   booruview: ["https://booruview.com"],
 }
 
