@@ -69,8 +69,9 @@
       <input type="search" dir="auto" aria-label={searchLabel} placeholder={searchLabel} bind:value={filter} />
       <ul>
         {#each visible as choice (choice.value)}
-          {@const enabled = (serviceSettings(settings, choice.value) ?? bundledConfig.services[choice.value].options)
-            .enabled}
+          {const enabled = $derived(
+            (serviceSettings(settings, choice.value) ?? bundledConfig.services[choice.value].options).enabled
+          )}
           <li>
             <a
               id={"service-link-" + choice.value}

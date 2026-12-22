@@ -81,6 +81,11 @@
           "instanceList": false,
           "url": "https://github.com/FreeTubeApp/FreeTube"
         },
+        "tubehaus": {
+          "name": "TubeHaus",
+          "desktopApp": true,
+          "url": "https://github.com/biolend83/tubehaus"
+        },
         "mpv": {
           "name": "mpv",
           "desktopApp": true,
@@ -352,6 +357,12 @@
           "targetExclusions": { "0": ["^https?://[^/?#]+/(?:r/[^/?#]+/)?commentstats(?:[/?#]|$)"] },
           "url": "https://github.com/redlib-org/redlib",
           "localhost": false
+        },
+        "freddit": {
+          "name": "Freddit",
+          "instanceList": true,
+          "excludeTargets": [1],
+          "url": "https://git.miningtcup.me/MiningTcup/freddit"
         },
         "downdoot": {
           "name": "Downdoot",

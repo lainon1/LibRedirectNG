@@ -1811,6 +1811,28 @@ describe("MV3 navigation", () => {
     }
   })
 
+  test("opens YouTube videos in TubeHaus through its desktop URL handler", async () => {
+    const initial = structuredClone(savedOptions())
+    try {
+      await changeOptions(options => {
+        Object.assign(serviceSettings(options, "youtube"), { enabled: true, frontend: "tubehaus" })
+      })
+      for (const url of [
+        "https://www.youtube.com/watch?t=15&si=track&v=abcdefghijk",
+        "https://www.youtube.com/shorts/abcdefghijk?t=15&si=track",
+        "https://www.youtube.com/live/abcdefghijk?t=15&si=track",
+        "https://www.youtu.be/abcdefghijk?t=15&si=track",
+      ]) {
+        expect(await route(url)).toEqual({ url: "tubehaus://www.youtube.com/watch?t=15&v=abcdefghijk" })
+      }
+      const malformed = "https://www.youtube.com/watch?v=invalid"
+      expect(await route(malformed)).toEqual({ url: malformed })
+    } finally {
+      await mockChrome.storage.local.set({ options: initial })
+      await ruleStatus()
+    }
+  })
+
   test("rejects a direct router visit without a browser-observed redirect", async () => {
     const attempt = (routerId: string) =>
       new Promise<NavigationReply>(resolve =>
@@ -4798,6 +4820,29 @@ describe("MV3 navigation", () => {
     expect(await redirect("https://x.com/example/status/123?s=20")).toBe("https://teapot.example/example/status/123")
     expect(await redirect("https://x.com/settings")).toBeUndefined()
     expect(await redirect("https://pbs.twimg.com/media/example.jpg")).toBeUndefined()
+  })
+
+  test("redirects Reddit posts to Freddit and restores their original URLs", async () => {
+    const { bundledConfig } = await import("../src/assets/javascripts/utils.ts")
+    const options = await services.getDefaults()
+    Object.assign(serviceSettings(options, "reddit"), { enabled: true, frontend: "freddit" })
+    const post = "/r/privacy/comments/abc123/example/?sort=new#reply"
+    const original = new URL(`https://reddit.com${post}`)
+    const expected = `https://freddit.miningtcup.me${post}`
+    const redirect = (url: URL) =>
+      services.redirect(url, "main_frame", null, null, false, false, options, bundledConfig)
+
+    expect(await redirect(original)).toBe(expected)
+    expect(services.tabActions(new URL(expected), options, bundledConfig).original).toBe(original.href)
+    expect(await redirect(new URL("https://i.redd.it/example.png"))).toBeUndefined()
+    expect(await redirect(new URL("https://redd.it/abc123"))).toBeUndefined()
+
+    const rule = rules.navigationRules(bundledConfig, options).find(draft => {
+      const { transform } = draft.action.redirect ?? {}
+      const { regexFilter } = draft.condition
+      return transform?.host === "freddit.miningtcup.me" && regexFilter && new RegExp(regexFilter).test(original.href)
+    })
+    expect(rule?.condition).toMatchObject({ resourceTypes: ["main_frame"], requestMethods: ["get"] })
   })
 
   test("keeps Medium's www alias out of author paths", async () => {

@@ -261,11 +261,13 @@
           {#snippet primaryActions()}
             {#await redirectAvailability then redirect}
               {#if redirect}
-                {@const label = redirect.requiresInstance
-                  ? browser.i18n.getMessage("chooseRedirectInstance")
-                  : manualFrontendName && !redirect.sameOrigin
-                    ? browser.i18n.getMessage("openInFrontend", manualFrontendName)
-                    : browser.i18n.getMessage("redirect")}
+                {const label = $derived(
+                  redirect.requiresInstance
+                    ? browser.i18n.getMessage("chooseRedirectInstance")
+                    : manualFrontendName && !redirect.sameOrigin
+                      ? browser.i18n.getMessage("openInFrontend", manualFrontendName)
+                      : browser.i18n.getMessage("redirect")
+                )}
                 {@render action(label, RedirectIcon, () => execute({ message: "redirect" }), true)}
               {:else if canSwitch}
                 {@render action(
@@ -299,7 +301,7 @@
                 execute({ message: "switchInstance", service, frontend, preferredInstance })
               )}
             {:else if manualPlan && redirectCandidates.length}
-              {@const redirectFrontend = manualPlan.frontend}
+              {const redirectFrontend = $derived(manualPlan.frontend)}
               {#await redirectAvailability then redirect}
                 {#if redirect && !redirect.requiresInstance}
                   {@render instancePicker(redirectCandidates, instance =>
@@ -321,7 +323,7 @@
               {/if}
             {/if}
             {#if frontend && savedInstance && (canSwitch || canAutoPick)}
-              {@const replacement = browser.i18n.getMessage(canSwitch ? "switchInstance" : "autoPickInstance")}
+              {const replacement = $derived(browser.i18n.getMessage(canSwitch ? "switchInstance" : "autoPickInstance"))}
               {@render action(
                 browser.i18n.getMessage("remove") + " + " + replacement,
                 canSwitch ? SwitchInstanceIcon : AutoPickIcon,

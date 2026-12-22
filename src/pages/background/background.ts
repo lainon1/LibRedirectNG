@@ -150,7 +150,7 @@ const profilePolicies: ("private" | "regular")[] = isGecko
   : [isIncognito ? "private" : "regular"]
 const asUrl = (value?: string | null) => (value ? URL.parse(value) : null)
 const isWeb = (url: URL | null): url is URL => url?.protocol === "https:" || url?.protocol === "http:"
-const appProtocols = new Set(["freetube:", "opentubex:", "yattee:", "geo:", "mpv:"])
+const appProtocols = new Set(["freetube:", "tubehaus:", "opentubex:", "yattee:", "geo:", "mpv:"])
 
 let pendingRuleUpdate: Promise<unknown> = Promise.resolve()
 function updateRules<T>(update: () => Promise<T>): Promise<T> {

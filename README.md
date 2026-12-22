@@ -68,6 +68,10 @@ star again or remove the saved instance to clear the preference.
 
 ## Desktop video handlers
 
+Choose **TubeHaus** in the YouTube service when your installed TubeHaus app
+registers the `tubehaus://` handler. LibRedirectNG supports watch links, Shorts,
+live videos, and `youtu.be` share links.
+
 In the YouTube service, choose **Custom desktop app** and enter the registered
 handler's URI template. The `{url}` placeholder is replaced with the encoded
 video URL. Choose **mpv** if your operating system has registered an

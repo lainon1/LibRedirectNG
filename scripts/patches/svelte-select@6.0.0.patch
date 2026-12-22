@@ -1,0 +1,93 @@
+diff --git a/package/Select.svelte b/package/Select.svelte
+--- a/package/Select.svelte
++++ b/package/Select.svelte
+@@ -1,6 +1,7 @@
+ <script lang="ts">
+     import { onDestroy, onMount, untrack } from 'svelte';
+     import type { Action } from 'svelte/action';
++    import { fromAction } from 'svelte/attachments';
+     import type { Snippet } from 'svelte';
+     import { offset, flip, shift } from 'svelte-floating-ui/dom';
+     import { createFloatingActions, type ComputeConfig } from 'svelte-floating-ui';
+@@ -891,24 +892,24 @@
+ <svelte:window onkeydown={handleKeyDown} />
+ 
+ <div
+-    class="svelte-select {containerClasses}"
+-    class:multi={multiple}
+-    class:disabled
+-    class:focused
+-    class:list-open={listOpen}
+-    class:show-chevron={showChevron}
+-    class:error={hasError}
++    class={['svelte-select', containerClasses, {
++        multi: multiple,
++        disabled,
++        focused,
++        'list-open': listOpen,
++        'show-chevron': showChevron,
++        error: hasError,
++    }]}
+     style={containerStyles}
+     onpointerup={handleContainerPointerUp}
+     bind:this={container}
+-    use:floatingRef
++    {@attach fromAction(floatingRef)}
+     role="none">
+     {#if listOpen}
+         <div
+-            use:floatingContent
++            {@attach fromAction(floatingContent)}
+             bind:this={listElement}
+-            class="svelte-select-list"
+-            class:prefloat
++            class={['svelte-select-list', { prefloat }]}
+             onscroll={handleListScroll}
+             onpointerup={preventDefaultStopPropagation}
+             onmousedown={preventDefaultStopPropagation}
+@@ -929,15 +930,16 @@
+                         tabindex="-1"
+                         role="none">
+                         <div
+-                            use:activeScroll={{ scroll: isItemActive(item, value, itemId), listDom }}
+-                            use:hoverScroll={{ scroll: scrollToHoverItem === i, listDom }}
+-                            class="item"
+-                            class:list-group-title={item.groupHeader}
+-                            class:active={isItemActive(item, value, itemId)}
+-                            class:first={isItemFirst(i)}
+-                            class:hover={hoverItemIndex === i}
+-                            class:group-item={item.groupItem}
+-                            class:not-selectable={item?.selectable === false}>
++                            {@attach fromAction(activeScroll, () => ({ scroll: isItemActive(item, value, itemId), listDom }))}
++                            {@attach fromAction(hoverScroll, () => ({ scroll: scrollToHoverItem === i, listDom }))}
++                            class={['item', {
++                                'list-group-title': item.groupHeader,
++                                active: isItemActive(item, value, itemId),
++                                first: isItemFirst(i),
++                                hover: hoverItemIndex === i,
++                                'group-item': item.groupItem,
++                                'not-selectable': item?.selectable === false,
++                            }]}>
+                             {#if itemSnippet}{@render itemSnippet({ item, index: i })}
+                             {:else}
+                                 {item?.[label]}
+@@ -973,9 +975,7 @@
+             {#if multiple}
+                 {#each value as item, i}
+                     <div
+-                        class="multi-item"
+-                        class:active={activeValue === i}
+-                        class:disabled
++                        class={['multi-item', { active: activeValue === i, disabled }]}
+                         onclick={(e) => {
+                             preventDefault(e);
+                             if (multiFullItemClearable) handleMultiItemClear(i);
+@@ -1006,7 +1006,7 @@
+                     </div>
+                 {/each}
+             {:else}
+-                <div class="selected-item" class:hide-selected-item={hideSelectedItem}>
++                <div class={['selected-item', { 'hide-selected-item': hideSelectedItem }]}>
+                     {#if selection}{@render selection({ selection: value })}
+                     {:else}
+                         {getLabel(value)}

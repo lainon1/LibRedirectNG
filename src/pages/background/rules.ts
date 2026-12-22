@@ -145,7 +145,16 @@ function targetExclusions(
 }
 
 const redditPostUrl = String.raw`^https?://(?:(?:www|old|np|new|amp)\.)?reddit\.com(/r/[a-zA-Z0-9_]+/comments/[a-z0-9]+(?:[/?#].*)?)$`
-const redditPathFrontends = new Set(["redlib", "libreddit", "downdoot", "kddit", "teddit", "eddrit", "ryomi"])
+const redditPathFrontends = new Set([
+  "redlib",
+  "libreddit",
+  "downdoot",
+  "kddit",
+  "teddit",
+  "eddrit",
+  "ryomi",
+  "freddit",
+])
 const redditShortlinkFrontends = new Set(["redlib", "libreddit", "downdoot", "kddit"])
 const youtubeWatchFrontends = new Set([
   "invidious",

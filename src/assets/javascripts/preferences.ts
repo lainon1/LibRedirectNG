@@ -22,6 +22,7 @@ const defaultInstances: Readonly<Record<string, readonly string[]>> = {
   proxiTok: ["https://proxitok.pabloferreiro.es"],
   offtiktok: ["https://www.offtiktok.com"],
   redlib: ["https://safereddit.com"],
+  freddit: ["https://freddit.miningtcup.me"],
   downdoot: ["https://downdoot.com"],
   eddrit: ["https://eddrit.com"],
   scribe: ["https://scribe.rip"],

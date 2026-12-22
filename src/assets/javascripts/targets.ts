@@ -105,7 +105,7 @@ export function serviceTargets(
 ) {
   const metadata = frontend ? definition.frontends[frontend] : undefined
   if (frontend === "customDesktopApp" && !settings?.desktopProtocol) return []
-  const desktopVideo = frontend === "mpv" || frontend === "customDesktopApp"
+  const desktopVideo = frontend === "tubehaus" || frontend === "mpv" || frontend === "customDesktopApp"
   const entries = desktopVideo ? desktopVideoTargets : (metadata?.targets ?? definition.targets)
   let targets = normalizedTargets.get(entries)
   if (!targets) {

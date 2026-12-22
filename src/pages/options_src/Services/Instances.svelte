@@ -348,10 +348,10 @@
 {/if}
 
 {#snippet instanceRow(instance: string, publicList: boolean)}
-  {@const address = instanceUrl(instance)}
-  {@const selected = selectedSet.has(instance)}
-  {@const isPreferred = preferred === instance}
-  {@const action = browser.i18n.getMessage(selected ? "removeInstance" : "addInstance")}
+  {const address = $derived(instanceUrl(instance))}
+  {const selected = $derived(selectedSet.has(instance))}
+  {const isPreferred = $derived(preferred === instance)}
+  {const action = $derived(browser.i18n.getMessage(selected ? "removeInstance" : "addInstance"))}
   <div class="instance-row">
     <div class="instance-info">
       <div class="instance-heading">
@@ -398,7 +398,7 @@
     </div>
     <div class="instance-row-actions">
       {#if !publicList}
-        {@const label = browser.i18n.getMessage("useInstanceByDefault", instance)}
+        {const label = $derived(browser.i18n.getMessage("useInstanceByDefault", instance))}
         <button
           type="button"
           class="add priority"

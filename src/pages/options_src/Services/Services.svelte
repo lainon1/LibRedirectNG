@@ -115,11 +115,11 @@
 </script>
 
 {#snippet statusLine(reply: StatusReply)}
-  {@const status = typeof reply === "object" ? (reply.status[selectedService] ?? "unavailable") : reply}
-  {@const pending = status === "checking" || status === "applying"}
-  {@const active = status === "active" || status === "incognito"}
-  {@const warning = !active && !pending && status !== "saving" && status !== "disabled"}
-  {@const label =
+  {const status = $derived(typeof reply === "object" ? (reply.status[selectedService] ?? "unavailable") : reply)}
+  {const pending = $derived(status === "checking" || status === "applying")}
+  {const active = $derived(status === "active" || status === "incognito")}
+  {const warning = $derived(!active && !pending && status !== "saving" && status !== "disabled")}
+  {const label = $derived(
     status === "active"
       ? "serviceStatusActive"
       : status === "incognito"
@@ -130,7 +130,8 @@
             ? "settingsSaving"
             : pending
               ? "serviceStatusPending"
-              : "serviceStatusAttention"}
+              : "serviceStatusAttention"
+  )}
   <span class={["status-chip", { active, warning }]}>{browser.i18n.getMessage(label)}</span>
   {#if status === "saveFailed"}
     <p class="status-detail">{view.saveError}</p>

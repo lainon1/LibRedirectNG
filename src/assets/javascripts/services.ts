@@ -407,6 +407,7 @@ function rewrite(
       }
     }
     case "ryomi":
+    case "freddit":
       return `${randomInstance}${url.pathname}${url.search}${url.hash}`
     case "kddit":
       if (redditImageHost.test(url.hostname)) return `${randomInstance}/proxy/${url.href}`
@@ -882,6 +883,14 @@ async function redirect(
     if (parent && regexArray(service, parent, config, options, frontend)) return
   }
   const youtube = serviceSettings(options, "youtube")
+  if (type === "main_frame" && frontend === "tubehaus") {
+    const id = url.pathname === "/watch" ? url.searchParams.get("v") : youtubePathVideoId(url)
+    if (!id || !/^[\w-]{11}$/.test(id)) return
+    const source = new URL(url)
+    setYoutubeWatchUrl(source, id)
+    source.searchParams.delete("si")
+    return `tubehaus://${source.hostname}${source.pathname}${source.search}${source.hash}`
+  }
   if (type === "main_frame" && frontend === "customDesktopApp") {
     return customDesktopDestination(url, youtube?.desktopProtocol)
   }
