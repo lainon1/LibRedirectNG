@@ -1,6 +1,7 @@
 *                text=auto eol=lf
 *.json           linguist-detectable
 *.ttf            binary
+*.woff2          binary
 *.png            binary
 *.webp           binary
 *.xml            linguist-detectable

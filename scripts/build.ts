@@ -1,5 +1,5 @@
-import { cp, lstat, mkdir, mkdtemp, rename, rm } from "node:fs/promises"
-import { basename, dirname, join, resolve, sep } from "node:path"
+import { chmod, cp, lstat, mkdir, mkdtemp, readdir, rename, rm, utimes } from "node:fs/promises"
+import { basename, dirname, join, relative, resolve, sep } from "node:path"
 import { compile, compileModule } from "svelte/compiler"
 
 export async function buildExtension(output: string, firefox: boolean) {
@@ -98,7 +98,8 @@ export async function buildExtension(output: string, firefox: boolean) {
     const css = join(output, "pages", page, "build", "bundle.css")
     const bundledCss = Bun.file(css)
     const importedStyles = (await bundledCss.exists()) ? await bundledCss.text() : ""
-    await Bun.write(css, [importedStyles, ...styles.values()].join("\n"))
+    const componentStyles = [...styles.keys()].sort().map(path => styles.get(path))
+    await Bun.write(css, [importedStyles, ...componentStyles].join("\n"))
   }
 }
 
@@ -106,11 +107,18 @@ export async function archiveExtension(directory: string, firefox: boolean) {
   const output = join(directory, "extension")
   await buildExtension(output, firefox)
   const archive = resolve(directory, "extension.zip")
+  const entries = await readdir(output, { recursive: true, withFileTypes: true })
+  const files = entries.filter(entry => entry.isFile()).map(entry => join(entry.parentPath, entry.name))
+  // Stable member order, timestamps and modes across checkouts of the same source.
+  const timestamp = new Date("2000-01-01T00:00:00Z")
+  await Promise.all(files.map(path => Promise.all([chmod(path, 0o644), utimes(path, timestamp, timestamp)])))
+
   // Info-ZIP can apply options from the user's environment before these arguments.
-  const env = { ...process.env }
+  const env: NodeJS.ProcessEnv = { ...process.env, TZ: "UTC" }
   delete env.ZIP
   delete env.ZIPOPT
-  const zip = Bun.spawn(["zip", "-q", "-X", "-r", archive, "."], { cwd: output, env, stderr: "inherit" })
+  const members = files.map(path => relative(output, path)).sort()
+  const zip = Bun.spawn(["zip", "-q", "-X", archive, "--", ...members], { cwd: output, env, stderr: "inherit" })
   if (await zip.exited) throw new Error("Could not create the extension ZIP")
   return archive
 }
