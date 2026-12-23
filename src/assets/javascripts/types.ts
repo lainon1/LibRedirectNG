@@ -10,7 +10,7 @@ export interface ServiceSettings {
   embedFrontend?: string
   unsupportedUrls?: UnsupportedUrls
   redirectOnlyInIncognito?: boolean
-  redirectGoogle?: boolean
+  redirectGoogle?: boolean | "www"
   desktopProtocol?: string
   openEmbedsInFreeTube?: boolean
   disableTwimg?: boolean
@@ -44,6 +44,7 @@ export interface ServiceDefinition {
   url: string
   imageType?: string
   embeddable?: boolean
+  mainFrameOnly?: boolean
   targets: (string | RouteTarget)[]
   frontends: Record<string, FrontendDefinition>
   options: ServiceSettings

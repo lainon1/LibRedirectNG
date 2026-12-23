@@ -780,6 +780,68 @@ describe("MV3 navigation", () => {
     }
   })
 
+  test("checks built-in rules for address-bar search redirects without intercepting embedded requests", async () => {
+    const google = "https://www.google.com/search?source=browser&q=two+words"
+    const bareGoogle = "https://google.com/search?q=two+words"
+    const bing = "https://www.bing.com/search?q=two+words"
+    const lens = "https://www.google.com/search?q=two+words&vsrid=example"
+    const virtualSearch = "https://search.libredirect.invalid/?q=two+words"
+    await changeOptions(options => {
+      serviceSettings(options, "search").enabled = true
+      options.searxng = ["https://search.example"]
+    })
+
+    const setMode = async (value: boolean | string) => {
+      const reply = await optionsRequest({
+        message: "saveRuleSetting",
+        section: "search",
+        field: "redirectGoogle",
+        value,
+      })
+      await ruleStatus()
+      return reply
+    }
+    const matchingRules = async (url: string) =>
+      (await dynamic.get()).filter(rule => new RegExp(rule.condition.regexFilter ?? "(?!)").test(url))
+    const redirects = async (url: string) => (await matchingRules(url)).filter(rule => rule.action.type === "redirect")
+    const destination = { url: "https://search.example/?q=two+words" }
+
+    expect((await setMode(true)).valid).toBe(true)
+    for (const url of [google, bareGoogle, bing]) {
+      const installed = await redirects(url)
+      expect(installed).toHaveLength(1)
+      expect(installed[0].condition.resourceTypes).toEqual(["main_frame"])
+      expect(await route(url)).toEqual(destination)
+    }
+    expect(await route(google, { frameId: 7 })).toEqual({ url: google })
+
+    expect((await setMode("invalid")).valid).toBe(false)
+    expect((await setMode("www")).valid).toBe(true)
+    const installed = await redirects(google)
+    expect(installed).toHaveLength(1)
+    expect(installed[0].condition.resourceTypes).toEqual(["main_frame"])
+    expect((await matchingRules(lens)).some(rule => rule.action.type === "allow")).toBe(true)
+    expect(await route(google)).toEqual(destination)
+    expect(await route(lens)).toEqual({ url: lens })
+    expect(await route(virtualSearch)).toEqual(destination)
+    for (const url of [
+      bareGoogle,
+      bing,
+      "https://www.google.co.uk/search?q=two+words",
+      "https://www.google.com.example/search?q=two+words",
+      "https://www.google.com/search?client=example",
+      "https://www.google.com/",
+      "https://www.google.com/pagead/managed/js/activeview/current/osd.js",
+    ]) {
+      expect(await redirects(url)).toEqual([])
+      expect(await route(url)).toEqual({ url })
+    }
+
+    expect((await setMode(false)).valid).toBe(true)
+    expect(await redirects(google)).toEqual([])
+    expect(await route(virtualSearch)).toEqual(destination)
+  })
+
   test("checks built-in rules for every service, frontend and redirect mode", async () => {
     const config = await (await import("../src/assets/javascripts/utils.ts")).default.getConfig()
     const defaults = await services.getDefaults()
@@ -6102,6 +6164,20 @@ describe("MV3 navigation", () => {
       }
     } finally {
       await replaceSettings(initial)
+    }
+  })
+
+  test("restores old and new Google search redirect preferences from backups", async () => {
+    const initial = savedOptions()
+    const exported = await services.getDefaults()
+    try {
+      for (const mode of [false, true, "www"] as const) {
+        serviceSettings(exported, "search").redirectGoogle = mode
+        await services.processUpdate(JSON.parse(JSON.stringify(exported)))
+        expect(serviceSettings(savedOptions(), "search").redirectGoogle).toBe(mode)
+      }
+    } finally {
+      await replaceTestSettings(initial)
     }
   })
 

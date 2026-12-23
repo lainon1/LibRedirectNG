@@ -309,6 +309,7 @@ export function navigationRules(config: Config, options: Settings, scope: RuleSc
     if (!settings) continue
     const redirectType = effectiveRedirectType(definition, settings)
     for (const type of frameTypes) {
+      if (definition.mainFrameOnly && type !== ResourceType.MAIN_FRAME) continue
       if (
         definition.embeddable &&
         redirectType !== "both" &&
@@ -618,6 +619,7 @@ export function imageRules(config: Config, options: Settings, scope: RuleScope =
   const basePriority = rulePriority(scope)
   const resourceTypes = [ResourceType.IMAGE]
   for (const [name, service] of Object.entries(config.services)) {
+    if (service.mainFrameOnly) continue
     const settings = scopedService(options, name, scope)
     if (!settings) continue
     const frontend = selectedFrontend(settings, "image", service)

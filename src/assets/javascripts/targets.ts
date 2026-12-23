@@ -13,6 +13,8 @@ import type {
 
 const patterns = new Map<string, RegExp>()
 const normalizedTargets = new WeakMap<ServiceDefinition["targets"], { index: number; target: RouteTarget }[]>()
+const googleSearchTargetIndex = 2
+const googleWwwSearchPattern = String.raw`^https?://www\.google\.com/search\?(?:[^&#]*&)*q=`
 export const twitterImageHost = "pbs.twimg.com"
 export const booruViewMediaOrigin = "https://media.booruview.com"
 export const twitterTrackingParams = ["ref_src", "ref_url", "s", "t"] as const
@@ -116,7 +118,15 @@ export function serviceTargets(
     normalizedTargets.set(entries, targets)
   }
   if (!frontend) return targets
-  const excluded = service === "search" && settings?.redirectGoogle ? undefined : metadata?.excludeTargets
+  const googleMode = service === "search" ? settings?.redirectGoogle : undefined
+  if (googleMode === "www") {
+    return targets.flatMap(entry => {
+      if (entry.index === googleSearchTargetIndex)
+        return [{ ...entry, target: { ...entry.target, pattern: googleWwwSearchPattern } }]
+      return metadata?.excludeTargets?.includes(entry.index) ? [] : [entry]
+    })
+  }
+  const excluded = googleMode === true ? undefined : metadata?.excludeTargets
   const disableTwimg = service === "twitter" && settings?.disableTwimg
   if (excluded?.length || disableTwimg) {
     targets = targets.filter(

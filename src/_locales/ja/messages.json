@@ -148,6 +148,9 @@
     "embedFrontend": {
         "message": "埋め込みフロントエンド"
     },
+    "searchSiteRedirects": {
+        "message": "検索サイトのリダイレクト"
+    },
     "redirectGoogle": {
         "message": "Google と Bing をリダイレクト"
     },

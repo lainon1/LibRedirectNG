@@ -386,6 +386,9 @@
     "autoPickInstance": {
         "message": "इंस्टेंस अपने आप चुनें"
     },
+    "searchSiteRedirects": {
+        "message": "खोज साइटों का पुनर्निर्देशन"
+    },
     "redirectGoogle": {
         "message": "Google और Bing रीडायरेक्ट करें"
     },

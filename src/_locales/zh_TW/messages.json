@@ -148,6 +148,9 @@
     "embedFrontend": {
         "message": "嵌入前端"
     },
+    "searchSiteRedirects": {
+        "message": "搜尋網站重新導向"
+    },
     "redirectGoogle": {
         "message": "重新導向 Google 和 Bing"
     },

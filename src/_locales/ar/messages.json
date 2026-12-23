@@ -146,6 +146,9 @@
     "autoPickInstance": {
         "message": "اختر النُسخ تلقائيًا"
     },
+    "searchSiteRedirects": {
+        "message": "إعادة توجيه مواقع البحث"
+    },
     "redirectGoogle": {
         "message": "إعادة توجيه Google وBing"
     },

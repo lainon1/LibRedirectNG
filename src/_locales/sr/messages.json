@@ -145,6 +145,9 @@
     "autoPickInstance": {
         "message": "Одаберите аутоматски инстанцу"
     },
+    "searchSiteRedirects": {
+        "message": "Преусмеравање претраживача"
+    },
     "redirectGoogle": {
         "message": "Преусмери Google и Bing"
     },

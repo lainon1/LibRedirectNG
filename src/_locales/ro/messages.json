@@ -142,6 +142,9 @@
     "redirect": {
         "message": "Redirecționează"
     },
+    "searchSiteRedirects": {
+        "message": "Redirecționarea motoarelor de căutare"
+    },
     "redirectGoogle": {
         "message": "Redirecționează Google și Bing"
     },

@@ -107,6 +107,9 @@
     "autoPickInstance": {
         "message": "گزینش خودکار نمونه"
     },
+    "searchSiteRedirects": {
+        "message": "تغییر مسیر سایت‌های جست‌وجو"
+    },
     "redirectGoogle": {
         "message": "تغییر مسیر Google و Bing"
     },

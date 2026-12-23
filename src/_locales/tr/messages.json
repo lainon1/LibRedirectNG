@@ -142,6 +142,9 @@
     "redirect": {
         "message": "Yönlendir"
     },
+    "searchSiteRedirects": {
+        "message": "Arama sitesi yönlendirmeleri"
+    },
     "redirectGoogle": {
         "message": "Google ve Bing’i yönlendir"
     },

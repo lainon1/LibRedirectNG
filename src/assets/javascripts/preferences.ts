@@ -207,6 +207,9 @@ function normalizeSettings(input: unknown, defaults: Settings, config: Config, i
         case "unsupportedUrls":
           valid = value === "bypass" || value === "block"
           break
+        case "redirectGoogle":
+          valid = typeof value === "boolean" || value === "www"
+          break
         case "desktopProtocol":
           valid = typeof value === "string" && (value === "" || !!customDesktopProtocol(value))
           break

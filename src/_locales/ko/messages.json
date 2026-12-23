@@ -412,6 +412,9 @@
     "autoPickInstance": {
         "message": "인스턴스 자동 선택"
     },
+    "searchSiteRedirects": {
+        "message": "검색 사이트 리디렉션"
+    },
     "redirectGoogle": {
         "message": "Google 및 Bing 리디렉션"
     },

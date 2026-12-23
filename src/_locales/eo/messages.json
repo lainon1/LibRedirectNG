@@ -145,6 +145,9 @@
     "autoPickInstance": {
         "message": "Aŭtomate elekti servilon"
     },
+    "searchSiteRedirects": {
+        "message": "Alidirektoj de serĉiloj"
+    },
     "redirectGoogle": {
         "message": "Alidirekti Google kaj Bing"
     },

@@ -142,6 +142,9 @@
     "redirect": {
         "message": "Перенаправить"
     },
+    "searchSiteRedirects": {
+        "message": "Перенаправление поисковых сайтов"
+    },
     "redirectGoogle": {
         "message": "Перенаправлять Google и Bing"
     },

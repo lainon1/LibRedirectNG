@@ -84,6 +84,11 @@ For YouTube embeds, choose **Both** or **Only Embedded** and enable
 SoundCloud embeds require a SoundCloak instance that serves `/w/player`.
 For Teapot, add your own instance in the 𝕏 settings.
 
+In **Services → Search**, enable the service and set **Search site redirects** to
+**www.google.com** to redirect Google search results opened in the tab.
+**Redirect Google & Bing** covers both search engines. These settings apply
+to top-level pages.
+
 ## Privacy Policy
 
 - LibRedirectNG does not collect telemetry.

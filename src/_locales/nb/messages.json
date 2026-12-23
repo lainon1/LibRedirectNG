@@ -412,6 +412,9 @@
     "autoPickInstance": {
         "message": "Velg instans automatisk"
     },
+    "searchSiteRedirects": {
+        "message": "Omdirigering av søkesider"
+    },
     "redirectGoogle": {
         "message": "Videresend Google og Bing"
     },

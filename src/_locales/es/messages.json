@@ -154,6 +154,9 @@
     "autoPickInstance": {
         "message": "Selección automática de instancias"
     },
+    "searchSiteRedirects": {
+        "message": "Redirección de buscadores"
+    },
     "redirectGoogle": {
         "message": "Redirigir Google y Bing"
     },

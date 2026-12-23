@@ -148,6 +148,9 @@
     "searchService": {
         "message": "Služba vyhledávání"
     },
+    "searchSiteRedirects": {
+        "message": "Přesměrování vyhledávačů"
+    },
     "redirectGoogle": {
         "message": "Přesměrovat Google a Bing"
     },

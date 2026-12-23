@@ -148,6 +148,9 @@
     "autoPickInstance": {
         "message": "自动挑选实例"
     },
+    "searchSiteRedirects": {
+        "message": "搜索网站重定向"
+    },
     "redirectGoogle": {
         "message": "重定向 Google 和 Bing"
     },

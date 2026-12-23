@@ -46,6 +46,7 @@
     Object.entries(serviceConf.frontends).map(([value, frontend]) => ({ value, label: frontend.name }))
   )
   let frontendChoice = $derived(frontendChoices.find(item => item.value === serviceOptions.frontend) ?? null)
+  const searchSiteLabel = browser.i18n.getMessage("searchSiteRedirects")
   const viewportPadding = 8
   const selectorPosition: Partial<ComputePositionConfig> = {
     strategy: "fixed",
@@ -270,10 +271,16 @@
 
     {#if selectedService === "search"}
       <Row>
-        <Checkbox
-          label={browser.i18n.getMessage("redirectGoogle") || "Redirect Google & Bing"}
-          checked={serviceOptions.redirectGoogle}
-          onsave={checked => options.save(selectedService, checked, "redirectGoogle")}
+        <Label>{searchSiteLabel}</Label>
+        <Select
+          aria-label={searchSiteLabel}
+          value={String(serviceOptions.redirectGoogle ?? false)}
+          onsave={value => options.save("search", value === "www" ? value : value === "true", "redirectGoogle")}
+          values={[
+            { value: "false", name: browser.i18n.getMessage("serviceOff") },
+            { value: "www", name: "www.google.com" },
+            { value: "true", name: browser.i18n.getMessage("redirectGoogle") },
+          ]}
         />
       </Row>
       <Row>

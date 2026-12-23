@@ -412,6 +412,9 @@
     "autoPickInstance": {
         "message": "Tự động chọn máy chủ"
     },
+    "searchSiteRedirects": {
+        "message": "Chuyển hướng trang tìm kiếm"
+    },
     "redirectGoogle": {
         "message": "Chuyển hướng Google và Bing"
     },

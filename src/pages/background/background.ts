@@ -734,7 +734,8 @@ async function saveRuleSetting(section: string, value: string | boolean | null, 
     const twitterImageSetting = section === "twitter" && field === "disableTwimg"
     if (!twitterImageSetting && !Object.hasOwn(definition.options, field)) return { valid: false }
     const defaultValue = twitterImageSetting ? false : definition.options[field as keyof typeof definition.options]
-    if (defaultValue === undefined || typeof value !== typeof defaultValue) return { valid: false }
+    const googleWwwOnly = field === "redirectGoogle" && value === "www"
+    if (defaultValue === undefined || (!googleWwwOnly && typeof value !== typeof defaultValue)) return { valid: false }
     if (field === "frontend" && (typeof value !== "string" || !Object.hasOwn(definition.frontends, value))) {
       return { valid: false }
     }

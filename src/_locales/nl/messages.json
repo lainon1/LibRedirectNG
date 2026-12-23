@@ -145,6 +145,9 @@
     "autoPickInstance": {
         "message": "Automatisch instantie kiezen"
     },
+    "searchSiteRedirects": {
+        "message": "Zoekmachines omleiden"
+    },
     "redirectGoogle": {
         "message": "Google en Bing doorverwijzen"
     },

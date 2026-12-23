@@ -1281,6 +1281,7 @@
       ],
       "name": "Search",
       "nameMessage": "serviceNameSearch",
+      "mainFrameOnly": true,
       "options": {
         "enabled": false,
         "frontend": "searxng",

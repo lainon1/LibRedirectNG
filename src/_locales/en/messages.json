@@ -276,6 +276,9 @@
     "invalidExceptionRegex": {
         "message": "Enter a valid regular expression."
     },
+    "searchSiteRedirects": {
+        "message": "Search site redirects"
+    },
     "redirectGoogle": {
         "message": "Redirect Google & Bing"
     },

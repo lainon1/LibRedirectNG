@@ -116,6 +116,9 @@
     "autoPickInstance": {
         "message": "Awtomatikong piliin ang Instansya"
     },
+    "searchSiteRedirects": {
+        "message": "Pag-redirect ng mga site ng paghahanap"
+    },
     "redirectGoogle": {
         "message": "I-redirect ang Google at Bing"
     },

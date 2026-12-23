@@ -412,6 +412,9 @@
     "autoPickInstance": {
         "message": "Pilih instans kanthi otomatis"
     },
+    "searchSiteRedirects": {
+        "message": "Pangalihan situs panelusuran"
+    },
     "redirectGoogle": {
         "message": "Alihaké Google lan Bing"
     },

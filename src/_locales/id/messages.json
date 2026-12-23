@@ -145,6 +145,9 @@
     "autoPickInstance": {
         "message": "Pilih Server Otomatis"
     },
+    "searchSiteRedirects": {
+        "message": "Pengalihan situs pencarian"
+    },
     "redirectGoogle": {
         "message": "Alihkan Google dan Bing"
     },

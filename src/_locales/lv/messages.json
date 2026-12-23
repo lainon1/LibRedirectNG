@@ -104,6 +104,9 @@
     "pingInstances": {
         "message": "Pārbaudīt servera instanču pieejamību"
     },
+    "searchSiteRedirects": {
+        "message": "Meklētājprogrammu pāradresācija"
+    },
     "redirectGoogle": {
         "message": "Novirzīt Google un Bing"
     },

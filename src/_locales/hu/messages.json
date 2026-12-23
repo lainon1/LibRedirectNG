@@ -113,6 +113,9 @@
     "autoPickInstance": {
         "message": "Példány automatikus kiválasztása"
     },
+    "searchSiteRedirects": {
+        "message": "Keresőoldalak átirányítása"
+    },
     "redirectGoogle": {
         "message": "A Google és a Bing átirányítása"
     },

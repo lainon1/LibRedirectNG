@@ -145,6 +145,9 @@
     "autoPickInstance": {
         "message": "Automaattisesti valitse instanssi"
     },
+    "searchSiteRedirects": {
+        "message": "Hakukoneiden uudelleenohjaus"
+    },
     "redirectGoogle": {
         "message": "Uudelleenohjaa Google ja Bing"
     },

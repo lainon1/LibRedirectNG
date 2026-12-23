@@ -276,6 +276,9 @@
     "invalidExceptionRegex": {
         "message": "Ange ett giltigt reguljärt uttryck."
     },
+    "searchSiteRedirects": {
+        "message": "Omdirigering av söksidor"
+    },
     "redirectGoogle": {
         "message": "Omdirigera Google och Bing"
     },

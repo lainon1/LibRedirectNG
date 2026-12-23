@@ -145,6 +145,9 @@
     "autoPickInstance": {
         "message": "স্বয়ংক্রিয়ভাবে নির্বাচন করো"
     },
+    "searchSiteRedirects": {
+        "message": "অনুসন্ধান সাইট পুনর্নির্দেশ"
+    },
     "redirectGoogle": {
         "message": "Google ও Bing পুনর্নির্দেশ করো"
     },

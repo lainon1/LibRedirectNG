@@ -116,6 +116,7 @@ export function planRedirect(
 ) {
   if (!force && options.redirectOnlyInIncognito && !incognito) return
   for (const [service, definition] of Object.entries(config.services)) {
+    if (definition.mainFrameOnly && type !== "main_frame") continue
     const settings = serviceSettings(options, service)
     if (!settings || (!force && (!settings.enabled || (settings.redirectOnlyInIncognito && !incognito)))) continue
     const frontend = selectedFrontend(settings, type, definition)
