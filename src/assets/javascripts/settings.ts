@@ -452,8 +452,8 @@ export async function removedInstances(origin: string): Promise<Record<string, s
   if (!keys.length) return results
   const stored = await storage.get([generationKey, ...keys])
   for (const [frontend, instance] of removedInstanceEntries(stored)) {
-    const instances = (results[frontend] ??= [])
-    instances.push(instance)
+    results[frontend] ??= []
+    results[frontend].push(instance)
   }
   return results
 }

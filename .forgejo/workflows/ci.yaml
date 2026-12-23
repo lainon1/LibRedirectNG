@@ -37,7 +37,7 @@ jobs:
           echo "$bun_dir/bun-linux-x64" >> "$GITHUB_PATH"
       - run: bun install --frozen-lockfile
       - run: bun run format:check
-      - run: bun run lint:svelte
+      - run: bun lint
       - run: bun run check
       - run: bun test
       - run: bun run test:rules

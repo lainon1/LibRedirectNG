@@ -18,9 +18,13 @@ bun install --frozen-lockfile
 bun test
 bun run check
 bun run check:ts
-bun run lint:svelte
+bun lint
 bun run format:check
 ```
+
+Edit translations in `src/_locales/<locale>/messages.json` and keep translator
+notes there. The options, popup, and notice pages keep their HTML and Svelte
+sources together in `src/pages/`.
 
 For changes to redirect rules, run `bun run test:rules` with a C++ compiler
 and the RE2 development library installed. Cover the affected URL shapes

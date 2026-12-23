@@ -13,7 +13,8 @@ type WidgetApi = {
 // code in the embedded browsing context.
 ;(() => {
   const page = window as Window & { twttr?: WidgetApi }
-  const api = (page.twttr ??= {})
+  page.twttr ??= {}
+  const api = page.twttr
   if (api.widgets) {
     api.widgets.load?.()
     return

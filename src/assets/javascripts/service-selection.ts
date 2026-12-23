@@ -506,12 +506,12 @@ export function originalUrl(
       return
     }
     case "gelbooru": {
-      if (frontend != "gelbooru-go") return
+      if (frontend !== "gelbooru-go") return
       const base = `${config.services[service].url}/index.php`
       const post = /^\/post\/(\d+)/.exec(url.pathname)
       if (post) return `${base}?page=post&s=view&id=${post[1]}`
       const wikiId = parseInt(url.searchParams.get("id") ?? "", 10)
-      if (url.pathname == "/wiki" && wikiId > 0) return `${base}?page=wiki&s=view&id=${wikiId}`
+      if (url.pathname === "/wiki" && wikiId > 0) return `${base}?page=wiki&s=view&id=${wikiId}`
       const wiki = /^\/wiki\/(.+)/.exec(url.pathname)
       if (wiki) {
         try {
@@ -527,7 +527,7 @@ export function originalUrl(
         }
         return config.services[service].url
       }
-      if (url.pathname == "/") {
+      if (url.pathname === "/") {
         const tags = url.searchParams.get("tags")?.trim()
         const terms = []
         if (tags && tags !== "all") terms.push(tags)
@@ -572,7 +572,8 @@ export function originalUrl(
       return
     }
     case "soundcloud":
-      if (frontend == "soundcloak") {
+    case "coub": {
+      if (service === "soundcloud" && frontend === "soundcloak") {
         if (url.pathname.startsWith("/on/")) {
           return `https://on.soundcloud.com${url.pathname.slice(3)}${url.search}${url.hash}`
         }
@@ -586,7 +587,7 @@ export function originalUrl(
           return `${config.services[service].url}${url.pathname.split("/_/")[0]}`
         }
 
-        if (url.pathname == "/search") {
+        if (url.pathname === "/search") {
           let type = url.searchParams.get("type")
           switch (type) {
             case "playlists":
@@ -608,8 +609,6 @@ export function originalUrl(
 
         return `${config.services[service].url}${url.pathname}${url.search}${url.hash}`
       }
-    // falls through
-    case "coub": {
       let path = url.pathname
       if (path.startsWith("/account/")) {
         path = "/" + path.slice(9)

@@ -13,21 +13,32 @@ const bundle = Bun.build({
 
 async function redirectPage(sendMessage: (request: NavigationMessage) => Promise<NavigationResponse | undefined>) {
   const status = { textContent: "", hidden: true }
-  const open = { textContent: "", hidden: true }
+  const open = { textContent: "", href: "", hidden: true }
   let retryClick: (() => void) | undefined
   const retry = {
     textContent: "",
     hidden: true,
+    before(element: typeof open) {
+      expect(element).toBe(open)
+    },
     addEventListener(_event: "click", callback: () => void) {
       retryClick = callback
     },
   }
-  const controls: Record<string, unknown> = { "#status": status, "#open": open, "#retry": retry }
+  const controls: Record<string, unknown> = { "#status": status, "#retry": retry }
   const timers = new Map<number, () => void>()
   const navigations: string[] = []
   const context = {
     chrome: { i18n: { getMessage: (key: string) => key, getUILanguage: () => "en" }, runtime: { sendMessage } },
-    document: { querySelector: (selector: string) => controls[selector], documentElement: {}, body: {} },
+    document: {
+      querySelector: (selector: string) => controls[selector],
+      createElement: (tag: string) => {
+        expect(tag).toBe("a")
+        return open
+      },
+      documentElement: {},
+      body: {},
+    },
     location: { protocol: "chrome-extension:", replace: (url: string) => navigations.push(url) },
     URL,
     crypto,
@@ -39,7 +50,7 @@ async function redirectPage(sendMessage: (request: NavigationMessage) => Promise
     clearTimeout: (delay: number) => timers.delete(delay),
   }
   const completed = runInNewContext(`(async () => { ${await bundle}\n })()`, context) as Promise<void>
-  return { completed, status, retry, timers, navigations, clickRetry: () => retryClick?.() }
+  return { completed, status, open, retry, timers, navigations, clickRetry: () => retryClick?.() }
 }
 
 test.each([
@@ -69,6 +80,14 @@ test("the redirect page reports failure after two receipt waits expire", async (
   expect(page.navigations).toEqual([])
   expect(page.status).toEqual({ textContent: "redirectFailed", hidden: false })
   expect(page.retry.hidden).toBe(false)
+})
+
+test("the redirect page reveals a link when the destination requires a click", async () => {
+  const url = "mpv://https%3A%2F%2Fexample.com%2Fvideo"
+  const page = await redirectPage(async () => ({ url, requireClick: true }))
+  await page.completed
+  expect(page.open).toMatchObject({ href: url, hidden: false, textContent: "openDestination" })
+  expect(page.navigations).toEqual([])
 })
 
 test("the redirect page surfaces a stalled message and discards its late retry hint", async () => {

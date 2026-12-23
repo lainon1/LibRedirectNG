@@ -120,7 +120,10 @@ function serviceRule(rule: RuleDraft, services: Iterable<string>, exclusions?: r
 
 export function ruleOwners(rules: readonly RuleDraft[]) {
   const owners = new Set<string>()
-  for (const rule of rules) ruleServices.get(rule)?.forEach(service => owners.add(service))
+  for (const rule of rules)
+    ruleServices.get(rule)?.forEach(service => {
+      owners.add(service)
+    })
   return owners
 }
 

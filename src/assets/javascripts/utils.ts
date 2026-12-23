@@ -149,9 +149,15 @@ async function indexDirectory(response: Response): Promise<DirectoryOrigins> {
   const origins: DirectoryOrigins = new Map()
   for (const { frontend, instance, origin } of directoryInstances(directory?.list ?? {})) {
     let frontends = origins.get(origin)
-    if (!frontends) origins.set(origin, (frontends = new Map()))
+    if (!frontends) {
+      frontends = new Map()
+      origins.set(origin, frontends)
+    }
     let matches = frontends.get(frontend)
-    if (!matches) frontends.set(frontend, (matches = []))
+    if (!matches) {
+      matches = []
+      frontends.set(frontend, matches)
+    }
     matches.push(instance)
   }
   return origins
@@ -219,7 +225,10 @@ function normalizeInstanceList(raw: Record<string, unknown>) {
         if (!url || url.username || url.password || url.hostname.endsWith(".loki")) continue
         const group = url.hostname.endsWith(".ygg") ? "ygg" : name
         let instances = groups.get(group)
-        if (!instances) groups.set(group, (instances = new Set()))
+        if (!instances) {
+          instances = new Set()
+          groups.set(group, instances)
+        }
         instances.add(protocolHost(url))
       }
     }

@@ -256,6 +256,7 @@
     <div class="list-heading">
       <h3>{browser.i18n.getMessage("selectedInstances")}</h3>
       <button
+        type="button"
         onclick={() => options.updateInstances(selectedFrontend, [], "all")}
         class="add"
         disabled={selectedInstances.length === 0}
@@ -280,6 +281,7 @@
           onkeydown={e => e.key === "Enter" && addInstance()}
         />
         <button
+          type="button"
           onclick={addInstance}
           class="add"
           aria-label={browser.i18n.getMessage("addInstance")}

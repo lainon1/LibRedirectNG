@@ -15,6 +15,7 @@
     "test:rules": "bun tests/check-rules.ts",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "check:ts": "tsc --project tsconfig.json",
+    "lint": "biome lint . --diagnostic-level=error && bun run lint:svelte",
     "lint:svelte": "bun --bun rsvelte-lint src",
     "format": "biome format --write .",
     "format:check": "biome format ."

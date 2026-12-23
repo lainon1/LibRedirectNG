@@ -27,6 +27,7 @@
 
 {#snippet control()}
   <span class={["control", !label && className]}>
+    <!-- biome-ignore-start lint/a11y/useAriaPropsForRole: The native checkbox exposes its checked state to assistive technology. -->
     <input
       role="switch"
       {...attributes}
@@ -38,6 +39,7 @@
       type="checkbox"
       onchange={change}
     />
+    <!-- biome-ignore-end lint/a11y/useAriaPropsForRole: End native switch markup. -->
     <span class="track" aria-hidden="true"></span>
   </span>
 {/snippet}

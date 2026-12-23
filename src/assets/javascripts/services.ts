@@ -436,7 +436,7 @@ function rewrite(
     case "intellectual":
       return `${randomInstance}${url.pathname}${url.search}`
     case "ruralDictionary":
-      if (!url.pathname.includes("/define.php") && !url.pathname.includes("/random.php") && url.pathname != "/")
+      if (!url.pathname.includes("/define.php") && !url.pathname.includes("/random.php") && url.pathname !== "/")
         return randomInstance
       return `${randomInstance}${url.pathname}${url.search}`
     case "sdict": {
@@ -512,7 +512,7 @@ function rewrite(
       return `${randomInstance}${url.pathname}${url.search}${url.hash}`
     case "mikuInvidiousApicalshark":
     case "mikuInvidious":
-      if (url.hostname == "space.bilibili.com") return `${randomInstance}/space${url.pathname}${url.search}`
+      if (url.hostname === "space.bilibili.com") return `${randomInstance}/space${url.pathname}${url.search}`
       return `${randomInstance}${url.pathname}${url.search}`
     case "tent": {
       const mainSite = url.hostname === "bandcamp.com" || url.hostname === "www.bandcamp.com"
@@ -540,7 +540,7 @@ function rewrite(
         const image = /\/img\/(.*)/.exec(url.pathname)?.[1]
         if (image) return `${randomInstance}/image.php?file=${image}`
       }
-      if (url.hostname == "t4.bcbits.com") {
+      if (url.hostname === "t4.bcbits.com") {
         const regex = /\/stream\/(.*)\/(.*)\/(.*)/.exec(url.pathname)
         if (regex) {
           const directory = regex[1]
@@ -706,7 +706,7 @@ function rewrite(
     case "tekstoLibre":
       return `${randomInstance}/?${url.pathname.slice(1)}`
     case "skyview":
-      if (url.pathname == "/") return randomInstance
+      if (url.pathname === "/") return randomInstance
       return `${randomInstance}?url=${encodeURIComponent(url.href)}`
     case "twitterViewer":
     case "teapot":
@@ -860,7 +860,7 @@ function rewrite(
     case "viewtube":
       url.searchParams.delete("si")
       setYoutubeWatchUrl(url, youtubeShareVideoId(url))
-    // falls through
+      return `${randomInstance}${url.pathname}${url.search}`
     default:
       return `${randomInstance}${url.pathname}${url.search}`
   }

@@ -79,7 +79,7 @@
 
 {#if $options}
   <div class="main" style={style(dark)}>
-    {#if params.get("message") == "disabled"}
+    {#if params.get("message") === "disabled"}
       <div>
         <h1>{browser.i18n.getMessage("mv3RulesDisabled")}</h1>
         {#if error}
@@ -89,14 +89,14 @@
           {browser.i18n.getMessage("enable") || "Enable"}
         </Button>
       </div>
-    {:else if params.get("message") == "incognito_only"}
+    {:else if params.get("message") === "incognito_only"}
       <div>
         <h1>{browser.i18n.getMessage("mv3RulesIncognito")}</h1>
         <Button onclick={() => browser.runtime.openOptionsPage()}>
           {browser.i18n.getMessage("settings") || "Settings"}
         </Button>
       </div>
-    {:else if params.get("message") == "no_instance"}
+    {:else if params.get("message") === "no_instance"}
       <div>
         {#if error}
           <p role="status">{error}</p>

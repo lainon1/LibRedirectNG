@@ -385,7 +385,8 @@ async function policyDrafts(policy: Policy, config: Config, options: Settings) {
           action: { type: RuleActionType.ALLOW },
         }))
       : supported
-  return (compiledPolicies[policy] = { revision, rules, services, rejected })
+  compiledPolicies[policy] = { revision, rules, services, rejected }
+  return compiledPolicies[policy]
 }
 
 async function publishPrivateRuleStatus(policy: Omit<CompiledPolicy, "rules">, failed: boolean) {
@@ -473,7 +474,8 @@ function prepareDynamicRules(config: Config, options: Settings) {
       if (dynamicPlan?.ready === ready) dynamicPlan = undefined
       throw error
     })
-  return (dynamicPlan = { revision, signature, ready })
+  dynamicPlan = { revision, signature, ready }
+  return dynamicPlan
 }
 
 async function applyDynamicRules(config: Config, options: Settings) {
@@ -1647,7 +1649,7 @@ async function resolveObservedNavigation(
   }
   const excepted = services.isException(original, options)
   const incognito = sender.tab?.incognito ?? isIncognito
-  let destination
+  let destination: string | null | undefined
   if (
     !excepted &&
     !services.isException(parent, options) &&
@@ -2079,7 +2081,7 @@ chrome.omnibox?.onInputEntered.addListener((text, disposition) => {
 chrome.runtime.onMessage.addListener((request: NavigationMessage | undefined, sender, respond) => {
   if (!request || sender.id !== chrome.runtime.id) return
   const page = asUrl(sender.url)
-  let result
+  let result: Promise<unknown> | undefined
   if (request.message === "resolveNavigation") {
     result = resolveNavigation(sender, page, request.routerId)
   } else if (request.message === "openOriginalFromNotice" && isExtensionPage(page, "/pages/messages/index.html")) {

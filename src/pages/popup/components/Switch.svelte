@@ -37,7 +37,7 @@
   let actionsId = $derived(`popup-actions-${serviceKey}`)
 </script>
 
-<Row role="group" aria-label={name}>
+<Row aria-label={name}>
   <button
     type="button"
     class="service"

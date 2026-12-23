@@ -1,15 +1,22 @@
 <script lang="ts">
   import type { Snippet } from "svelte"
-  import type { HTMLAttributes } from "svelte/elements"
+  import type { HTMLFieldsetAttributes } from "svelte/elements"
 
-  let { children, ...attributes }: HTMLAttributes<HTMLDivElement> & { children?: Snippet } = $props()
+  let { children, ...attributes }: HTMLFieldsetAttributes & { children?: Snippet } = $props()
 </script>
 
-<div {...attributes}>
-  {@render children?.()}
-</div>
+<fieldset {...attributes}>
+  <div>{@render children?.()}</div>
+</fieldset>
 
 <style>
+  fieldset {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
   div {
     display: grid;
     grid-template-columns: minmax(0, 1fr) max-content;

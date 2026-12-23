@@ -2,12 +2,15 @@ import type { NavigationMessage, NavigationResponse } from "../../assets/javascr
 import { localizePage } from "../i18n"
 
 const status = document.querySelector<HTMLParagraphElement>("#status")
-const open = document.querySelector<HTMLAnchorElement>("#open")
 const retry = document.querySelector<HTMLButtonElement>("#retry")
-if (!status || !open || !retry) throw new Error("Missing redirect controls")
+if (!status || !retry) throw new Error("Missing redirect controls")
 
 localizePage()
+const open = document.createElement("a")
+open.id = "open"
+open.hidden = true
 open.textContent = chrome.i18n.getMessage("openDestination")
+retry.before(open)
 retry.textContent = chrome.i18n.getMessage("tryAgain")
 const message: NavigationMessage = { message: "resolveNavigation", routerId: crypto.randomUUID() }
 const request = (): Promise<NavigationResponse | undefined> => chrome.runtime.sendMessage(message)
@@ -20,7 +23,7 @@ async function resolveRedirect(signal: AbortSignal) {
 }
 
 async function followRedirect() {
-  if (!status || !open || !retry || pending) return
+  if (!status || !retry || pending) return
   pending = true
   retry.hidden = true
   open.hidden = true
