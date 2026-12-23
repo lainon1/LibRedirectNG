@@ -1,5 +1,4 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, jest, test } from "bun:test"
-import config from "../src/config.json"
 import { replaceSettings as replaceTestSettings } from "../src/assets/javascripts/settings.ts"
 import { priorityInstance, ruleStatusKey, serviceSettings } from "../src/assets/javascripts/types.ts"
 import type {
@@ -374,7 +373,6 @@ beforeAll(async () => {
   globalThis.fetch = Object.assign(
     async (input: string | URL | Request) => {
       const url = input instanceof Request ? input.url : String(input)
-      if (url === `${extension}/config.json`) return Response.json(config)
       throw new Error(`Unexpected fetch ${url}`)
     },
     { preconnect: realFetch.preconnect }

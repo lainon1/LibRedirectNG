@@ -39,10 +39,20 @@ test("builds both browsers from the checkout and packages the manifest despite l
       version: "9.8.7",
       background: { service_worker: "pages/background/background.js", type: "module" },
       permissions: ["storage", "offscreen"],
+      default_locale: "en",
+    }
+    const messages = {
+      hello: {
+        message: "Hello, $NAME$",
+        description: "A greeting",
+        placeholders: { name: { content: "$1", example: "Alice" } },
+      },
     }
     await Promise.all([
       Bun.write(join(workspace, "LICENSE"), "test fixture"),
       Bun.write(join(src, "manifest.json"), JSON.stringify(manifest)),
+      Bun.write(join(src, "config.json"), "{}"),
+      Bun.write(join(src, "_locales", "en", "messages.json"), JSON.stringify(messages, null, 2)),
       Bun.write(join(src, ".env.local"), "FIXTURE=placeholder"),
       Bun.write(join(src, "pages", "options", ".local", "scratch.json"), "{}"),
       Bun.write(join(src, "pages", "options", "index.html"), "<!doctype html>"),
@@ -50,7 +60,7 @@ test("builds both browsers from the checkout and packages the manifest despite l
         Bun.write(join(src, "pages", "background", `${name}.ts`), "console.debug('fixture')")
       ),
       ...["options", "popup", "messages"].map(name =>
-        Bun.write(join(src, "pages", `${name}_src`, "main.ts"), "console.debug('fixture')")
+        Bun.write(join(src, "pages", name, "main.ts"), "console.debug('fixture')")
       ),
     ])
 
@@ -67,6 +77,12 @@ test("builds both browsers from the checkout and packages the manifest despite l
       expect(built.version).toBe(manifest.version)
       expect(built.permissions).toEqual(firefox ? ["storage"] : manifest.permissions)
       expect(await Bun.file(join(output, "pages", "options", "index.html")).exists()).toBe(true)
+      expect(await Bun.file(join(output, "pages", "options", "build", "bundle.js")).exists()).toBe(true)
+      expect(await Bun.file(join(output, "pages", "options", "main.ts")).exists()).toBe(false)
+      expect(await Bun.file(join(output, "config.json")).exists()).toBe(false)
+      expect(await Bun.file(join(output, "_locales", "en", "messages.json")).json()).toEqual({
+        hello: { message: messages.hello.message, placeholders: { name: { content: "$1" } } },
+      })
       expect(await Bun.file(join(output, ".env.local")).exists()).toBe(false)
       expect(await Bun.file(join(output, "pages", "options", ".local", "scratch.json")).exists()).toBe(false)
     }
@@ -84,6 +100,7 @@ test("builds both browsers from the checkout and packages the manifest despite l
       await Bun.file(join(workspace, "dist", "libredirect-firefox-unsigned.xpi")).arrayBuffer()
     )
     expect(archive.includes("manifest.json")).toBe(true)
+    expect(archive.includes("_locales/en/messages.json")).toBe(true)
   } finally {
     await rm(workspace, { recursive: true, force: true })
   }

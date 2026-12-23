@@ -2,23 +2,49 @@ import { chmod, cp, lstat, mkdir, mkdtemp, readdir, rename, rm, utimes } from "n
 import { basename, dirname, join, relative, resolve, sep } from "node:path"
 import { compile, compileModule } from "svelte/compiler"
 
+async function compactLocales(output: string) {
+  const directory = join(output, "_locales")
+  const locales = await readdir(directory, { withFileTypes: true }).catch(error => {
+    if (fileError(error, "ENOENT")) return []
+    throw error
+  })
+  await Promise.all(
+    locales
+      .filter(locale => locale.isDirectory())
+      .map(async ({ name }) => {
+        const file = join(directory, name, "messages.json")
+        const messages: Record<string, { description?: string; placeholders?: Record<string, { example?: string }> }> =
+          await Bun.file(file).json()
+        // Keep translator notes in source. Browsers only need messages and placeholder values.
+        for (const message of Object.values(messages)) {
+          delete message.description
+          for (const placeholder of Object.values(message.placeholders ?? {})) delete placeholder.example
+        }
+        await Bun.write(file, JSON.stringify(messages))
+      })
+  )
+}
+
 export async function buildExtension(output: string, firefox: boolean) {
   // Firefox exposes its promise-based extension APIs in the browser namespace.
   const define = firefox ? { chrome: "globalThis.browser", "globalThis.chrome": "globalThis.browser" } : undefined
   const sourceDirectory = resolve("src") + sep
+  const configPath = join(sourceDirectory, "config.json")
   await mkdir(output, { recursive: true })
   await cp("src", output, {
     recursive: true,
     filter: async path => {
       const name = basename(path)
+      // The bundler already includes the service configuration in the scripts.
       return (
         !name.startsWith(".") &&
-        !/(?:^build|_src|\.(?:ts|svelte|py|pem|key|p12|pfx))$/i.test(name) &&
+        !/(?:^build|\.(?:ts|svelte|py|pem|key|p12|pfx))$/i.test(name) &&
+        resolve(path) !== configPath &&
         !(await lstat(path)).isSymbolicLink()
       )
     },
   })
-  await cp("LICENSE", join(output, "LICENSE"))
+  await Promise.all([cp("LICENSE", join(output, "LICENSE")), compactLocales(output)])
 
   if (firefox) {
     const manifestPath = join(output, "manifest.json")
@@ -61,7 +87,7 @@ export async function buildExtension(output: string, firefox: boolean) {
   for (const page of ["options", "popup", "messages"]) {
     const styles = new Map<string, string>()
     const result = await Bun.build({
-      entrypoints: [`src/pages/${page}_src/main.ts`],
+      entrypoints: [`src/pages/${page}/main.ts`],
       outdir: join(output, "pages", page, "build"),
       naming: "bundle.[ext]",
       target: "browser",
@@ -159,7 +185,9 @@ async function buildUnpacked(output: string, firefox: boolean) {
       } catch (restoreError) {
         if (!fileError(restoreError, "EEXIST", "ENOTEMPTY")) {
           keepStaging = true
-          throw new AggregateError([error, restoreError], `Could not publish the build. Previous build: ${previous}`)
+          throw new AggregateError([error, restoreError], `Could not publish the build. Previous build: ${previous}`, {
+            cause: restoreError,
+          })
         }
       }
     }

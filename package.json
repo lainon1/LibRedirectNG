@@ -13,8 +13,8 @@
     "pack:firefox": "bun scripts/pack-firefox.ts",
     "test": "bun test",
     "test:rules": "bun tests/check-rules.ts",
-    "check": "bun run check:ts && svelte-check --tsconfig ./tsconfig.json",
-    "check:ts": "bun --bun tsrs --project tsconfig.json",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "check:ts": "tsc --project tsconfig.json",
     "lint:svelte": "bun --bun rsvelte-lint src",
     "format": "biome format --write .",
     "format:check": "biome format ."
@@ -41,7 +41,6 @@
     "@types/bun": "1.5.0",
     "@types/chrome": "0.3.10",
     "svelte-check": "4.8.2",
-    "tsrs": "7.1.0",
     "typescript": "6.0.3"
   },
   "patchedDependencies": {
