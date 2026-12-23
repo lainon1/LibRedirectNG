@@ -278,8 +278,7 @@
         "^https?:\\/{2}(www\\.|mobile\\.)?twitter\\.com\\/",
         "^https?:\\/{2}(www\\.|mobile\\.)?x\\.com\\/",
         "^https?://pbs\\.twimg\\.com/",
-        "^https?:\\/{2}platform\\.x\\.com/embed\\/",
-        "^https?:\\/{2}platform\\.twitter\\.com/embed\\/"
+        "^https?://platform\\.(?:x|twitter)\\.com/(?:embed/|widgets/tweet(?:\\.html)?(?:[?#]|$))"
       ],
       "name": "𝕏",
       "options": {

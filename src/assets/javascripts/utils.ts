@@ -22,18 +22,45 @@ export function instanceInputUrl(value: string) {
   }
 }
 
+const instanceBases = new Map<string, { origin: string; path: string; prefix: string }>()
+
+function instanceBase(instance: string) {
+  const cached = instanceBases.get(instance)
+  if (cached) return cached
+  const url = instanceUrl(instance)
+  if (!url) return
+  const path = url.pathname.replace(/\/+$/, "")
+  const base = { origin: url.origin, path, prefix: `${path}/` }
+  // Retain parsed strings across settings changes without retaining old instance lists.
+  if (instanceBases.size >= 512) {
+    const oldest = instanceBases.keys().next().value
+    if (oldest !== undefined) instanceBases.delete(oldest)
+  }
+  instanceBases.set(instance, base)
+  return base
+}
+
+export function hasInstanceOrigin(instances: readonly string[], origin: string) {
+  return instances.some(instance => instanceBase(instance)?.origin === origin)
+}
+
+function relativeInstancePath(origin: string, pathname: string, instance: string) {
+  const base = instanceBase(instance)
+  if (!base || origin !== base.origin) return
+  if (pathname === base.path) return "/"
+  if (pathname.startsWith(base.prefix)) return pathname.slice(base.path.length)
+}
+
 export function instancePath(url: URL, instance: string) {
-  const base = instanceUrl(instance)
-  if (!base || url.origin !== base.origin) return
-  const path = base.pathname.replace(/\/+$/, "")
-  if (url.pathname === path) return "/"
-  if (url.pathname.startsWith(`${path}/`)) return url.pathname.slice(path.length)
+  return relativeInstancePath(url.origin, url.pathname, instance)
 }
 
 export function findInstance(url: URL, instances: readonly string[]) {
+  const { origin, pathname } = url
   let match: { index: number; path: string } | undefined
-  for (const [index, instance] of instances.entries()) {
-    const path = instancePath(url, instance)
+  for (let index = 0; index < instances.length; index++) {
+    const path = relativeInstancePath(origin, pathname, instances[index])
+    if (path === "/") return { index, path }
     if (path !== undefined && (!match || path.length < match.path.length)) match = { index, path }
   }
   return match
@@ -141,14 +168,14 @@ async function getCachedInstancesForOrigin(source: string, origin: string) {
     }
     const revision = response.headers.get(directoryRevisionHeader)
     const cached = directoryOrigins.get(source)
+    if (revision !== null && cached?.revision === revision) {
+      void response.body?.cancel().catch(() => {})
+      return (await cached.index).get(origin)
+    }
     const origins = response.headers.get(directoryOriginsHeader)
     if (origins !== null && !` ${origins} `.includes(` ${origin} `)) {
       void response.body?.cancel().catch(() => {})
       return
-    }
-    if (cached && cached.revision === revision) {
-      void response.body?.cancel().catch(() => {})
-      return (await cached.index).get(origin)
     }
     const index = indexDirectory(response)
     directoryOrigins.set(source, { revision, index })

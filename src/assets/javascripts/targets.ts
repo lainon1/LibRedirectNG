@@ -89,13 +89,13 @@ export function domainMatches(hostname: string, domain: string) {
   return hostname === domain || hostname.endsWith(`.${domain}`)
 }
 
-export function matchesTarget(url: URL, target: RouteTarget) {
-  const hostname = url.hostname
-  return (
-    (!target.includeDomains || target.includeDomains.some(domain => domainMatches(hostname, domain))) &&
-    !target.excludeDomains?.some(domain => domainMatches(hostname, domain)) &&
-    matches(target.pattern, url.href) &&
-    !target.excludeUrls?.some(pattern => matches(pattern, url.href))
+export function matchesTargets(targets: ReturnType<typeof serviceTargets>, href: string, hostname: string) {
+  return targets.some(
+    ({ target }) =>
+      (!target.includeDomains || target.includeDomains.some(domain => domainMatches(hostname, domain))) &&
+      !target.excludeDomains?.some(domain => domainMatches(hostname, domain)) &&
+      matches(target.pattern, href) &&
+      !target.excludeUrls?.some(pattern => matches(pattern, href))
   )
 }
 

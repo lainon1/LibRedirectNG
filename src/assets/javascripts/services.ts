@@ -40,7 +40,7 @@ import {
   twitterImageHost,
   twitterTrackingParams,
 } from "./targets.ts"
-import { instanceUrl } from "./utils.ts"
+import { hasInstanceOrigin, instanceUrl } from "./utils.ts"
 import utils from "./utils.ts"
 import { configuredInstances, priorityInstance, serviceSettings } from "./types.ts"
 import type { Config, InstanceSwitchRequest, RequestType, Settings } from "./types.ts"
@@ -716,6 +716,10 @@ function rewrite(
       const search = twitterQuery(url)
 
       if (isTwitterWidgetHost(url.hostname)) {
+        if (url.pathname === "/widgets/tweet" || url.pathname === "/widgets/tweet.html") {
+          if (!/^\d{1,20}$/.test(url.searchParams.get("id") ?? "")) return
+          return `${randomInstance}/embed/Tweet.html${search}${url.hash}`
+        }
         return `${randomInstance}${url.pathname}${search}${url.hash}`
       }
       if (url.hostname === twitterImageHost) {
@@ -962,8 +966,7 @@ async function redirect(
     originUrl &&
     (fixedInstance
       ? instanceUrl(fixedInstance)?.origin === originUrl.origin
-      : originUrl.origin === localInstance ||
-        instanceList?.some(instance => instanceUrl(instance)?.origin === originUrl.origin))
+      : originUrl.origin === localInstance || (instanceList && hasInstanceOrigin(instanceList, originUrl.origin)))
   ) {
     // Browser web-request events commonly supply an origin without the page path.
     const source =

@@ -4,6 +4,7 @@ import type { Config } from "../src/assets/javascripts/types.ts"
 import { serviceSettings } from "../src/assets/javascripts/types.ts"
 import services from "../src/assets/javascripts/services.ts"
 import { findServiceFrontend, instanceSwitchPlan, originalUrl } from "../src/assets/javascripts/service-selection.ts"
+import { findInstance } from "../src/assets/javascripts/utils.ts"
 
 const tubo = "https://tubo.example"
 const ready = (async () => {
@@ -146,6 +147,7 @@ describe("originalUrl", () => {
     const options = await services.getDefaults()
     const appConfig = config as Config
     const base = "https://x-frontend.example/mirror"
+    const paths = ["/embed/Tweet.html", "/widgets/tweet", "/widgets/tweet.html"]
     const embed = "/embed/Tweet.html?id=123&theme=dark#content"
     const twitter = serviceSettings(options, "twitter")
     twitter.redirectType = "both"
@@ -153,18 +155,20 @@ describe("originalUrl", () => {
       twitter.frontend = frontend
       options[frontend] = [base]
       for (const host of ["platform.twitter.com", "platform.x.com"]) {
-        const redirected = await services.redirect(
-          new URL(`https://${host}${embed}`),
-          "sub_frame",
-          null,
-          null,
-          false,
-          true,
-          options,
-          appConfig
-        )
-        expect(redirected).toBe(base + embed)
-        expect(originalUrl(new URL(redirected!), options, appConfig)).toBe("https://platform.twitter.com" + embed)
+        for (const path of paths) {
+          const redirected = await services.redirect(
+            new URL(`https://${host}${path}?id=123&theme=dark#content`),
+            "sub_frame",
+            null,
+            null,
+            false,
+            true,
+            options,
+            appConfig
+          )
+          expect(redirected).toBe(base + embed)
+          expect(originalUrl(new URL(redirected!), options, appConfig)).toBe("https://platform.twitter.com" + embed)
+        }
       }
       expect(originalUrl(new URL(base + "/embed/status/123#m"), options, appConfig)).toBe(
         "https://x.com/embed/status/123"
@@ -476,6 +480,24 @@ test("prefers the most specific frontend path across services and within a servi
   const channel = new URL(`${host}/youtube/poke/channel?id=UCexample&view=grid#top`)
   expect(findServiceFrontend(channel, options, appConfig)).toEqual({ service: "youtube", frontend: "poketube" })
   expect(originalUrl(channel, options, appConfig)).toBe("https://youtube.com/channel/UCexample?view=grid#top")
+})
+
+test("prefers an original site even when it is also saved as a frontend", async () => {
+  const options = await services.getDefaults()
+  const host = "https://en.wikipedia.org"
+  options.invidious = [host]
+  expect(findServiceFrontend(new URL(`${host}/wiki/Arch_Linux`), options, config as Config)).toEqual({
+    service: "wikipedia",
+    frontend: null,
+  })
+})
+
+test("uses the current instance list and keeps the first equivalent base", () => {
+  const instances = ["https://frontend.example", "https://frontend.example/a/", "https://frontend.example/a"]
+  const post = new URL("https://frontend.example/a")
+  expect(findInstance(post, instances)).toEqual({ index: 1, path: "/" })
+  instances.splice(1, 2, "https://frontend.example/another")
+  expect(findInstance(post, instances)).toEqual({ index: 0, path: "/a" })
 })
 
 test("identifies a configured localhost frontend without requiring a saved public instance", async () => {

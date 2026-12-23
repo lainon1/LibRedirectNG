@@ -1,7 +1,7 @@
 import {
   domainMatches,
   effectiveRedirectType,
-  matchesTarget,
+  matchesTargets,
   pinterestMediaPaths,
   quoraLanguage,
   redditImageHost,
@@ -102,7 +102,7 @@ function localhostInstance(options: Settings | undefined, config: Config, servic
 export function regexArray(service: string, url: URL, config: Config, options?: Settings, frontend?: string) {
   const definition = config.services[service]
   const settings = options ? serviceSettings(options, service) : undefined
-  return serviceTargets(service, definition, settings, frontend).some(({ target }) => matchesTarget(url, target))
+  return matchesTargets(serviceTargets(service, definition, settings, frontend), url.href, url.hostname)
 }
 
 export function planRedirect(
@@ -115,18 +115,21 @@ export function planRedirect(
   config: Config
 ) {
   if (!force && options.redirectOnlyInIncognito && !incognito) return
-  for (const [service, definition] of Object.entries(config.services)) {
+  const { href, hostname } = url
+  for (const service of Object.keys(config.services)) {
+    const definition = config.services[service]
     if (definition.mainFrameOnly && type !== "main_frame") continue
     const settings = serviceSettings(options, service)
     if (!settings || (!force && (!settings.enabled || (settings.redirectOnlyInIncognito && !incognito)))) continue
     const frontend = selectedFrontend(settings, type, definition)
-    if (!regexArray(service, url, config, options, frontend)) continue
+    const targets = serviceTargets(service, definition, settings, frontend)
+    if (!matchesTargets(targets, href, hostname)) continue
     const redirectType = effectiveRedirectType(definition, settings)
     if (
       type !== "main_frame" &&
       documentUrl &&
       redirectType === "sub_frame" &&
-      regexArray(service, documentUrl, config, options, frontend)
+      matchesTargets(targets, documentUrl.href, documentUrl.hostname)
     )
       return
     if (definition.embeddable && type !== redirectType && redirectType !== "both") {
@@ -158,10 +161,17 @@ export function canChooseRedirectInstance(plan: ReturnType<typeof planRedirect>)
 }
 
 export function findServiceFrontend(url: URL, options: Settings | undefined, config: Config, onlyService?: string) {
+  if (onlyService && !Object.hasOwn(config.services, onlyService)) return
+  const services = onlyService ? [onlyService] : Object.keys(config.services)
+  const { href, hostname } = url
+  // An original URL has priority over every configured frontend match.
+  for (const service of services) {
+    if (matchesTargets(serviceTargets(service, config.services[service]), href, hostname))
+      return { service, frontend: null }
+  }
+
   let best: { service: string; frontend: string; pathLength: number } | undefined
-  for (const service of onlyService ? [onlyService] : Object.keys(config.services)) {
-    if (!Object.hasOwn(config.services, service)) continue
-    if (regexArray(service, url, config, options)) return { service, frontend: null }
+  for (const service of services) {
     const selected = options && serviceSettings(options, service)?.frontend
     for (const frontend of Object.keys(config.services[service].frontends)) {
       const path = frontendPath(url, options, config, service, frontend)
@@ -174,6 +184,7 @@ export function findServiceFrontend(url: URL, options: Settings | undefined, con
         best = { service, frontend, pathLength: path.length }
       }
     }
+    if (best?.pathLength === 1) break
   }
   if (best) return { service: best.service, frontend: best.frontend }
 }

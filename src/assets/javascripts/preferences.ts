@@ -74,7 +74,7 @@ const defaultInstances: Readonly<Record<string, readonly string[]>> = {
   skylib: ["https://skylib.coffee"],
   priviblur: ["https://pb.bloat.cat"],
   nitter: ["https://nitter.privacydev.net"],
-  shitter: ["https://shitter.thepixora.com"],
+  shitter: ["https://shitter.privacy2026.st"],
   patchy: ["https://patchy.moe"],
   mikuInvidiousApicalshark: ["https://mikuinv.apicalshark.dedyn.io"],
   pasted: ["https://pasted.drakeerv.com"],
@@ -129,6 +129,7 @@ function normalizeInstance(frontend: string, value: string) {
   const instance = utils.protocolHost(url)
   // Drop the retired Tubo default when updating or restoring settings.
   if ((frontend === "tuboYoutube" || frontend === "tuboSoundcloud") && instance === "https://tubo.media") return null
+  if (frontend === "shitter" && instance === "https://shitter.thepixora.com") return defaultInstances.shitter[0]
   // Earlier versions truncated the public TekstoLibre project path.
   if (frontend === "tekstoLibre" && instance === "https://davilarek.github.io/TekstoLibr") {
     return defaultInstances.tekstoLibre[0]

@@ -2848,7 +2848,7 @@ describe("MV3 navigation", () => {
     expect(await redirect("https://sendfiles.online/")).toBe("https://files.example")
   })
 
-  test("serves bundled 𝕏 widget code while sending its iframe to the configured instance", async () => {
+  test("checks built-in rules for bundled 𝕏 widgets and their iframe routes", async () => {
     const { bundledConfig } = await import("../src/assets/javascripts/utils.ts")
     const options = await services.getDefaults()
     const twitter = serviceSettings(options, "twitter")
@@ -2857,31 +2857,34 @@ describe("MV3 navigation", () => {
     const script = (rule: { condition: chrome.declarativeNetRequest.RuleCondition }) =>
       rule.condition.resourceTypes?.includes(rules.ResourceType.SCRIPT)
     const target = "https://nitter.example/base"
+    const publisher = new URL("https://publisher.example/")
     for (const frontend of ["nitter", "shitter"]) {
       twitter.frontend = frontend
       options[frontend] = ["http://insecure.example", target, "https://second.example"]
-      const ruleset = rules.dynamicRuleDrafts(bundledConfig, options)
+      const ruleset = await rules.supportedRules(rules.dynamicRuleDrafts(bundledConfig, options))
       const rule = ruleset.find(script)
       expect(rule?.condition.requestMethods).toEqual(["get"])
       expect(rule?.condition.resourceTypes).toEqual(["script"])
       expect(rule?.action.redirect).toEqual({ extensionPath: "/pages/background/twitter-widgets.js" })
+      const frameRules = ruleset.filter(draft => draft.condition.resourceTypes?.includes("sub_frame"))
+      const matchesFrame = (url: string) =>
+        frameRules.some(draft => new RegExp(draft.condition.regexFilter ?? "^$").test(url))
       const pattern = new RegExp(rule?.condition.regexFilter ?? "^$")
       for (const host of ["platform.x.com", "platform.twitter.com"]) {
         expect(pattern.test(`https://${host}/widgets.js?v=1`)).toBe(true)
         expect(pattern.test(`https://${host}/another.js`)).toBe(false)
         expect(pattern.test(`https://${host}.example/widgets.js`)).toBe(false)
-        expect(
-          await services.redirect(
-            new URL(`https://${host}/embed/Tweet.html?id=123&ref_src=tracking`),
-            "sub_frame",
-            null,
-            new URL("https://publisher.example/"),
-            false,
-            false,
-            options,
-            bundledConfig
-          )
-        ).toBe(`${target}/embed/Tweet.html?id=123`)
+        for (const path of ["/embed/Tweet.html", "/widgets/tweet"]) {
+          const source = `https://${host}${path}?id=123&theme=dark&ref_src=tracking`
+          expect(matchesFrame(source)).toBe(true)
+          expect(
+            await services.redirect(new URL(source), "sub_frame", null, publisher, false, false, options, bundledConfig)
+          ).toBe(`${target}/embed/Tweet.html?id=123&theme=dark`)
+        }
+        expect(matchesFrame(`https://${host}/widgets.js`)).toBe(false)
+        expect(matchesFrame(`https://${host}/widgets/follow_button.html`)).toBe(false)
+        expect(matchesFrame(`https://${host}/settings`)).toBe(false)
+        expect(matchesFrame(`https://${host}.example/widgets/tweet`)).toBe(false)
       }
     }
 
@@ -5804,13 +5807,13 @@ describe("MV3 navigation", () => {
         throw new Error("Validation failed")
       }
     })
-    const failed = expect(suspended).rejects.toThrow("Validation failed")
+    const failed = suspended.catch((error: unknown) => error)
     try {
       await saved.promise
       expect(await writeSetting("reddit", true, "enabled", async () => {})).toBe(true)
     } finally {
       rollback.resolve()
-      await failed
+      expect(await failed).toEqual(new Error("Validation failed"))
     }
     expect(serviceSettings((await readSettings())!, "reddit").enabled).toBe(true)
   })
@@ -5825,13 +5828,13 @@ describe("MV3 navigation", () => {
       validating.resolve()
       await save.promise
     })
-    const failed = expect(suspended).rejects.toThrow("Validation failed")
+    const failed = suspended.catch((error: unknown) => error)
     try {
       await validating.promise
       expect(await writeSetting("theme", "light")).toBe(true)
     } finally {
       save.resolve()
-      await failed
+      expect(await failed).toEqual(new Error("Validation failed"))
     }
     expect((await readSettings())?.theme).toBe("light")
   })
@@ -5849,7 +5852,7 @@ describe("MV3 navigation", () => {
         await reject.promise
         throw new Error("Validation failed")
       })
-      return { checking, reject, failed: expect(edit).rejects.toThrow("Validation failed") }
+      return { checking, reject, failed: edit.catch((error: unknown) => error) }
     }
     for (const rejectEarlierFirst of [true, false]) {
       const earlier = startRejectedEdit("dark")
@@ -5858,9 +5861,9 @@ describe("MV3 navigation", () => {
       await later.checking.promise
       const [first, second] = rejectEarlierFirst ? [earlier, later] : [later, earlier]
       first.reject.resolve()
-      await first.failed
+      expect(await first.failed).toEqual(new Error("Validation failed"))
       second.reject.resolve()
-      await second.failed
+      expect(await second.failed).toEqual(new Error("Validation failed"))
       expect((await readSettings())?.theme).toBe("detect")
       expect(Object.keys(local).some(key => key.startsWith("settings-pending/"))).toBe(false)
     }
@@ -6190,6 +6193,30 @@ describe("MV3 navigation", () => {
     const url = new URL("https://gelbooru.com/index.php?page=post&s=view&id=123")
     const destination = await services.redirect(url, "main_frame", null, null, false, false, options, config)
     expect(instances.map(instance => `${instance}/post/123`)).toContain(destination ?? "")
+  })
+
+  test("updates the retired Shitter URL in upgrades and backups and keeps custom instances", async () => {
+    const { readSettings, replaceSettings } = await import("../src/assets/javascripts/settings.ts")
+    const initial = savedOptions()
+    const defaults = await services.getDefaults()
+    const [official] = defaults.shitter as string[]
+    const custom = "https://shitter.example/base"
+    const oldSettings = {
+      ...defaults,
+      shitter: [custom, "https://shitter.thepixora.com/", official],
+      priorityInstances: { shitter: "https://shitter.thepixora.com/" },
+    }
+    try {
+      await replaceSettings(oldSettings)
+      for (const upgradeOrImport of [undefined, oldSettings]) {
+        await services.processUpdate(upgradeOrImport)
+        const restored = await readSettings()
+        expect(restored?.shitter).toEqual([custom, official])
+        expect(restored?.priorityInstances).toEqual({ shitter: official })
+      }
+    } finally {
+      await replaceSettings(initial)
+    }
   })
 
   test("removes the retired Tubo default from upgrades and backups and keeps custom instances", async () => {
