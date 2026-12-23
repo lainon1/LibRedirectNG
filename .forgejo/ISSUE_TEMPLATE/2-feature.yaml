@@ -1,0 +1,12 @@
+name: Feature request
+about: Suggest an improvement to LibRedirectNG.
+title: "fr: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What would you like to do?
+      description: Describe the workflow and what you want LibRedirectNG to do.
+    validations:
+      required: true

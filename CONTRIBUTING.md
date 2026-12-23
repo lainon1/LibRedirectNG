@@ -1,6 +1,6 @@
 # Contributing to LibRedirectNG
 
-Use the [issue forms](https://github.com/lainon1/LibRedirectNG/issues/new/choose)
+Use the [issue forms](https://codeberg.org/LibRedirectNG/LibRedirectNG/issues/new/choose)
 to report bugs or propose frontends. For redirect bugs, include your browser
 and extension versions, the selected service and frontend, and a public
 example URL with the expected destination. Remove private URL parameters and

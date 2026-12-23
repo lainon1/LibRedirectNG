@@ -21,12 +21,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/lainon1/LibRedirectNG.git"
+    "url": "git+https://codeberg.org/LibRedirectNG/LibRedirectNG.git"
   },
   "author": "LibRedirect",
   "license": "GPL-3.0-only",
   "bugs": {
-    "url": "https://github.com/lainon1/LibRedirectNG/issues"
+    "url": "https://codeberg.org/LibRedirectNG/LibRedirectNG/issues"
   },
   "homepage": "https://libredirect.manerakai.com",
   "dependencies": {

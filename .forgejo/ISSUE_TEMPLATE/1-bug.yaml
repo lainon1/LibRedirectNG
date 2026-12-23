@@ -1,0 +1,38 @@
+name: Bug report
+about: Report a reproducible problem with LibRedirectNG.
+title: "bug: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Report security issues privately using the instructions in SECURITY.md.
+  - type: textarea
+    id: description
+    attributes:
+      label: Steps to reproduce
+      description: Include the service, frontend, a public example URL, and the expected and actual behavior. Remove private URL parameters and credentials.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Extension version
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser version and operating system
+    validations:
+      required: true
+  - type: textarea
+    id: workarounds
+    attributes:
+      label: Workarounds you tried
+  - type: checkboxes
+    id: duplicates
+    attributes:
+      label: Before submitting
+      options:
+        - label: I reproduced the problem and checked the LibRedirectNG issue tracker for duplicates.
+          required: true

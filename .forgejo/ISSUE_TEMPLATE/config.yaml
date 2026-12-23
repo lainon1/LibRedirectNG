@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://codeberg.org/LibRedirectNG/LibRedirectNG#readme
+    about: Installation, settings, and build instructions.
+  - name: Report a security issue privately
+    url: https://codeberg.org/LibRedirectNG/LibRedirectNG/src/branch/main/SECURITY.md
+    about: Follow the project's private reporting instructions.

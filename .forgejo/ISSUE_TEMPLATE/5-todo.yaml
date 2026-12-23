@@ -1,0 +1,10 @@
+name: Task
+about: Track project maintenance work.
+title: "todo: "
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: Task and expected outcome
+    validations:
+      required: true

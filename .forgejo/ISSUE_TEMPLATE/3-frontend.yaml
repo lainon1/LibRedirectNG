@@ -1,0 +1,29 @@
+name: New frontend
+about: Suggest an alternative frontend for a site or service.
+title: "nf: "
+labels: [enhancement]
+body:
+  - type: input
+    id: code
+    attributes:
+      label: Source code repository
+    validations:
+      required: true
+  - type: input
+    id: original
+    attributes:
+      label: Site or service to redirect
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Example source and destination URLs
+      description: Include an embed example if supported.
+    validations:
+      required: true
+  - type: input
+    id: instances
+    attributes:
+      label: Official instance or public instance list
+      description: Enter the available URLs or write “none”.
